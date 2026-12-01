@@ -117,7 +117,7 @@ jobs:
           rm -rf build/test-results.xcresult
           cd Packages/HarfselKit
           xcodebuild test \
-            -scheme HarfselKit \
+            -scheme HarfselKit-Package \
             -destination "platform=iOS Simulator,id=${SIM_UDID}" \
             -derivedDataPath ../../build/dd-kit \
             -resultBundlePath ../../build/test-results.xcresult \
