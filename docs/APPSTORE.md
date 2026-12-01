@@ -64,7 +64,7 @@ Her oyunda kelimeler rastgele seçilir. Ne kadar hızlı ve ne kadar az denemede
 
 ## İnceleme notları (App Review)
 ```
-Harfsel is a Turkish word guessing game. No login is required. The leaderboard uses a random anonymous ID and a user-chosen nickname, filtered with a profanity list. Every leaderboard row has a "Bildir" (Report) button and reported names are hidden automatically. Nicknames can be changed in Settings. No ads, no tracking, no purchases.
+Harfsel is a Turkish word guessing game. No login is required. The leaderboard uses a random anonymous ID and a user-chosen nickname, filtered with a profanity list. Every leaderboard row has a "..." menu with "Uygunsuz adı bildir" (Report) and "Bu adı gizle" (Hide); reported names are hidden automatically after review thresholds. Nicknames can be changed in Settings. No ads, no tracking, no purchases.
 ```
 
 ## Ekran görüntüleri
