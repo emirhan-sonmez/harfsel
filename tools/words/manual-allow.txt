@@ -1,0 +1,16 @@
+lock	zıtlaşmak
+lock	selamlaşmak
+lock	şakalaşmak
+lock	çalışkanlık
+lock	hayvansever
+lock	futbolsever
+lock	sanatsever
+lock	müziksever
+lock	kitapsever
+lock	doğasever
+lock	sporsever
+lock	tokalaşmak
+lock	bayramlaşmak
+lock	sözleşmek
+lock	gözlükçülük
+valid	altyazı
