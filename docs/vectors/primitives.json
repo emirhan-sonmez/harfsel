@@ -1,0 +1,981 @@
+{
+  "evaluator" : [
+    {
+      "answer" : "kalem",
+      "guess" : "kekek",
+      "states" : [
+        "correct",
+        "absent",
+        "absent",
+        "correct",
+        "absent"
+      ]
+    },
+    {
+      "answer" : "anane",
+      "guess" : "aaaaa",
+      "states" : [
+        "correct",
+        "absent",
+        "correct",
+        "absent",
+        "absent"
+      ]
+    },
+    {
+      "answer" : "anane",
+      "guess" : "naaan",
+      "states" : [
+        "present",
+        "present",
+        "correct",
+        "absent",
+        "present"
+      ]
+    },
+    {
+      "answer" : "anane",
+      "guess" : "anane",
+      "states" : [
+        "correct",
+        "correct",
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    {
+      "answer" : "anane",
+      "guess" : "bbbbb",
+      "states" : [
+        "absent",
+        "absent",
+        "absent",
+        "absent",
+        "absent"
+      ]
+    },
+    {
+      "answer" : "çekiç",
+      "guess" : "çiçek",
+      "states" : [
+        "correct",
+        "present",
+        "present",
+        "present",
+        "present"
+      ]
+    },
+    {
+      "answer" : "ığdır",
+      "guess" : "ışığı",
+      "states" : [
+        "correct",
+        "absent",
+        "present",
+        "present",
+        "absent"
+      ]
+    },
+    {
+      "answer" : "bbaaa",
+      "guess" : "aabbb",
+      "states" : [
+        "present",
+        "present",
+        "present",
+        "present",
+        "absent"
+      ]
+    },
+    {
+      "answer" : "aaaa",
+      "guess" : "aaa",
+      "states" : [
+        "absent",
+        "absent",
+        "absent"
+      ]
+    },
+    {
+      "answer" : "ağaç",
+      "guess" : "ağaç",
+      "states" : [
+        "correct",
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    {
+      "answer" : "saat",
+      "guess" : "kasa",
+      "states" : [
+        "absent",
+        "correct",
+        "present",
+        "present"
+      ]
+    }
+  ],
+  "lockRevealOrders" : [
+    {
+      "length" : 1,
+      "order" : [
+        0
+      ],
+      "seed" : "0"
+    },
+    {
+      "length" : 2,
+      "order" : [
+        1,
+        0
+      ],
+      "seed" : "0"
+    },
+    {
+      "length" : 9,
+      "order" : [
+        1,
+        0,
+        3,
+        5,
+        6,
+        8,
+        2,
+        4,
+        7
+      ],
+      "seed" : "0"
+    },
+    {
+      "length" : 9,
+      "order" : [
+        2,
+        4,
+        3,
+        0,
+        6,
+        8,
+        1,
+        7,
+        5
+      ],
+      "seed" : "1"
+    },
+    {
+      "length" : 10,
+      "order" : [
+        8,
+        1,
+        5,
+        9,
+        0,
+        4,
+        3,
+        2,
+        6,
+        7
+      ],
+      "seed" : "7"
+    },
+    {
+      "length" : 10,
+      "order" : [
+        2,
+        1,
+        5,
+        9,
+        6,
+        3,
+        4,
+        8,
+        0,
+        7
+      ],
+      "seed" : "42"
+    },
+    {
+      "length" : 9,
+      "order" : [
+        6,
+        4,
+        8,
+        1,
+        2,
+        5,
+        3,
+        0,
+        7
+      ],
+      "seed" : "1001"
+    },
+    {
+      "length" : 11,
+      "order" : [
+        1,
+        7,
+        3,
+        2,
+        8,
+        10,
+        4,
+        6,
+        9,
+        0,
+        5
+      ],
+      "seed" : "2002"
+    },
+    {
+      "length" : 10,
+      "order" : [
+        1,
+        7,
+        3,
+        9,
+        6,
+        5,
+        8,
+        0,
+        4,
+        2
+      ],
+      "seed" : "3003"
+    },
+    {
+      "length" : 9,
+      "order" : [
+        2,
+        5,
+        4,
+        3,
+        7,
+        6,
+        0,
+        1,
+        8
+      ],
+      "seed" : "18446744073709551615"
+    }
+  ],
+  "normalize" : [
+    {
+      "displayed" : "İSTANBUL",
+      "input" : "İSTANBUL",
+      "isWord" : false,
+      "normalized" : "istanbul"
+    },
+    {
+      "displayed" : "IĞDIR",
+      "input" : "IĞDIR",
+      "isWord" : false,
+      "normalized" : "ığdır"
+    },
+    {
+      "displayed" : "İİII",
+      "input" : "İiIı",
+      "isWord" : false,
+      "normalized" : "iiıı"
+    },
+    {
+      "displayed" : "İSTANBUL",
+      "input" : "İstanbul",
+      "isWord" : false,
+      "normalized" : "istanbul"
+    },
+    {
+      "displayed" : "İNCİR",
+      "input" : "i̇ncir",
+      "isWord" : false,
+      "normalized" : "incir"
+    },
+    {
+      "displayed" : "ÂÎÛÂÎÛ",
+      "input" : "âîûÂÎÛ",
+      "isWord" : false,
+      "normalized" : "aiuaiu"
+    },
+    {
+      "displayed" : "ÂLEM ÎMAN ÛFUK",
+      "input" : "Âlem Îman Ûfuk",
+      "isWord" : false,
+      "normalized" : "alemimanufuk"
+    },
+    {
+      "displayed" : "ÇAY",
+      "input" : "çay",
+      "isWord" : false,
+      "normalized" : "çay"
+    },
+    {
+      "displayed" : "ÇAY",
+      "input" : "ÇAY",
+      "isWord" : false,
+      "normalized" : "çay"
+    },
+    {
+      "displayed" : "ĞÖŞÜ",
+      "input" : "ğöşü",
+      "isWord" : false,
+      "normalized" : "ğöşü"
+    },
+    {
+      "displayed" : "ÂÎÛ",
+      "input" : "âîû",
+      "isWord" : false,
+      "normalized" : "aiu"
+    },
+    {
+      "displayed" : "k̇ái̇̇ı̇ABC",
+      "input" : "k̇ái̇̇ı̇abc",
+      "isWord" : false,
+      "normalized" : "abc"
+    },
+    {
+      "displayed" : "ÇİÇEK-123! ÖRDEK, ŞEHİR.",
+      "input" : "Çiçek-123! Ördek, Şehir.",
+      "isWord" : false,
+      "normalized" : "çiçekördekşehir"
+    },
+    {
+      "displayed" : "",
+      "input" : "",
+      "isWord" : false,
+      "normalized" : ""
+    },
+    {
+      "displayed" : "KALEM",
+      "input" : "kalem",
+      "isWord" : true,
+      "normalized" : "kalem"
+    },
+    {
+      "displayed" : "KALEM",
+      "input" : "KALEM",
+      "isWord" : false,
+      "normalized" : "kalem"
+    },
+    {
+      "displayed" : "KAL EM",
+      "input" : "kal em",
+      "isWord" : false,
+      "normalized" : "kalem"
+    },
+    {
+      "displayed" : "KALEM1",
+      "input" : "kalem1",
+      "isWord" : false,
+      "normalized" : "kalem"
+    },
+    {
+      "displayed" : "IŞIKĞÖŞÜÇ",
+      "input" : "ışıkğöşüç",
+      "isWord" : true,
+      "normalized" : "ışıkğöşüç"
+    }
+  ],
+  "permutations" : [
+    {
+      "n" : 0,
+      "result" : [
+
+      ],
+      "seed" : "0"
+    },
+    {
+      "n" : 1,
+      "result" : [
+        0
+      ],
+      "seed" : "0"
+    },
+    {
+      "n" : 9,
+      "result" : [
+        1,
+        0,
+        3,
+        5,
+        6,
+        8,
+        2,
+        4,
+        7
+      ],
+      "seed" : "0"
+    },
+    {
+      "n" : 10,
+      "result" : [
+        4,
+        2,
+        8,
+        1,
+        9,
+        3,
+        0,
+        6,
+        7,
+        5
+      ],
+      "seed" : "1"
+    },
+    {
+      "n" : 11,
+      "result" : [
+        2,
+        3,
+        10,
+        7,
+        5,
+        8,
+        6,
+        4,
+        0,
+        1,
+        9
+      ],
+      "seed" : "42"
+    },
+    {
+      "n" : 10,
+      "result" : [
+        4,
+        8,
+        2,
+        9,
+        5,
+        3,
+        0,
+        1,
+        7,
+        6
+      ],
+      "seed" : "1001"
+    },
+    {
+      "n" : 11,
+      "result" : [
+        1,
+        7,
+        3,
+        2,
+        8,
+        10,
+        4,
+        6,
+        9,
+        0,
+        5
+      ],
+      "seed" : "2002"
+    },
+    {
+      "n" : 12,
+      "result" : [
+        3,
+        2,
+        4,
+        11,
+        7,
+        9,
+        5,
+        10,
+        0,
+        1,
+        6,
+        8
+      ],
+      "seed" : "18446744073709551615"
+    }
+  ],
+  "rng" : [
+    {
+      "outputs" : [
+        "16294208416658607535",
+        "7960286522194355700",
+        "487617019471545679",
+        "17909611376780542444",
+        "1961750202426094747",
+        "6038094601263162090",
+        "3207296026000306913",
+        "14232521865600346940",
+        "4532161160992623299",
+        "17561866513979060390"
+      ],
+      "seed" : "0"
+    },
+    {
+      "outputs" : [
+        "10451216379200822465",
+        "13757245211066428519",
+        "17911839290282890590",
+        "8196980753821780235",
+        "8195237237126968761",
+        "14072917602864530048",
+        "16184226688143867045",
+        "9648886400068060533",
+        "5266705631892356520",
+        "14646652180046636950"
+      ],
+      "seed" : "1"
+    },
+    {
+      "outputs" : [
+        "13679457532755275413",
+        "2949826092126892291",
+        "5139283748462763858",
+        "6349198060258255764",
+        "701532786141963250",
+        "16015981125662989062",
+        "4028864712777624925",
+        "14769051326987775908",
+        "6270620877612482005",
+        "11408980392250668974"
+      ],
+      "seed" : "42"
+    },
+    {
+      "outputs" : [
+        "5998232818650842836",
+        "4234890295383215704",
+        "4212179000090341297",
+        "8927971578246012719",
+        "9352498596323579307",
+        "12708530454425063353",
+        "3442490649665261400",
+        "9218586654140498984",
+        "10933778839946926457",
+        "16487746231847451377"
+      ],
+      "seed" : "1001"
+    },
+    {
+      "outputs" : [
+        "16490336266968443936",
+        "16834447057089888969",
+        "4048727598324417001",
+        "7862637804313477842",
+        "13015481187462834606",
+        "15212506146343009075",
+        "17388166129998380965",
+        "4638043754431676516",
+        "14194966728679492740",
+        "224706085343030812"
+      ],
+      "seed" : "18446744073709551615"
+    }
+  ],
+  "scoring" : {
+    "finalFailScore" : [
+      {
+        "expected" : 0,
+        "failedStep" : 0,
+        "kasa" : 0
+      },
+      {
+        "expected" : 250,
+        "failedStep" : 0,
+        "kasa" : 1001
+      },
+      {
+        "expected" : 251,
+        "failedStep" : 0,
+        "kasa" : 1002
+      },
+      {
+        "expected" : 251,
+        "failedStep" : 1,
+        "kasa" : 1001
+      },
+      {
+        "expected" : 501,
+        "failedStep" : 2,
+        "kasa" : 1001
+      },
+      {
+        "expected" : 0,
+        "failedStep" : 3,
+        "kasa" : 1001
+      },
+      {
+        "expected" : 251,
+        "failedStep" : 0,
+        "kasa" : 1003
+      }
+    ],
+    "finalLevelScore" : [
+      {
+        "expected" : 0,
+        "kasa" : 0,
+        "level" : 1
+      },
+      {
+        "expected" : 0,
+        "kasa" : 1001,
+        "level" : 0
+      },
+      {
+        "expected" : 501,
+        "kasa" : 1001,
+        "level" : 1
+      },
+      {
+        "expected" : 1001,
+        "kasa" : 1001,
+        "level" : 2
+      },
+      {
+        "expected" : 2002,
+        "kasa" : 1001,
+        "level" : 3
+      },
+      {
+        "expected" : 4004,
+        "kasa" : 1001,
+        "level" : 4
+      },
+      {
+        "expected" : 0,
+        "kasa" : 1001,
+        "level" : 5
+      },
+      {
+        "expected" : 501,
+        "kasa" : 1002,
+        "level" : 1
+      }
+    ],
+    "lockValue" : [
+      {
+        "expected" : 300,
+        "length" : 10,
+        "maxValue" : 300,
+        "revealed" : 0
+      },
+      {
+        "expected" : 270,
+        "length" : 10,
+        "maxValue" : 300,
+        "revealed" : 1
+      },
+      {
+        "expected" : 240,
+        "length" : 10,
+        "maxValue" : 300,
+        "revealed" : 2
+      },
+      {
+        "expected" : 0,
+        "length" : 10,
+        "maxValue" : 300,
+        "revealed" : 10
+      },
+      {
+        "expected" : 267,
+        "length" : 9,
+        "maxValue" : 300,
+        "revealed" : 1
+      },
+      {
+        "expected" : 327,
+        "length" : 11,
+        "maxValue" : 450,
+        "revealed" : 3
+      },
+      {
+        "expected" : 0,
+        "length" : 11,
+        "maxValue" : 450,
+        "revealed" : 11
+      },
+      {
+        "expected" : 0,
+        "length" : 0,
+        "maxValue" : 300,
+        "revealed" : 0
+      },
+      {
+        "expected" : 0,
+        "length" : 10,
+        "maxValue" : 0,
+        "revealed" : 0
+      },
+      {
+        "expected" : 300,
+        "length" : 10,
+        "maxValue" : 300,
+        "revealed" : -1
+      }
+    ],
+    "roundHalfUp" : [
+      {
+        "denominator" : 2,
+        "expected" : 0,
+        "numerator" : 0
+      },
+      {
+        "denominator" : 2,
+        "expected" : 1,
+        "numerator" : 1
+      },
+      {
+        "denominator" : 2,
+        "expected" : 1,
+        "numerator" : 2
+      },
+      {
+        "denominator" : 2,
+        "expected" : 2,
+        "numerator" : 3
+      },
+      {
+        "denominator" : 4,
+        "expected" : 0,
+        "numerator" : 1
+      },
+      {
+        "denominator" : 4,
+        "expected" : 1,
+        "numerator" : 2
+      },
+      {
+        "denominator" : 4,
+        "expected" : 1,
+        "numerator" : 3
+      },
+      {
+        "denominator" : 2,
+        "expected" : 0,
+        "numerator" : -1
+      },
+      {
+        "denominator" : 2,
+        "expected" : 68,
+        "numerator" : 135
+      },
+      {
+        "denominator" : 2,
+        "expected" : 23,
+        "numerator" : 45
+      }
+    ],
+    "stage3Score" : [
+      {
+        "attempt" : 1,
+        "expected" : 160,
+        "length" : 4
+      },
+      {
+        "attempt" : 2,
+        "expected" : 145,
+        "length" : 4
+      },
+      {
+        "attempt" : 3,
+        "expected" : 130,
+        "length" : 4
+      },
+      {
+        "attempt" : 4,
+        "expected" : 115,
+        "length" : 4
+      },
+      {
+        "attempt" : 5,
+        "expected" : 100,
+        "length" : 4
+      },
+      {
+        "attempt" : 6,
+        "expected" : 0,
+        "length" : 4
+      },
+      {
+        "attempt" : 1,
+        "expected" : 240,
+        "length" : 5
+      },
+      {
+        "attempt" : 2,
+        "expected" : 218,
+        "length" : 5
+      },
+      {
+        "attempt" : 3,
+        "expected" : 195,
+        "length" : 5
+      },
+      {
+        "attempt" : 4,
+        "expected" : 173,
+        "length" : 5
+      },
+      {
+        "attempt" : 5,
+        "expected" : 150,
+        "length" : 5
+      },
+      {
+        "attempt" : 1,
+        "expected" : 0,
+        "length" : 6
+      }
+    ],
+    "superScore" : [
+      {
+        "currentScore" : 0,
+        "expected" : 0,
+        "solved" : true
+      },
+      {
+        "currentScore" : 0,
+        "expected" : 0,
+        "solved" : false
+      },
+      {
+        "currentScore" : 2001,
+        "expected" : 4002,
+        "solved" : true
+      },
+      {
+        "currentScore" : 2001,
+        "expected" : 1001,
+        "solved" : false
+      },
+      {
+        "currentScore" : 2002,
+        "expected" : 4004,
+        "solved" : true
+      },
+      {
+        "currentScore" : 2002,
+        "expected" : 1001,
+        "solved" : false
+      }
+    ],
+    "wordScore" : [
+      {
+        "attempt" : 1,
+        "expected" : 200,
+        "length" : 4,
+        "remainingMs" : 45000,
+        "wordTimeMs" : 45000
+      },
+      {
+        "attempt" : 1,
+        "expected" : 160,
+        "length" : 4,
+        "remainingMs" : 0,
+        "wordTimeMs" : 45000
+      },
+      {
+        "attempt" : 2,
+        "expected" : 165,
+        "length" : 4,
+        "remainingMs" : 22500,
+        "wordTimeMs" : 45000
+      },
+      {
+        "attempt" : 3,
+        "expected" : 139,
+        "length" : 4,
+        "remainingMs" : 10000,
+        "wordTimeMs" : 45000
+      },
+      {
+        "attempt" : 4,
+        "expected" : 115,
+        "length" : 4,
+        "remainingMs" : 1,
+        "wordTimeMs" : 45000
+      },
+      {
+        "attempt" : 5,
+        "expected" : 100,
+        "length" : 4,
+        "remainingMs" : 0,
+        "wordTimeMs" : 45000
+      },
+      {
+        "attempt" : 0,
+        "expected" : 0,
+        "length" : 4,
+        "remainingMs" : 45000,
+        "wordTimeMs" : 45000
+      },
+      {
+        "attempt" : 6,
+        "expected" : 0,
+        "length" : 4,
+        "remainingMs" : 45000,
+        "wordTimeMs" : 45000
+      },
+      {
+        "attempt" : 1,
+        "expected" : 160,
+        "length" : 4,
+        "remainingMs" : -100,
+        "wordTimeMs" : 45000
+      },
+      {
+        "attempt" : 1,
+        "expected" : 200,
+        "length" : 4,
+        "remainingMs" : 90000,
+        "wordTimeMs" : 45000
+      },
+      {
+        "attempt" : 1,
+        "expected" : 160,
+        "length" : 4,
+        "remainingMs" : 10000,
+        "wordTimeMs" : 0
+      },
+      {
+        "attempt" : 1,
+        "expected" : 300,
+        "length" : 5,
+        "remainingMs" : 60000,
+        "wordTimeMs" : 60000
+      },
+      {
+        "attempt" : 2,
+        "expected" : 248,
+        "length" : 5,
+        "remainingMs" : 30000,
+        "wordTimeMs" : 60000
+      },
+      {
+        "attempt" : 3,
+        "expected" : 210,
+        "length" : 5,
+        "remainingMs" : 15000,
+        "wordTimeMs" : 60000
+      },
+      {
+        "attempt" : 4,
+        "expected" : 178,
+        "length" : 5,
+        "remainingMs" : 5000,
+        "wordTimeMs" : 60000
+      },
+      {
+        "attempt" : 5,
+        "expected" : 150,
+        "length" : 5,
+        "remainingMs" : 0,
+        "wordTimeMs" : 60000
+      },
+      {
+        "attempt" : 1,
+        "expected" : 0,
+        "length" : 6,
+        "remainingMs" : 30000,
+        "wordTimeMs" : 60000
+      }
+    ]
+  }
+}
