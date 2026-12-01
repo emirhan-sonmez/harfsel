@@ -1,0 +1,156 @@
+import Foundation
+import Observation
+import HarfselKit
+
+struct CompletedPuzzle: Sendable {
+    let state: RunState
+    let puzzle: WordPuzzleState
+}
+
+@MainActor
+@Observable
+final class GameController {
+    let id = UUID()
+    let bank: WordBank
+    let demo: Bool
+    private(set) var state: RunState
+    private(set) var recorder: RunRecorder
+    var input: [Character?] = []
+    var cursor = 0
+    var nowMs = 0
+    var message = "İlk harf bizden, kelime senden."
+    var invalidTrigger = 0
+    var successTrigger = 0
+    var keyTrigger = 0
+    var completedPuzzle: CompletedPuzzle?
+    var isRevealing = false
+    var forfeited = false
+    var passedStages: Set<Int> = []
+    var reachedFinal = false
+    @ObservationIgnored let clock = ContinuousClock()
+    @ObservationIgnored var origin = ContinuousClock.now
+    @ObservationIgnored var backgroundAt: ContinuousClock.Instant?
+    @ObservationIgnored var deadlineTask: Task<Void, Never>?
+    @ObservationIgnored var lockTask: Task<Void, Never>?
+    @ObservationIgnored var pulseTask: Task<Void, Never>?
+    @ObservationIgnored var revealTask: Task<Void, Never>?
+    @ObservationIgnored let sounds = SoundPlayer()
+    @ObservationIgnored var recordedResult = false
+    @ObservationIgnored var onFinish: (@MainActor (GameController) -> Void)?
+    @ObservationIgnored var onMilestone: (@MainActor (Set<Int>, Bool) -> Void)?
+
+    init(bank: WordBank, demo: DemoRun? = nil) {
+        self.bank = bank
+        self.demo = demo != nil
+        let seed = demo?.state.seed ?? UInt64.random(in: UInt64.min...UInt64.max)
+        recorder = demo?.recorder ?? RunRecorder(seed: seed, listsHash: bank.listsHash)
+        state = demo?.state ?? RunEngine.reduce(RunEngine.start(seed: seed, bank: bank), .start(t: 0), bank: bank)
+        nowMs = demo?.timeMs ?? 0
+        resetInput()
+    }
+
+    var visibleState: RunState { completedPuzzle?.state ?? state }
+    var visiblePuzzle: WordPuzzleState? { completedPuzzle?.puzzle ?? state.puzzle }
+    var finished: Bool { state.isFinished || forfeited }
+    var score: Int { forfeited ? 0 : state.finalScore }
+    var log: RunLog { recorder.buildLog(score: state.finalScore) }
+    var remainingMs: Int { max(0, (state.deadlineMs ?? nowMs) - nowMs) }
+    var lockedOut: Bool { (state.lock?.lockoutUntilMs ?? 0) > nowMs }
+    var acceptsInput: Bool { !demo && !finished && !isRevealing && !lockedOut && backgroundAt == nil }
+
+    func start() {
+        guard !demo else { return }
+        origin = clock.now
+        scheduleTimers()
+        startPulse()
+    }
+
+    func type(_ text: String) {
+        guard acceptsInput, !input.isEmpty else { return }
+        for letter in TurkishText.normalize(text) where cursor < input.count {
+            input[cursor] = letter
+            cursor += 1
+        }
+        keyTrigger += 1
+        sounds.play(.key)
+    }
+
+    func delete() {
+        guard acceptsInput, !input.isEmpty else { return }
+        cursor = max(0, cursor - 1)
+        input[min(cursor, input.count - 1)] = nil
+        keyTrigger += 1
+        sounds.play(.key)
+    }
+
+    func select(_ index: Int) {
+        guard acceptsInput, input.indices.contains(index) else { return }
+        cursor = index
+    }
+
+    func submit() {
+        guard acceptsInput else { return }
+        guard !input.isEmpty, input.allSatisfy({ $0 != nil }) else {
+            message = "Tüm harfleri tamamla."
+            invalidTrigger += 1
+            sounds.play(.wrong)
+            return
+        }
+        let text = String(input.compactMap { $0 })
+        send(state.lock == nil ? .guess(text) : .lockGuess(text))
+    }
+
+    func send(_ kind: RunEvent.Kind) {
+        guard !demo, !finished, backgroundAt == nil else { return }
+        let time = elapsedMs()
+        if let deadline = state.deadlineMs, time >= deadline {
+            apply(RunEvent.timeout(t: time))
+            return
+        }
+        apply(RunEvent(t: time, kind: kind))
+    }
+
+    func apply(_ event: RunEvent) {
+        let old = state
+        state = RunEngine.reduce(old, event, bank: bank)
+        recorder = recorder.appending(event)
+        nowMs = max(nowMs, event.t)
+        let previousStages = passedStages
+        let previouslyReachedFinal = reachedFinal
+        if case .stageResult(let stage, true) = state.phase { passedStages.insert(stage) }
+        if state.isFinal { reachedFinal = true }
+        let newStages = passedStages.subtracting(previousStages)
+        if !newStages.isEmpty || reachedFinal != previouslyReachedFinal {
+            onMilestone?(newStages, reachedFinal && !previouslyReachedFinal)
+        }
+        handleFeedback(old: old, event: event)
+        if old.puzzle != state.puzzle || old.phase != state.phase { resetInput() }
+        if old.deadlineMs != state.deadlineMs || old.phase != state.phase { scheduleTimers() }
+        finishIfNeeded()
+    }
+
+    func resetInput() {
+        if let puzzle = state.puzzle { input = puzzle.hintRow }
+        else if let lock = state.lock { input = Array(repeating: nil, count: lock.length) }
+        else { input = [] }
+        cursor = 0
+    }
+
+    func forfeit() {
+        guard !demo, !finished else { return }
+        forfeited = true
+        message = "Oyun yarıda bırakıldı. Bu oyun liderliğe gönderilmez."
+        stopTasks()
+        completedPuzzle = nil
+        isRevealing = false
+        sounds.stop()
+        finishIfNeeded()
+    }
+
+    func finishIfNeeded() {
+        guard finished, !recordedResult, !demo else { return }
+        recordedResult = true
+        stopTimers()
+        onFinish?(self)
+    }
+}
