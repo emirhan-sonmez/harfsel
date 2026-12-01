@@ -57,7 +57,7 @@ def handle_run(ctx, body, ip):
     except Exception:
         return 422, {"accepted": False, "reason": "replay", "score": 0}
     ctx.store.upsert_device(device, name)
-    ctx.store.add_run(device, score, log)
+    score = ctx.store.add_run(device, score, log)
     return 200, {"accepted": True, "score": score, "rank": ctx.store.rank_of(device, "all")}
 
 

@@ -16,9 +16,9 @@ def fake_replay(log):
     return {"finished": True, "finalScore": int(log.get("score", 0))}
 
 
-def make_log(score, gaps=1000):
+def make_log(score, gaps=1000, seed=None):
     events = [{"t": 0, "e": "start"}] + [{"t": (i + 1) * gaps, "e": "guess", "s": "kale"} for i in range(3)]
-    return {"v": 1, "lists": "abc123abc123", "seed": "42", "events": events, "score": score}
+    return {"v": 1, "lists": "abc123abc123", "seed": seed or str(uuid.uuid4().int % 10**18), "events": events, "score": score}
 
 
 class ServerTest(unittest.TestCase):
@@ -77,6 +77,12 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(self.call("/v1/leaderboard?period=all")[1]["entries"], [])
         self.submit(target, "Yeni Ad", 100)
         self.assertEqual(len(self.call("/v1/leaderboard?period=all")[1]["entries"]), 1)
+
+    def test_resubmitting_same_run_is_idempotent(self):
+        d = str(uuid.uuid4())
+        self.assertEqual(self.submit(d, "Ayşe", 500, seed="7")[1]["score"], 500)
+        self.assertEqual(self.submit(d, "Ayşe", 900, seed="7")[1]["score"], 500)
+        self.assertEqual(self.call("/v1/leaderboard?period=all")[1]["entries"][0]["score"], 500)
 
     def test_pages_and_404(self):
         status, body = self.call("/gizlilik")

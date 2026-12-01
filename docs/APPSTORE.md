@@ -23,18 +23,15 @@
 
 ## App Privacy (Veri gizliliği)
 - "Veri topluyor musunuz?" sorusunun cevabı: Evet
-  - **Tanımlayıcılar > Kullanıcı kimliği**
+  - **Tanımlayıcılar > Kullanıcı kimliği** (rastgele uygulama kimliği + takma ad)
     - Amaç: Uygulama işlevselliği
-    - Kimliğinize bağlı mı: Hayır
+    - Kimliğinize bağlı mı: Evet. Kimlik kalıcı olduğu için Apple'ın tanımına göre bağlı sayılıyor.
     - Takip için mi: Hayır
-  - **Kullanım verileri > Ürün etkileşimi** (oyun hamle kaydı)
+  - **Kullanıcı içeriği > Oyun içeriği** (hamle kaydı ve skor)
     - Amaç: Uygulama işlevselliği
-    - Kimliğinize bağlı mı: Hayır
+    - Kimliğinize bağlı mı: Evet
     - Takip için mi: Hayır
-  - **Diğer veriler > Diğer** (takma ad, skor)
-    - Amaç: Uygulama işlevselliği
-    - Kimliğinize bağlı mı: Hayır
-    - Takip için mi: Hayır
+- Uygulamadaki gizlilik bildirimi (`PrivacyInfo.xcprivacy`) de bu iki türle aynı.
 
 ## Açıklama (TR)
 ```

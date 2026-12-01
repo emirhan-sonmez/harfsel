@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 ISTANBUL = timezone(timedelta(hours=3))
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS devices (id TEXT PRIMARY KEY, nickname TEXT NOT NULL, hidden INTEGER NOT NULL DEFAULT 0, created REAL NOT NULL, updated REAL NOT NULL);
-CREATE TABLE IF NOT EXISTS runs (id INTEGER PRIMARY KEY AUTOINCREMENT, device_id TEXT NOT NULL, score INTEGER NOT NULL, created REAL NOT NULL, log TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS runs (id INTEGER PRIMARY KEY AUTOINCREMENT, device_id TEXT NOT NULL, seed TEXT NOT NULL, score INTEGER NOT NULL, created REAL NOT NULL, log TEXT NOT NULL, UNIQUE (device_id, seed));
 CREATE INDEX IF NOT EXISTS runs_created ON runs(created);
 CREATE INDEX IF NOT EXISTS runs_device ON runs(device_id);
 CREATE TABLE IF NOT EXISTS reports (reporter TEXT NOT NULL, target TEXT NOT NULL, created REAL NOT NULL, PRIMARY KEY (reporter, target));
@@ -46,8 +46,12 @@ class Store:
     def add_run(self, device_id, score, log, now=None):
         moment = time.time() if now is None else now
         with self.lock:
-            self.db.execute("INSERT INTO runs (device_id, score, created, log) VALUES (?, ?, ?, ?)",
-                            (device_id, score, moment, json.dumps(log, separators=(",", ":"), ensure_ascii=False)))
+            existing = self.db.execute("SELECT score FROM runs WHERE device_id = ? AND seed = ?", (device_id, log["seed"])).fetchone()
+            if existing is not None:
+                return existing[0]
+            self.db.execute("INSERT INTO runs (device_id, seed, score, created, log) VALUES (?, ?, ?, ?, ?)",
+                            (device_id, log["seed"], score, moment, json.dumps(log, separators=(",", ":"), ensure_ascii=False)))
+            return score
 
     def leaderboard(self, period, device_id=None, limit=100, now=None):
         since = period_start(period, time.time() if now is None else now)
