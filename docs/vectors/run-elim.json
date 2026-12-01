@@ -1,0 +1,226 @@
+{
+  "bank" : {
+    "answer-4.txt" : [
+      "ağaç",
+      "anne",
+      "baba",
+      "çatı",
+      "elma",
+      "gemi",
+      "hava",
+      "ışık",
+      "iğne",
+      "kale",
+      "kedi",
+      "masa",
+      "mavi",
+      "okul",
+      "para",
+      "saat",
+      "şaka",
+      "taze"
+    ],
+    "answer-5.txt" : [
+      "anane",
+      "bahçe",
+      "çanta",
+      "deniz",
+      "ekmek",
+      "fırın",
+      "güneş",
+      "haber",
+      "ırmak",
+      "insan",
+      "kalem",
+      "kitap",
+      "limon",
+      "masal",
+      "nehir",
+      "orman",
+      "pazar",
+      "sabah"
+    ],
+    "answer-6.txt" : [
+      "bardak",
+      "defter",
+      "fındık",
+      "gözlük",
+      "hayvan",
+      "makine"
+    ],
+    "answer-7.txt" : [
+      "arkadaş",
+      "bilgili",
+      "çalışma",
+      "düşünce",
+      "gelecek",
+      "merhaba",
+      "öğrenci",
+      "pencere"
+    ],
+    "lock-10.txt" : [
+      "bilgisayar",
+      "cumhuriyet",
+      "üniversite"
+    ],
+    "lock-11.txt" : [
+      "çalışkanlık",
+      "haberleşmek",
+      "kütüphaneci",
+      "öğretmenlik"
+    ],
+    "lock-9.txt" : [
+      "başlangıç",
+      "karadeniz",
+      "kütüphane"
+    ],
+    "valid-4.txt" : [
+      "ağaç",
+      "anne",
+      "baba",
+      "çatı",
+      "elma",
+      "gemi",
+      "hava",
+      "ışık",
+      "iğne",
+      "kale",
+      "kasa",
+      "kedi",
+      "masa",
+      "mavi",
+      "okul",
+      "para",
+      "saat",
+      "şaka",
+      "taze"
+    ],
+    "valid-5.txt" : [
+      "anane",
+      "bahçe",
+      "bilet",
+      "çanta",
+      "deniz",
+      "ekmek",
+      "fırın",
+      "güneş",
+      "haber",
+      "ırmak",
+      "insan",
+      "kader",
+      "kalem",
+      "kekek",
+      "kitap",
+      "limon",
+      "masal",
+      "nehir",
+      "orman",
+      "pazar",
+      "sabah"
+    ],
+    "valid-6.txt" : [
+      "bardak",
+      "defter",
+      "fındık",
+      "gözlük",
+      "hayvan",
+      "makine"
+    ],
+    "valid-7.txt" : [
+      "arkadaş",
+      "bilgili",
+      "çalışma",
+      "düşünce",
+      "gelecek",
+      "merhaba",
+      "öğrenci",
+      "pencere"
+    ]
+  },
+  "expect" : {
+    "finalScore" : 0,
+    "kasa" : 195,
+    "phase" : "finished:eliminated:1",
+    "stageScores" : [
+      195,
+      0,
+      0
+    ]
+  },
+  "log" : {
+    "events" : [
+      {
+        "e" : "start",
+        "t" : 0
+      },
+      {
+        "e" : "guess",
+        "s" : "zzzz",
+        "t" : 2000
+      },
+      {
+        "e" : "guess",
+        "s" : "elma",
+        "t" : 6000
+      },
+      {
+        "e" : "timeout",
+        "t" : 51000
+      },
+      {
+        "e" : "guess",
+        "s" : "ağaç",
+        "t" : 53000
+      },
+      {
+        "e" : "guess",
+        "s" : "ağaç",
+        "t" : 55000
+      },
+      {
+        "e" : "guess",
+        "s" : "ağaç",
+        "t" : 57000
+      },
+      {
+        "e" : "guess",
+        "s" : "ağaç",
+        "t" : 59000
+      },
+      {
+        "e" : "guess",
+        "s" : "ağaç",
+        "t" : 61000
+      },
+      {
+        "e" : "timeout",
+        "t" : 106000
+      },
+      {
+        "e" : "timeout",
+        "t" : 151000
+      },
+      {
+        "e" : "lockGuess",
+        "s" : "aaaaaaaaaa",
+        "t" : 152000
+      },
+      {
+        "e" : "lockTick",
+        "t" : 154500
+      },
+      {
+        "e" : "timeout",
+        "t" : 166000
+      },
+      {
+        "e" : "continue",
+        "t" : 166500
+      }
+    ],
+    "lists" : "9b9d7bf307f6",
+    "score" : 0,
+    "seed" : "2002",
+    "v" : 1
+  }
+}
