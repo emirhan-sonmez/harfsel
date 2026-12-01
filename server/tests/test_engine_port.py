@@ -256,11 +256,11 @@ class EnginePortReplayAndIntegrationTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     replay_with_bank(bad, bank)
 
-    def test_bundled_dir_empty_or_missing_mirrors_swift_error(self):
+    def test_bundled_dir_hash_and_empty_or_missing_mirrors_swift_error(self):
         with mock.patch.dict(os.environ, {}, clear=False):
             os.environ.pop("HARFSEL_WORDS_DIR", None)
-            with self.assertRaises(WordBankError):
-                engine.lists_hash()
+            digest = engine.lists_hash()
+            self.assertRegex(digest, r"^[0-9a-f]{12}$")
 
         with tempfile.TemporaryDirectory() as tmp:
             missing = str(Path(tmp) / "does-not-exist")

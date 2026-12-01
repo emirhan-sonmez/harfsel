@@ -23,9 +23,9 @@ UI language: Turkish. Code identifiers: English. No code comments anywhere (proj
 
 | Phase | Content | Timer | Pass rule |
 |---|---|---|---|
-| Stage 1 | 5 words, 4 letters, 5 attempts each | 45 s per word | stage score ≥ 600 |
+| Stage 1 | 5 words, 4 letters, 5 attempts each | 45 s per word | stage score ≥ 550 |
 | Lock word 1 | 1 word, 9–10 letters | reveal clock | adds to stage 1 score |
-| Stage 2 | 5 words, 5 letters, 5 attempts each | 60 s per word | stage score ≥ 900 |
+| Stage 2 | 5 words, 5 letters, 5 attempts each | 60 s per word | stage score ≥ 950 |
 | Lock word 2 | 1 word, 10–11 letters | reveal clock | adds to stage 2 score |
 | Stage 3 (Zamana karşı) | 4 and 5 letter words alternating, 5 attempts each, unlimited count | 120 s total | none |
 | Final | ladder 4 → 5 → 6 letters, optional 7-letter super word | 90 s total for the ladder, 60 s for super | — |

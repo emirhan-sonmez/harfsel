@@ -6,14 +6,14 @@ class GameConfig:
     stage1_word_count: int = 5
     stage1_word_length: int = 4
     stage1_word_time_ms: int = 45_000
-    stage1_threshold: int = 600
+    stage1_threshold: int = 550
     lock1_lengths: tuple[int, ...] = (9, 10)
     lock1_max_value: int = 300
 
     stage2_word_count: int = 5
     stage2_word_length: int = 5
     stage2_word_time_ms: int = 60_000
-    stage2_threshold: int = 900
+    stage2_threshold: int = 950
     lock2_lengths: tuple[int, ...] = (10, 11)
     lock2_max_value: int = 450
 

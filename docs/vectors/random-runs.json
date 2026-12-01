@@ -5221,11 +5221,11 @@
     {
       "expect" : {
         "finalScore" : 0,
-        "kasa" : 558,
-        "phase" : "finished:eliminated:1",
+        "kasa" : 1196,
+        "phase" : "finished:eliminated:2",
         "stageScores" : [
           558,
-          0,
+          638,
           0
         ]
       },
@@ -5271,6 +5271,37 @@
           {
             "e" : "continue",
             "t" : 223893
+          },
+          {
+            "e" : "timeout",
+            "t" : 283893
+          },
+          {
+            "e" : "timeout",
+            "t" : 343893
+          },
+          {
+            "e" : "guess",
+            "s" : "sabah",
+            "t" : 386497
+          },
+          {
+            "e" : "timeout",
+            "t" : 446497
+          },
+          {
+            "e" : "guess",
+            "s" : "çanta",
+            "t" : 488754
+          },
+          {
+            "e" : "lockGuess",
+            "s" : "haberleşmek",
+            "t" : 500960
+          },
+          {
+            "e" : "continue",
+            "t" : 501460
           }
         ],
         "lists" : "4cd539d50050",
