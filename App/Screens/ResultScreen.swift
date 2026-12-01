@@ -31,10 +31,10 @@ struct ResultScreen: View {
                 }
                 Surface {
                     VStack(spacing: 14) {
-                        HStack { Label("En iyi puanın", systemImage: "crown"); Spacer(); Text(max(game.score, model.stats.value.bestScore).formatted()).bold() }
+                        HStack { Label("En iyi puanın", systemImage: "crown"); Spacer(); Text(max(game.score, model.stats.value.bestScore).trFormatted).bold() }
                         Divider()
                         ForEach(0..<3, id: \.self) { index in
-                            HStack { Text("Etap \(index + 1)").foregroundStyle(Color.secondary); Spacer(); Text(game.state.stageScores[index].formatted()).monospacedDigit() }
+                            HStack { Text("Etap \(index + 1)").foregroundStyle(Color.secondary); Spacer(); Text(game.state.stageScores[index].trFormatted).monospacedDigit() }
                         }
                     }
                 }

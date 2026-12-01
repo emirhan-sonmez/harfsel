@@ -13,7 +13,7 @@ struct FinalLadder: View {
                     Image(systemName: state.finalLevel >= level ? "checkmark.circle.fill" : (level == 4 ? "sparkles" : "circle"))
                         .font(.title3)
                     Text(level == 4 ? "Süper" : "\(level + 3) harf").font(.caption.bold())
-                    Text(Scoring.finalLevelScore(kasa: state.kasa, level: level).formatted())
+                    Text(Scoring.finalLevelScore(kasa: state.kasa, level: level).trFormatted)
                         .font(.subheadline.bold()).monospacedDigit().minimumScaleFactor(0.6).lineLimit(1)
                     Text(["½ kasa", "1× kasa", "2× kasa", "4× kasa"][level - 1])
                         .font(.caption2).foregroundStyle(Color.secondary)

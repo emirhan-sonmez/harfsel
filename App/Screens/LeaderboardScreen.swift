@@ -79,7 +79,7 @@ struct LeaderboardScreen: View {
                     .foregroundStyle(entry.rank <= 3 ? Palette.iris : Color.secondary).frame(width: 38)
                 Text(String(entry.nickname.prefix(16))).font(.headline).lineLimit(1).minimumScaleFactor(0.75)
                 Spacer(minLength: 0)
-                Text(entry.score.formatted()).font(.headline).monospacedDigit()
+                Text(entry.score.trFormatted).font(.headline).monospacedDigit()
                 Menu {
                     Button(role: .destructive) {
                         reportTarget = entry

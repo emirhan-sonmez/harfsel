@@ -8,7 +8,7 @@ struct ScoreCounter: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        Text(value.formatted())
+        Text(value.trFormatted)
             .font(large ? .system(size: largeSize, weight: .heavy, design: .rounded) : .title2.bold())
             .monospacedDigit()
             .contentTransition(.numericText(value: Double(value)))

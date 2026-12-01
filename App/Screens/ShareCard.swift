@@ -14,7 +14,7 @@ struct ShareCard: View {
             }.frame(width: 280)
             Text("Her harf bir ihtimal.").font(.title3)
             VStack(spacing: 6) {
-                Text(score.formatted()).font(.system(size: 84, weight: .heavy, design: .rounded)).minimumScaleFactor(0.5).lineLimit(1)
+                Text(score.trFormatted).font(.system(size: 84, weight: .heavy, design: .rounded)).minimumScaleFactor(0.5).lineLimit(1)
                 Text("PUAN").font(.headline).tracking(5).foregroundStyle(Palette.mint)
             }
             Text("Senin kelimelerin, senin rekorun.").font(.subheadline).foregroundStyle(Color.white.opacity(0.7))

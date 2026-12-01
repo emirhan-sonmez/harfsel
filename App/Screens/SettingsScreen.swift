@@ -33,7 +33,7 @@ struct SettingsScreen: View {
                 LabeledContent("Geçilen 1. etap", value: "\(model.stats.value.stage1Passes)")
                 LabeledContent("Geçilen 2. etap", value: "\(model.stats.value.stage2Passes)")
                 LabeledContent("Ulaşılan final", value: "\(model.stats.value.finalsReached)")
-                LabeledContent("En iyi puan", value: model.stats.value.bestScore.formatted())
+                LabeledContent("En iyi puan", value: model.stats.value.bestScore.trFormatted)
             }
             if !model.leaderboard.pending.isEmpty {
                 Section("Bekleyen puanlar") {

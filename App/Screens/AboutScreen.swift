@@ -5,7 +5,7 @@ import UIKit
 enum AppLinks {
     static let privacy = URL(string: "https://harfsel.emirhansonmez.com/gizlilik")!
     static let support = URL(string: "https://harfsel.emirhansonmez.com/destek")!
-    static let attribution = "Kelime listeleri açık kaynak sözlüklerden derlenmiştir."
+    static let attribution = "Türkçe kelime listeleri Zemberek-NLP (Apache 2.0, Ahmet A. Akın, Mehmet D. Akın) ve Nuve (MIT, Harun Reşit Zafer) sözlüklerinden derlenmiştir. Kelime yaygınlık sıralamasında FrequencyWords (CC BY-SA 4.0) yalnızca sıralama ve eleme için kullanılmıştır."
 }
 
 @MainActor
@@ -25,8 +25,7 @@ struct AboutScreen: View {
             }
             Section("Kelime listeleri ve lisanslar") {
                 Text(AppLinks.attribution)
-                Text("Ayrıntılı kaynak ve lisans bilgileri kelime listeleriyle birlikte güncellenecektir.")
-                    .font(.footnote).foregroundStyle(Color.secondary)
+                NavigationLink("Lisans metinleri") { LicensesScreen() }
             }
             Section {
                 if let deviceID = store.deviceID {
@@ -57,5 +56,26 @@ struct AboutScreen: View {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "1"
         return "\(version) (\(build))"
+    }
+}
+
+@MainActor
+struct LicensesScreen: View {
+    private let text: String = {
+        guard let url = Bundle.main.url(forResource: "Licenses", withExtension: "txt"),
+              let value = try? String(contentsOf: url, encoding: .utf8) else { return "" }
+        return value
+    }()
+
+    var body: some View {
+        ScrollView {
+            Text(text)
+                .font(.system(.footnote, design: .monospaced))
+                .textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding()
+        }
+        .background { AppBackground() }
+        .navigationTitle("Lisanslar")
     }
 }
