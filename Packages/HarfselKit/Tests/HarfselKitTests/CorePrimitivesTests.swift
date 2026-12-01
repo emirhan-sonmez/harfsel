@@ -86,12 +86,16 @@ import Testing
         #expect(digest == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
     }
 
-    @Test func wordBankBundledThrowsWhenEmptyAndDirectoryMatchesMemoryHash() throws {
-        do {
-            _ = try WordBank.bundled()
-            Issue.record("Expected bundled() to throw when no .txt files exist")
-        } catch let error as WordBankError {
-            #expect(error == .noWordListsFound)
+    @Test func wordBankBundledLoadsRealListsAndDirectoryMatchesMemoryHash() throws {
+        let bundled = try WordBank.bundled()
+        #expect(bundled.listsHash.count == 12)
+        for length in 4...7 {
+            let answers = bundled.answers(length: length)
+            #expect(answers.count >= 300)
+            #expect(answers.allSatisfy { bundled.isValidGuess($0, length: length) })
+        }
+        for length in 9...12 {
+            #expect(bundled.lock(length: length).count >= 100)
         }
 
         let bank = TestFixtures.makeBank()
