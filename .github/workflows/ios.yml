@@ -10,12 +10,12 @@ on:
         type: boolean
         default: true
 
-concurrency:
-  group: ios-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   build-and-test:
+    concurrency:
+      group: ios-${{ github.ref }}
+      cancel-in-progress: true
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ci]') }}
     runs-on: ${{ vars.IOS_RUNNER || 'macos-15' }}
     timeout-minutes: 40
