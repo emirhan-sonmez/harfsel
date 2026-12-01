@@ -1,0 +1,4 @@
+app_identifier(ENV.fetch("HARFSEL_APP_IDENTIFIER", "com.emirhansonmez.harfsel"))
+if ENV["HARFSEL_TEAM_ID"] && !ENV["HARFSEL_TEAM_ID"].empty?
+  team_id(ENV["HARFSEL_TEAM_ID"])
+end

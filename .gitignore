@@ -1,0 +1,16 @@
+.build/
+build/
+*.xcodeproj/
+DerivedData/
+.swiftpm/
+xcuserdata/
+.DS_Store
+fastlane/report.xml
+fastlane/README.md
+__pycache__/
+*.pyc
+.venv/
+.env
+*.p8
+*.p12
+*.mobileprovision

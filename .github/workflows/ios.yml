@@ -1,0 +1,149 @@
+name: iOS
+
+on:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+    inputs:
+      screenshots:
+        description: Capture simulator screenshots
+        type: boolean
+        default: true
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ci]') }}
+    runs-on: ${{ vars.IOS_RUNNER || 'macos-15' }}
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select newest Xcode
+        shell: bash
+        run: |
+          set -euo pipefail
+          XCODE_APP="$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1 || true)"
+          if [ -n "$XCODE_APP" ]; then
+            sudo xcode-select -s "$XCODE_APP"
+          fi
+          xcodebuild -version
+
+      - name: Cache XcodeGen
+        id: cache-xcodegen
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/xcodegen
+          key: xcodegen-macos-release-v1
+
+      - name: Install XcodeGen
+        shell: bash
+        run: |
+          set -euo pipefail
+          CACHE_DIR="$HOME/.cache/xcodegen"
+          mkdir -p "$CACHE_DIR"
+          BIN_PATH="$(find "$CACHE_DIR" -name xcodegen -type f | head -1 || true)"
+          if [ -z "$BIN_PATH" ]; then
+            ZIP_FILE="$(mktemp -t xcodegen.XXXXXX).zip"
+            if curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 -o "$ZIP_FILE" "https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip"; then
+              unzip -q -o "$ZIP_FILE" -d "$CACHE_DIR"
+              rm -f "$ZIP_FILE"
+              BIN_PATH="$(find "$CACHE_DIR" -name xcodegen -type f | head -1)"
+              chmod +x "$BIN_PATH"
+            else
+              brew install xcodegen
+              BIN_PATH="$(command -v xcodegen)"
+            fi
+          fi
+          dirname "$BIN_PATH" >> "$GITHUB_PATH"
+
+      - name: Generate Xcode project
+        shell: bash
+        env:
+          HARFSEL_TEAM_ID: ""
+        run: |
+          set -euo pipefail
+          xcodegen generate
+
+      - name: Select iPhone simulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          SIM_UDID="$(xcrun simctl list devices available -j | python3 -c '
+          import json, re, sys
+          data = json.load(sys.stdin)
+          def rk(rid):
+              if "SimRuntime.iOS-" not in rid:
+                  return None
+              return tuple(int(x) for x in re.findall(r"\d+", rid))
+          def nk(name):
+              return tuple((0, int(p)) if p.isdigit() else (1, p) for p in re.split(r"(\d+)", name))
+          runtimes = []
+          for rid, devs in data.get("devices", {}).items():
+              k = rk(rid)
+              avail = [d for d in devs if d.get("isAvailable", False) and "iPhone" in d.get("name", "")]
+              if k is not None and avail:
+                  runtimes.append((k, avail))
+          runtimes.sort(key=lambda x: x[0], reverse=True)
+          if not runtimes:
+              sys.exit(1)
+          pool = runtimes[0][1]
+          pref = [d for d in pool if "Pro Max" in d.get("name", "")]
+          chosen = sorted(pref if pref else pool, key=lambda d: nk(d.get("name", "")), reverse=True)[0]
+          print(chosen["udid"])
+          ')"
+          echo "SIM_UDID=$SIM_UDID" >> "$GITHUB_ENV"
+
+      - name: Build for testing
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild build \
+            -project Harfsel.xcodeproj \
+            -scheme Harfsel \
+            -destination "platform=iOS Simulator,id=${SIM_UDID}" \
+            -derivedDataPath build/dd \
+            CODE_SIGNING_ALLOWED=NO \
+            -quiet
+
+      - name: Run HarfselKit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf build/test-results.xcresult
+          cd Packages/HarfselKit
+          xcodebuild test \
+            -scheme HarfselKit \
+            -destination "platform=iOS Simulator,id=${SIM_UDID}" \
+            -derivedDataPath ../../build/dd-kit \
+            -resultBundlePath ../../build/test-results.xcresult \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Capture screenshots
+        if: ${{ github.event_name == 'push' || inputs.screenshots }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/ci-screenshots.sh \
+            build/dd/Build/Products/Debug-iphonesimulator/Harfsel.app \
+            screenshots
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: build/test-results.xcresult
+          if-no-files-found: ignore
+
+      - name: Upload screenshots
+        if: ${{ always() && (github.event_name == 'push' || inputs.screenshots) }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshots/
+          if-no-files-found: ignore
