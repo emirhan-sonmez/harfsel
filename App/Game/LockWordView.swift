@@ -11,29 +11,38 @@ struct LockWordView: View {
             ScrollView {
                 if let lock = game.state.lock {
                     let wide = geometry.size.width > 600
-                    VStack(spacing: wide ? 24 : 16) {
+                    VStack(spacing: wide ? 24 : 12) {
                         GameHeader(game: game)
-                        if wide {
-                            VStack(spacing: 10) {
-                                Image(systemName: "lock.open").font(.system(size: 38, weight: .light)).foregroundStyle(Palette.iris)
-                                Text("Harfler açılır, değer azalır.").font(.title3.bold())
-                                Text("Her 1,5 saniyede bir ipucu. Ne kadar erken, o kadar puan.")
-                                    .font(.subheadline).foregroundStyle(Color.secondary).multilineTextAlignment(.center)
-                            }
+                        VStack(spacing: 5) {
+                            Eyebrow(text: "İpucu")
+                            Text(LockClues.clue(for: lock.answer, demo: game.demo))
+                                .font(.title3.bold()).lineLimit(2)
+                                .multilineTextAlignment(.center)
+                                .accessibilityLabel(LockClues.clue(for: lock.answer, demo: game.demo))
                         }
-                        Surface {
-                            VStack(spacing: wide ? 16 : 12) {
+                        VStack(spacing: wide ? 16 : 8) {
+                            if wide {
                                 Eyebrow(text: "ŞİMDİKİ DEĞERİ")
-                                ScoreCounter(value: lock.currentValue, large: true)
-                                    .foregroundStyle(Palette.iris)
-                                Text(game.lockedOut ? "\(max(1, ((lock.lockoutUntilMs ?? 0) - game.nowMs + 999) / 1000)) saniye bekle" : "\(lock.length) harf · açılan harfler hazır yazılı")
-                                    .font(.footnote.bold()).foregroundStyle(Color.secondary)
-                                letters(lock.revealedLetters, columns: wide ? lock.length : 6)
-                            }.frame(maxWidth: .infinity)
+                                ScoreCounter(value: lock.currentValue, large: true).foregroundStyle(Palette.iris)
+                            } else {
+                                HStack {
+                                    Eyebrow(text: "ŞİMDİKİ DEĞERİ")
+                                    Spacer()
+                                    ScoreCounter(value: lock.currentValue).foregroundStyle(Palette.iris)
+                                }
+                            }
+                            Text(status(startTimeMs: lock.startTimeMs, length: lock.length))
+                                .font(.footnote.bold()).foregroundStyle(Color.secondary)
+                                .multilineTextAlignment(.center)
+                            letters(lock.revealedLetters, columns: wide ? lock.length : 6, tileWidth: wide ? 48 : 40)
                         }
-                        Text(game.message).font(.footnote).foregroundStyle(Color.secondary).multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity).padding(wide ? 20 : 12)
+                        .background(Palette.surface(scheme), in: RoundedRectangle(cornerRadius: 20))
+                        if game.lockedOut || game.message == "Tüm harfleri tamamla." {
+                            Text(game.message).font(.footnote).foregroundStyle(Color.secondary).multilineTextAlignment(.center)
+                        }
                     }
-                    .padding(20)
+                    .padding(.horizontal, 16).padding(.vertical, wide ? 20 : 12)
                     .frame(maxWidth: 700)
                     .frame(maxWidth: .infinity)
                 }
@@ -47,15 +56,25 @@ struct LockWordView: View {
         }
     }
 
-    private func letters(_ revealed: [Character?], columns: Int) -> some View {
+    private func status(startTimeMs: Int, length: Int) -> String {
+        let seconds = (max(0, startTimeMs - game.nowMs) + 999) / 1000
+        if seconds > 0 { return "Harfler \(seconds) sn sonra açılmaya başlıyor" }
+        if game.lockedOut {
+            return "\(max(1, ((game.state.lock?.lockoutUntilMs ?? 0) - game.nowMs + 999) / 1000)) saniye bekle"
+        }
+        return "\(length) harf · açılan harfler hazır yazılı"
+    }
+
+    private func letters(_ revealed: [Character?], columns: Int, tileWidth: CGFloat) -> some View {
         VStack(spacing: 8) {
             ForEach(0..<((revealed.count + columns - 1) / columns), id: \.self) { row in
                 HStack(spacing: 6) {
                     ForEach((row * columns)..<min(revealed.count, (row + 1) * columns), id: \.self) { index in
                         let typed = game.input.indices.contains(index) ? game.input[index] : nil
-                        LetterTile(letter: typed ?? revealed[index], isHint: typed == nil && revealed[index] != nil,
+                        LetterTile(letter: typed ?? revealed[index],
+                                   isHint: !game.typedPositions.contains(index) && revealed[index] != nil,
                                    selected: game.cursor == index, index: 0, animated: !game.demo)
-                            .frame(maxWidth: 48)
+                            .frame(maxWidth: tileWidth)
                             .onTapGesture { game.select(index) }
                             .accessibilityAction(named: "Bu harfi seç") { game.select(index) }
                     }

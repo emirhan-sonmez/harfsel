@@ -31,7 +31,9 @@ struct GameHeader: View {
     }
 
     private var totalTime: Int {
-        if let lock = game.state.lock { return lock.length * GameConfig.standard.lockRevealIntervalMs }
+        if let lock = game.state.lock {
+            return GameConfig.standard.lockClueMs + lock.length * GameConfig.standard.lockRevealIntervalMs
+        }
         return game.state.puzzle?.wordTimeMs ?? GameConfig.standard.finalLadderTimeMs
     }
 }

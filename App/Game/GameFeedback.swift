@@ -3,13 +3,6 @@ import UIKit
 import HarfselKit
 
 extension GameController {
-    func rejectInvalidWord() {
-        message = "Sözlükte yok"
-        invalidTrigger += 1
-        sounds.play(.wrong)
-        UIAccessibility.post(notification: .announcement, argument: message)
-    }
-
     func clearReveal() {
         revealTask?.cancel()
         revealTask = nil
@@ -28,9 +21,13 @@ extension GameController {
         }
         switch state.lastFeedback {
         case .invalidWord:
-            message = "Sözlükte yok"
+            message = "Sözlükte yok · bir hak gitti"
+            shakingRow = old.puzzle?.rows.count
             invalidTrigger += 1
             sounds.play(.wrong)
+            if old.puzzle?.answer != state.puzzle?.answer || old.phase != state.phase {
+                retainGuess(old: old, event: event)
+            }
         case .wrongLock:
             message = "Bu değil. 2 saniye sonra yeniden dene."
             invalidTrigger += 1
@@ -49,6 +46,11 @@ extension GameController {
             sounds.play(.correct)
         case .wordFailed(let answer):
             message = "Kelime: \(TurkishText.display(answer))"
+            shakingRow = old.puzzle?.rows.count
+            if case .guess(let text) = event.kind, let puzzle = old.puzzle,
+               !bank.isValidGuess(text, length: puzzle.length) {
+                message = "Sözlükte yok · bir hak gitti · \(message)"
+            }
             invalidTrigger += 1
             sounds.play(.fail)
             retainGuess(old: old, event: event)
@@ -76,11 +78,13 @@ extension GameController {
     }
 
     private func retainGuess(old: RunState, event: RunEvent) {
-        guard old.phase == state.phase,
-              let puzzle = old.puzzle, case .guess(let text) = event.kind,
-              bank.isValidGuess(text, length: puzzle.length),
+        guard let puzzle = old.puzzle, case .guess(let text) = event.kind,
+              text.count == puzzle.length,
               event.t < (old.deadlineMs ?? Int.max) else { return }
-        let row = GuessRow(word: text, states: Evaluator.evaluate(guess: text, answer: puzzle.answer))
+        let states: [LetterState] = bank.isValidGuess(text, length: puzzle.length)
+            ? Evaluator.evaluate(guess: text, answer: puzzle.answer)
+            : Array(repeating: .invalid, count: puzzle.length)
+        let row = GuessRow(word: text, states: states)
         let snapshot = WordPuzzleState(answer: puzzle.answer, rows: puzzle.rows + [row],
                                        hintRow: puzzle.hintRow, attemptsLeft: max(0, puzzle.attemptsLeft - 1),
                                        wordStartMs: puzzle.wordStartMs, wordTimeMs: puzzle.wordTimeMs,
@@ -88,8 +92,9 @@ extension GameController {
         completedPuzzle = CompletedPuzzle(state: old, puzzle: snapshot)
         isRevealing = true
         revealTask?.cancel()
+        let duration = max(550, puzzle.length * 85 + 280)
         revealTask = Task { @MainActor [weak self] in
-            do { try await Task.sleep(for: .milliseconds(550)) } catch { return }
+            do { try await Task.sleep(for: .milliseconds(duration)) } catch { return }
             guard let self, !Task.isCancelled else { return }
             self.completedPuzzle = nil
             self.isRevealing = false

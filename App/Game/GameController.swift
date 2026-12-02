@@ -16,10 +16,12 @@ final class GameController {
     private(set) var state: RunState
     private(set) var recorder: RunRecorder
     var input: [Character?] = []
+    var typedPositions: Set<Int> = []
     var cursor = 0
     var nowMs = 0
     var message = "İlk harf bizden, kelime senden."
     var invalidTrigger = 0
+    var shakingRow: Int?
     var successTrigger = 0
     var keyTrigger = 0
     var completedPuzzle: CompletedPuzzle?
@@ -54,6 +56,7 @@ final class GameController {
         nowMs = demo?.timeMs ?? 0
         hasStarted = demo != nil
         resetInput()
+        if state.lastFeedback == .invalidWord { message = "Sözlükte yok · bir hak gitti" }
     }
 
     var visibleState: RunState { completedPuzzle?.state ?? state }
@@ -76,7 +79,9 @@ final class GameController {
         guard acceptsInput else { return }
         var wrote = false
         for letter in TurkishText.normalize(text) where cursor < input.count {
+            if cursor == firstEditable, firstEditable > 0, typedPositions.isEmpty, letter == input[0] { continue }
             input[cursor] = letter
+            typedPositions.insert(cursor)
             cursor += 1
             wrote = true
         }
@@ -87,18 +92,18 @@ final class GameController {
 
     func delete() {
         guard acceptsInput else { return }
-        if cursor < input.count, input[cursor] != nil {
-            input[cursor] = nil
-        } else {
-            cursor = min(input.count - 1, max(0, cursor - 1))
-            input[cursor] = nil
+        if !typedPositions.contains(cursor) {
+            cursor = min(input.count - 1, max(firstEditable, cursor - 1))
         }
+        guard cursor >= firstEditable else { return }
+        input[cursor] = hintLetters.indices.contains(cursor) ? hintLetters[cursor] : nil
+        typedPositions.remove(cursor)
         keyTrigger += 1
         sounds.play(.key)
     }
 
     func select(_ index: Int) {
-        guard acceptsInput, input.indices.contains(index) else { return }
+        guard acceptsInput, input.indices.contains(index), index >= firstEditable else { return }
         cursor = index
     }
 
@@ -110,15 +115,12 @@ final class GameController {
         }
         guard input.allSatisfy({ $0 != nil }) else {
             message = "Tüm harfleri tamamla."
+            shakingRow = state.puzzle?.rows.count
             invalidTrigger += 1
             sounds.play(.wrong)
             return
         }
         let text = TurkishText.normalize(String(input.compactMap { $0 }))
-        if state.lock == nil, let puzzle = state.puzzle, !bank.isValidGuess(text, length: puzzle.length) {
-            rejectInvalidWord()
-            return
-        }
         let time = elapsedMs()
         if let last = lastGuessTimeMs, time - last < 500 { return }
         send(state.lock == nil ? .guess(text) : .lockGuess(text))
@@ -159,16 +161,24 @@ final class GameController {
         }
         handleFeedback(old: old, event: event)
         if old.puzzle != state.puzzle || old.phase != state.phase { resetInput() }
+        else if state.lock != nil {
+            for index in input.indices where !typedPositions.contains(index) {
+                input[index] = hintLetters[index]
+            }
+        }
         if old.deadlineMs != state.deadlineMs || old.phase != state.phase { scheduleTimers() }
         finishIfNeeded()
     }
 
     func resetInput() {
-        if let puzzle = state.puzzle { input = puzzle.hintRow }
-        else if let lock = state.lock { input = Array(repeating: nil, count: lock.length) }
-        else { input = [] }
-        cursor = 0
+        input = hintLetters
+        typedPositions = []
+        cursor = firstEditable
     }
+
+    var firstEditable: Int { state.puzzle == nil ? 0 : min(1, max(0, input.count - 1)) }
+
+    var hintLetters: [Character?] { state.puzzle?.hintRow ?? state.lock?.revealedLetters ?? [] }
 
     func forfeit() {
         guard !demo, !finished else { return }

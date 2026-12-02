@@ -71,6 +71,13 @@ struct LobbyResponse: Decodable, Sendable {
     let match: MatchInfo?
 }
 
+struct LiveBoard: Codable, Sendable, Equatable {
+    let len: Int
+    let rows: [String]
+    let typing: Int
+    let lock: Bool
+}
+
 struct MatchProgress: Encodable, Sendable {
     let matchId: String
     let deviceId: String
@@ -78,6 +85,20 @@ struct MatchProgress: Encodable, Sendable {
     let phase: String
     let kasa: Int
     let wordsSolved: Int
+    let board: LiveBoard?
+
+    enum CodingKeys: String, CodingKey { case matchId, deviceId, stage, phase, kasa, wordsSolved, board }
+
+    func encode(to encoder: any Encoder) throws {
+        var values = encoder.container(keyedBy: CodingKeys.self)
+        try values.encode(matchId, forKey: .matchId)
+        try values.encode(deviceId, forKey: .deviceId)
+        try values.encode(stage, forKey: .stage)
+        try values.encode(phase, forKey: .phase)
+        try values.encode(kasa, forKey: .kasa)
+        try values.encode(wordsSolved, forKey: .wordsSolved)
+        try values.encode(board, forKey: .board)
+    }
 }
 
 struct PlayerProgress: Decodable, Sendable, Identifiable {
@@ -89,6 +110,7 @@ struct PlayerProgress: Decodable, Sendable, Identifiable {
     let wordsSolved: Int
     let finished: Bool
     let score: Int?
+    var board: LiveBoard? = nil
     var id: Int { slot }
 }
 

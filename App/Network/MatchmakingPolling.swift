@@ -55,11 +55,12 @@ extension MatchmakingStore {
         progressTask = Task { @MainActor [weak self, weak game] in
             while !Task.isCancelled {
                 guard let self, let game, !game.finished, self.generation == token else { return }
-                let nextPost = ContinuousClock.now.advanced(by: .milliseconds(1500))
+                let nextPost = ContinuousClock.now.advanced(by: .milliseconds(600))
                 if game.hasStarted, game.backgroundAt == nil {
                     let body = MatchProgress(matchId: match.matchId, deviceId: deviceID,
                                              stage: game.state.stageNumber ?? 3, phase: game.progressPhase,
-                                             kasa: game.state.kasa, wordsSolved: game.wordsSolved)
+                                             kasa: game.state.kasa, wordsSolved: game.wordsSolved,
+                                             board: game.progressBoard)
                     do {
                         let response = try await self.api.progress(body)
                         guard !Task.isCancelled, self.generation == token else { return }

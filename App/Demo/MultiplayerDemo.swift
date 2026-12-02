@@ -27,8 +27,12 @@ extension MatchmakingStore {
         match = screen == "lobby" ? nil : MultiplayerDemo.match
         players = [
             PlayerProgress(slot: 0, nickname: "İnceFikir", stage: 2, phase: "stage", kasa: 1210, wordsSolved: 6, finished: false, score: nil),
-            PlayerProgress(slot: 1, nickname: "MaviDefter", stage: 2, phase: "stage", kasa: 1140, wordsSolved: 5, finished: false, score: nil),
-            PlayerProgress(slot: 2, nickname: "KelimeGezgini", stage: 2, phase: "stage", kasa: 980, wordsSolved: 5, finished: false, score: nil)
+            PlayerProgress(slot: 1, nickname: "MaviDefter", stage: 2, phase: "stage", kasa: 1140, wordsSolved: 5,
+                           finished: false, score: nil,
+                           board: LiveBoard(len: 5, rows: ["cpaap", "ccaaa"], typing: 3, lock: false)),
+            PlayerProgress(slot: 2, nickname: "KelimeGezgini", stage: 2, phase: "stage", kasa: 980, wordsSolved: 5,
+                           finished: false, score: nil,
+                           board: LiveBoard(len: 5, rows: ["caaaa", "xxxxx"], typing: 0, lock: false))
         ]
         result = screen == "match-result" ? MultiplayerDemo.result : nil
     }
