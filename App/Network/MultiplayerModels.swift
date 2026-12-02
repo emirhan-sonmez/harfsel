@@ -2,6 +2,8 @@ import Foundation
 import HarfselKit
 
 struct PlayerProfile: Codable, Sendable {
+    var equipped: [String: String]? = nil
+    var cosmetics: PublicCosmetics? = nil
     let trophies: Int
     let coins: Int
     let league: String
@@ -16,12 +18,14 @@ struct JoinResponse: Decodable, Sendable {
 }
 
 struct LobbySeat: Decodable, Sendable {
+    var cosmetics: PublicCosmetics? = nil
     let nickname: String
     let trophies: Int
     let bot: Bool
 }
 
 struct MatchPlayer: Decodable, Sendable, Identifiable {
+    var cosmetics: PublicCosmetics? = nil
     let slot: Int
     let nickname: String
     let trophies: Int
@@ -102,6 +106,7 @@ struct MatchProgress: Encodable, Sendable {
 }
 
 struct PlayerProgress: Decodable, Sendable, Identifiable {
+    var cosmetics: PublicCosmetics? = nil
     let slot: Int
     let nickname: String
     let stage: Int
@@ -115,11 +120,13 @@ struct PlayerProgress: Decodable, Sendable, Identifiable {
 }
 
 struct ProgressResponse: Decodable, Sendable {
+    var reactions: [MatchReaction]? = nil
     let serverNow: Int64
     let players: [PlayerProgress]
 }
 
 struct MatchStanding: Decodable, Sendable, Identifiable {
+    var cosmetics: PublicCosmetics? = nil
     let slot: Int
     let nickname: String
     let score: Int

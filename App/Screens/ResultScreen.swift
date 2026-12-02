@@ -6,6 +6,7 @@ struct ResultScreen: View {
     let game: GameController
     let model: AppModel
     @AppStorage("nickname") private var nickname = ""
+    @Environment(\.cosmetics) private var cosmetics
     @State private var showNickname = false
     @State private var shareImage: Image?
     @State private var submitting = false
@@ -74,8 +75,8 @@ struct ResultScreen: View {
         .sheet(isPresented: $showNickname) {
             NicknameSheet(initial: nickname) { value in nickname = value; showNickname = false; submit() }
         }
-        .task(id: game.score) {
-            let renderer = ImageRenderer(content: ShareCard(score: game.score))
+        .task(id: cosmetics) {
+            let renderer = ImageRenderer(content: ShareCard(score: game.score).environment(\.cosmetics, cosmetics))
             renderer.scale = 2
             if let image = renderer.uiImage { shareImage = Image(uiImage: image) }
         }

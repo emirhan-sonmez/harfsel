@@ -20,12 +20,25 @@ struct RootView: View {
             .navigationDestination(for: AppRoute.self) { route in
                 Group {
                     switch route {
+                    case .market: MarketScreen(store: model.market, selection: model.demoScreen == "market-frames" ? .frame : .tiles)
                     case .howto: HowToPlayScreen()
                     case .leaderboard: LeaderboardScreen(store: model.leaderboard)
                     case .settings: SettingsScreen(model: model)
                     case .about: AboutScreen(store: model.leaderboard)
                     }
                 }.toolbar(.visible, for: .navigationBar)
+            }
+        }
+        .environment(\.cosmetics, model.market.cosmetics)
+        .environment(model.market)
+        .onChange(of: model.market.cosmetics) { _, value in model.game?.sounds.cosmetics = value }
+        .overlay(alignment: .top) {
+            if let toast = model.market.rewardToast {
+                Label(toast, systemImage: "gift.fill")
+                    .font(.subheadline.bold()).padding(16)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
+                    .padding().allowsHitTesting(false)
+                    .accessibilityAddTraits(.updatesFrequently)
             }
         }
         .task {

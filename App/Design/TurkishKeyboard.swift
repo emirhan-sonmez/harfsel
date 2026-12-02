@@ -8,6 +8,7 @@ struct TurkishKeyboard: View {
     let type: (String) -> Void
     let submit: () -> Void
     let delete: () -> Void
+    @Environment(\.cosmetics) private var cosmetics
     @Environment(\.colorScheme) private var scheme
     @AppStorage("colourBlind") private var colourBlind = false
     private let rows = [Array("qwertyuıopğü"), Array("asdfghjklşi"), Array("zxcvbnmöç")]
@@ -66,8 +67,15 @@ struct TurkishKeyboard: View {
                 }
             }
             .frame(width: unit, height: keyHeight)
-            .foregroundStyle(states[letter] == nil ? Color.primary : Palette.letterInk(states[letter], scheme: scheme))
-            .background(fill(for: letter), in: RoundedRectangle(cornerRadius: 8))
+            .foregroundStyle(cosmetics.tileInk(states[letter], scheme: scheme))
+            .background(cosmetics.theme == "tiles.neon" && states[letter] != .invalid
+                        ? Color(hex: 0x151A2D) : fill(for: letter), in: RoundedRectangle(cornerRadius: 8))
+            .overlay {
+                if cosmetics.theme == "tiles.neon" {
+                    RoundedRectangle(cornerRadius: 8)
+                        .strokeBorder(states[letter] == nil ? Palette.iris : fill(for: letter))
+                }
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -75,8 +83,7 @@ struct TurkishKeyboard: View {
     }
 
     private func fill(for letter: Character) -> Color {
-        states[letter].map { Palette.letter($0, scheme: scheme, accessible: colourBlind) }
-            ?? Palette.surface(scheme)
+        cosmetics.tileFill(states[letter], scheme: scheme, accessible: colourBlind)
     }
 
     private func label(for letter: Character) -> String {
@@ -88,8 +95,8 @@ struct TurkishKeyboard: View {
         Button(action: action) {
             Image(systemName: symbol).font(.system(size: 20, weight: .semibold))
                 .frame(width: width, height: keyHeight)
-                .foregroundStyle(Palette.iris)
-                .background(Palette.iris.opacity(0.13), in: RoundedRectangle(cornerRadius: 8))
+                .foregroundStyle(cosmetics.tileInk(nil, scheme: scheme))
+                .background(cosmetics.tileFill(nil, scheme: scheme, accessible: colourBlind), in: RoundedRectangle(cornerRadius: 8))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

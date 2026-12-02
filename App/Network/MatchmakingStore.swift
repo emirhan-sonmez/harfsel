@@ -8,6 +8,12 @@ final class MatchmakingStore {
     let api: MultiplayerAPI
     var profile: PlayerProfile?
     var profileOffline = false
+    var reactions: [ReactionBubble] = []
+    var reactionMessage: String?
+    var reactionSending = false
+    var reactionReadyAt: ContinuousClock.Instant = .now
+    var seenReactions: Set<String> = []
+    @ObservationIgnored var onProfile: (@MainActor (PlayerProfile) async -> Void)?
     var presented = false
     var joining = false
     var leaving = false
@@ -80,7 +86,10 @@ final class MatchmakingStore {
             profile = try await api.profile(deviceID: deviceID)
             profileLoaded = true
             profileOffline = false
-            if let profile { try? LocalFiles.write(profile, to: "profile.json") }
+            if let profile {
+                try? LocalFiles.write(profile, to: "profile.json")
+                await onProfile?(profile)
+            }
         } catch { profileOffline = true }
     }
 
@@ -151,6 +160,9 @@ final class MatchmakingStore {
 
     func stopSession() {
         generation = UUID()
+        reactions = []
+        seenReactions = []
+        reactionMessage = nil
         lobbyTask?.cancel()
         progressTask?.cancel()
         resultTask?.cancel()

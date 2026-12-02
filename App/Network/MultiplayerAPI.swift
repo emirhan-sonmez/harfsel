@@ -65,6 +65,11 @@ actor MultiplayerAPI {
         try await perform(post("v1/mp/progress", progress))
     }
 
+    func react(matchID: String, deviceID: String, reaction: String) async throws {
+        struct Body: Encodable { let matchId: String; let deviceId: String; let reaction: String }
+        _ = try await data(for: post("v1/mp/react", Body(matchId: matchID, deviceId: deviceID, reaction: reaction)))
+    }
+
     func finish(_ pending: PendingMatchFinish) async throws -> MatchFinishResponse {
         let response: TimedResponse<MatchFinishResponse> = try await perform(
             post("v1/mp/finish", pending), acceptUnprocessable: true

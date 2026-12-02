@@ -36,11 +36,13 @@ extension GameController {
         case .lockLockedOut:
             message = "Biraz bekle, sonra yeniden dene."
         case .wordSolved(let points):
+            largeCelebration = state.phase == .finished(.superWon)
             message = "+\(points) puan · Harika buldun!"
             successTrigger += 1
             sounds.play(state.phase == .finished(.superWon) ? .superWin : .correct)
             retainGuess(old: old, event: event)
         case .lockSolved(let points):
+            largeCelebration = true
             message = "+\(points) puan · Harika buldun!"
             successTrigger += 1
             sounds.play(.correct)
@@ -71,7 +73,10 @@ extension GameController {
             UIAccessibility.post(notification: .announcement, argument: message)
         }
         if old.phase != state.phase {
-            if case .stageResult(_, let passed) = state.phase { sounds.play(passed || isMatch ? .stagePass : .fail) }
+            if case .stageResult(_, let passed) = state.phase {
+                sounds.play(passed || isMatch ? .stagePass : .fail)
+                if passed || isMatch { largeCelebration = true; successTrigger += 1 }
+            }
             if case .bank = event.kind { sounds.play(.bank) }
             if case .superDecline = event.kind { sounds.play(.bank) }
         }

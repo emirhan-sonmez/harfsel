@@ -30,6 +30,7 @@ struct GameScreen: View {
                 OpponentsStrip(store: model.multiplayer, game: game)
             }
         }
+        .overlay { CelebrationEffect(trigger: game.successTrigger, large: game.largeCelebration) }
         .background { AppBackground() }
         .toolbar(.visible, for: .navigationBar)
         .navigationBarBackButtonHidden()

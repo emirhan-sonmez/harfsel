@@ -43,6 +43,7 @@ private struct OpponentMiniTile: View {
     let typing: Bool
     let index: Int
     let animated: Bool
+    @Environment(\.cosmetics) private var cosmetics
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("colourBlind") private var colourBlind = false
@@ -52,9 +53,9 @@ private struct OpponentMiniTile: View {
     private var fill: Color {
         if showingState || !animated || reduceMotion {
             switch state {
-            case "c": return Palette.letter(.correct, scheme: scheme, accessible: colourBlind)
-            case "p": return Palette.letter(.present, scheme: scheme, accessible: colourBlind)
-            case "a": return Palette.letter(.absent, scheme: scheme, accessible: colourBlind)
+            case "c": return cosmetics.tileFill(.correct, scheme: scheme, accessible: colourBlind)
+            case "p": return cosmetics.tileFill(.present, scheme: scheme, accessible: colourBlind)
+            case "a": return cosmetics.tileFill(.absent, scheme: scheme, accessible: colourBlind)
             case "x": return Palette.invalid(scheme)
             default: break
             }

@@ -4,6 +4,7 @@ import HarfselKit
 @MainActor
 struct LockWordView: View {
     let game: GameController
+    @Environment(\.cosmetics) private var cosmetics
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
@@ -51,7 +52,7 @@ struct LockWordView: View {
                 TurkishKeyboard(states: [:], enabled: game.acceptsInput,
                                 type: game.type, submit: game.submit, delete: game.delete)
                     .padding(12).frame(maxWidth: 700).frame(maxWidth: .infinity)
-                    .background(Palette.background(scheme))
+                    .background(cosmetics.backgroundColors(scheme)[0])
             }
         }
     }

@@ -5,6 +5,7 @@ struct OpponentsStrip: View {
     let store: MatchmakingStore
     let game: GameController
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.cosmetics) private var cosmetics
     @Environment(\.colorScheme) private var scheme
 
     private var wide: Bool { sizeClass == .regular }
@@ -17,11 +18,14 @@ struct OpponentsStrip: View {
             ForEach(opponents) { player in
                 card(player)
             }
+            if game.hasStarted && !game.finished {
+                ReactionPicker(store: store).frame(width: 32).padding(.top, 14)
+            }
         }
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .padding(.horizontal, 12).padding(.vertical, 4)
         .frame(maxWidth: 1000).frame(maxWidth: .infinity)
-        .background(Palette.background(scheme))
+        .background(cosmetics.backgroundColors(scheme)[0])
         .overlay(alignment: .topTrailing) {
             if store.message != nil, game.hasStarted {
                 Image(systemName: "wifi.exclamationmark")
@@ -36,7 +40,9 @@ struct OpponentsStrip: View {
         let board = progress?.board
         return VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 4) {
-                Text(player.nickname).font(.caption.bold()).lineLimit(1)
+                PlayerAvatar(nickname: player.nickname, cosmetics: progress?.cosmetics ?? player.cosmetics, size: 14)
+                PlayerName(nickname: player.nickname, cosmetics: progress?.cosmetics ?? player.cosmetics)
+                    .font(.caption.bold()).lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text("\(liveRank(player)).")
                     .font(.caption2.bold()).monospacedDigit()
@@ -58,6 +64,10 @@ struct OpponentsStrip: View {
         .background(Palette.surface(scheme), in: RoundedRectangle(cornerRadius: 12))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityLabel(player, progress: progress))
+        .overlay(alignment: .top) {
+            ReactionBubbleView(bubble: store.reactions.last { $0.value.slot == player.slot }, nickname: player.nickname)
+                .offset(y: -24)
+        }
     }
 
     private func accessibilityLabel(_ player: MatchPlayer, progress: PlayerProgress?) -> String {

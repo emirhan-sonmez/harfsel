@@ -2,6 +2,7 @@ import Foundation
 import HarfselKit
 
 struct LeaderboardEntry: Codable, Sendable, Identifiable {
+    var cosmetics: PublicCosmetics? = nil
     let rank: Int
     let nickname: String
     let score: Int

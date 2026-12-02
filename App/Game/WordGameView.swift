@@ -5,6 +5,7 @@ import HarfselKit
 struct WordGameView: View {
     let game: GameController
     let puzzle: WordPuzzleState
+    @Environment(\.cosmetics) private var cosmetics
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
@@ -36,7 +37,7 @@ struct WordGameView: View {
                     VStack(spacing: 10) { keyboard; footer }
                         .padding(.horizontal, 12).padding(.vertical, 8)
                         .frame(maxWidth: 660).frame(maxWidth: .infinity)
-                        .background(Palette.background(scheme))
+                        .background(cosmetics.backgroundColors(scheme)[0])
                 }
             }
         }
