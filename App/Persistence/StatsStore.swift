@@ -17,15 +17,43 @@ final class StatsStore {
     private(set) var value: PlayerStats
     private(set) var saveError: String?
     private let demo: Bool
+    private var loaded: Bool
 
     init(demo: Bool) {
         self.demo = demo
-        value = demo ? PlayerStats(bestScore: 12480, runs: 24, stage1Passes: 20, stage2Passes: 16, finalsReached: 16)
-            : (try? LocalFiles.read(PlayerStats.self, from: "stats.json")) ?? .empty
+        if demo {
+            value = PlayerStats(bestScore: 12480, runs: 24, stage1Passes: 20, stage2Passes: 16, finalsReached: 16)
+            loaded = true
+        } else {
+            value = .empty
+            loaded = false
+            reloadIfNeeded()
+        }
+    }
+
+    func reloadIfNeeded() {
+        guard !demo, !loaded else { return }
+        switch LocalFiles.load(PlayerStats.self, from: "stats.json") {
+        case .loaded(let stored):
+            value = stored
+            loaded = true
+            saveError = nil
+        case .missing:
+            value = .empty
+            loaded = true
+            saveError = nil
+        case .unreadable:
+            loaded = false
+        }
     }
 
     func startRun() {
         guard !demo else { return }
+        reloadIfNeeded()
+        guard loaded else {
+            saveError = "İstatistikler bu cihazda okunamadı."
+            return
+        }
         value = PlayerStats(bestScore: value.bestScore, runs: value.runs + 1,
                             stage1Passes: value.stage1Passes, stage2Passes: value.stage2Passes,
                             finalsReached: value.finalsReached)
@@ -34,6 +62,11 @@ final class StatsStore {
 
     func recordMilestones(stages: Set<Int>, reachedFinal: Bool) {
         guard !demo else { return }
+        reloadIfNeeded()
+        guard loaded else {
+            saveError = "İstatistikler bu cihazda okunamadı."
+            return
+        }
         value = PlayerStats(bestScore: value.bestScore, runs: value.runs,
                             stage1Passes: value.stage1Passes + (stages.contains(1) ? 1 : 0),
                             stage2Passes: value.stage2Passes + (stages.contains(2) ? 1 : 0),
@@ -43,6 +76,11 @@ final class StatsStore {
 
     func record(score: Int) {
         guard !demo else { return }
+        reloadIfNeeded()
+        guard loaded else {
+            saveError = "İstatistikler bu cihazda okunamadı."
+            return
+        }
         value = PlayerStats(bestScore: max(value.bestScore, score), runs: value.runs,
                             stage1Passes: value.stage1Passes, stage2Passes: value.stage2Passes,
                             finalsReached: value.finalsReached)
@@ -50,6 +88,10 @@ final class StatsStore {
     }
 
     private func save() {
+        guard loaded else {
+            saveError = "İstatistikler bu cihazda okunamadı."
+            return
+        }
         do {
             try LocalFiles.write(value, to: "stats.json")
             saveError = nil

@@ -47,20 +47,20 @@ struct ResultScreen: View {
                     }
                     if !game.forfeited {
                         Button {
-                            if NicknamePolicy().error(for: nickname) != nil { showNickname = true }
+                            if needsNicknameChange || NicknamePolicy().error(for: nickname) != nil { showNickname = true }
                             else { submit() }
                         } label: {
-                            Label(submitted ? "Puanın gönderildi" : "Liderliğe gönder", systemImage: "chart.bar.xaxis")
+                            Label(submitButtonTitle, systemImage: needsNicknameChange ? "pencil" : "chart.bar.xaxis")
                                 .frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .buttonStyle(.bordered)
-                        .disabled(game.demo || submitting || model.leaderboard.sending || submitted)
+                        .disabled(game.demo || submitting || submitted)
                         Text("Gönderdiğinde takma adın ve puanın herkese açık listede görünür.")
                             .font(.caption).foregroundStyle(Color.secondary).multilineTextAlignment(.center)
                         Link("Gizlilik politikası", destination: AppLinks.privacy).font(.caption).padding(4)
                     }
                 }
-                if model.leaderboard.submissionRunID == game.id, let message = model.leaderboard.submissionMessage {
+                if let message = submissionStatus?.message {
                     Text(message).font(.footnote).foregroundStyle(Color.secondary).multilineTextAlignment(.center)
                 }
                 if let error = model.stats.saveError { Text(error).font(.footnote).foregroundStyle(Color.secondary) }
@@ -68,7 +68,7 @@ struct ResultScreen: View {
             }.padding(24).frame(maxWidth: 560).frame(maxWidth: .infinity)
         }
         .sheet(isPresented: $showNickname) {
-            NicknameSheet { value in nickname = value; showNickname = false; submit() }
+            NicknameSheet(initial: nickname) { value in nickname = value; showNickname = false; submit() }
         }
         .task(id: game.score) {
             let renderer = ImageRenderer(content: ShareCard(score: game.score))
@@ -78,6 +78,13 @@ struct ResultScreen: View {
     }
 
     private var submitted: Bool { model.leaderboard.submittedIDs.contains(game.id) }
+    private var submissionStatus: RunSubmissionStatus? { model.leaderboard.submissionStatus(for: game.id) }
+    private var needsNicknameChange: Bool { submissionStatus?.needsNicknameChange == true }
+    private var submitButtonTitle: String {
+        if submitted { return "Puanın gönderildi" }
+        if needsNicknameChange { return "Takma adı değiştir ve gönder" }
+        return "Liderliğe gönder"
+    }
     private var title: String {
         if game.forfeited { return "Yeni bir oyunda görüşürüz." }
         if case .finished(.eliminated) = game.state.phase { return "Bir sonraki kelimede görüşürüz." }

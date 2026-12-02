@@ -3,7 +3,26 @@ import UIKit
 import HarfselKit
 
 extension GameController {
+    func rejectInvalidWord() {
+        message = "Sözlükte yok"
+        invalidTrigger += 1
+        sounds.play(.wrong)
+        UIAccessibility.post(notification: .announcement, argument: message)
+    }
+
+    func clearReveal() {
+        revealTask?.cancel()
+        revealTask = nil
+        completedPuzzle = nil
+        isRevealing = false
+    }
+
     func handleFeedback(old: RunState, event: RunEvent) {
+        if case .timeout = event.kind {
+            clearReveal()
+        } else if old.phase != state.phase {
+            clearReveal()
+        }
         switch state.lastFeedback {
         case .invalidWord:
             message = "Sözlükte yok"
@@ -15,16 +34,24 @@ extension GameController {
             sounds.play(.wrong)
         case .lockLockedOut:
             message = "Biraz bekle, sonra yeniden dene."
-        case .wordSolved(let points), .lockSolved(let points):
+        case .wordSolved(let points):
             message = "+\(points) puan · Harika buldun!"
             successTrigger += 1
             sounds.play(state.phase == .finished(.superWon) ? .superWin : .correct)
             retainGuess(old: old, event: event)
-        case .wordFailed(let answer), .lockFailed(let answer):
+        case .lockSolved(let points):
+            message = "+\(points) puan · Harika buldun!"
+            successTrigger += 1
+            sounds.play(.correct)
+        case .wordFailed(let answer):
             message = "Kelime: \(TurkishText.display(answer))"
             invalidTrigger += 1
             sounds.play(.fail)
             retainGuess(old: old, event: event)
+        case .lockFailed(let answer):
+            message = "Kelime: \(TurkishText.display(answer))"
+            invalidTrigger += 1
+            sounds.play(.fail)
         case .wordSkipped(let answer):
             message = "Pas · \(TurkishText.display(answer)) · −5 saniye"
             sounds.play(.wrong)
@@ -32,7 +59,6 @@ extension GameController {
             message = "İpuçlarını takip et."
             keyTrigger += 1
             sounds.play(state.puzzle?.rows.last?.states.contains(.correct) == true ? .correct : .present)
-            retainGuess(old: old, event: event)
         case .none, .ignored: break
         }
         if state.lastFeedback != .none && state.lastFeedback != .ignored && state.lastFeedback != .lockLockedOut {
@@ -46,7 +72,8 @@ extension GameController {
     }
 
     private func retainGuess(old: RunState, event: RunEvent) {
-        guard let puzzle = old.puzzle, case .guess(let text) = event.kind,
+        guard old.phase == state.phase,
+              let puzzle = old.puzzle, case .guess(let text) = event.kind,
               bank.isValidGuess(text, length: puzzle.length),
               event.t < (old.deadlineMs ?? Int.max) else { return }
         let row = GuessRow(word: text, states: Evaluator.evaluate(guess: text, answer: puzzle.answer))
@@ -58,10 +85,11 @@ extension GameController {
         isRevealing = true
         revealTask?.cancel()
         revealTask = Task { @MainActor [weak self] in
-            do { try await Task.sleep(for: .milliseconds(1050)) } catch { return }
+            do { try await Task.sleep(for: .milliseconds(550)) } catch { return }
             guard let self, !Task.isCancelled else { return }
             self.completedPuzzle = nil
             self.isRevealing = false
+            self.revealTask = nil
         }
     }
 }

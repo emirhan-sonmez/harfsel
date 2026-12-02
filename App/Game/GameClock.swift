@@ -25,7 +25,7 @@ extension GameController {
                     do { try await Task.sleep(for: .milliseconds(250)) } catch { return }
                     guard let self, !Task.isCancelled, self.backgroundAt == nil else { return }
                     guard case .lock = self.state.phase else { return }
-                    self.apply(.lockTick(t: self.elapsedMs()))
+                    self.send(.lockTick)
                 }
             }
         }
@@ -64,7 +64,7 @@ extension GameController {
         }
         nowMs = elapsedMs()
         if let deadline = state.deadlineMs, nowMs >= deadline { apply(.timeout(t: nowMs)) }
-        if case .lock = state.phase { apply(.lockTick(t: nowMs)) }
+        if case .lock = state.phase { send(.lockTick) }
         scheduleTimers()
         startPulse()
     }

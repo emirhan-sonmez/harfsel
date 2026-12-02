@@ -19,7 +19,7 @@ struct LeaderboardResponse: Codable, Sendable {
 }
 
 struct SubmissionResponse: Codable, Sendable {
-    let score: Int
+    let score: Int?
     let rank: Int?
     let accepted: Bool
     let reason: String?
@@ -63,11 +63,12 @@ actor LeaderboardAPI {
         session = URLSession(configuration: configuration)
     }
 
-    func leaderboard(period: LeaderboardPeriod, deviceID: String) async throws -> LeaderboardResponse {
-        let request = try request(path: "v1/leaderboard", query: [
-            URLQueryItem(name: "period", value: period.rawValue),
-            URLQueryItem(name: "deviceId", value: deviceID)
-        ])
+    func leaderboard(period: LeaderboardPeriod, deviceID: String?) async throws -> LeaderboardResponse {
+        var query = [URLQueryItem(name: "period", value: period.rawValue)]
+        if let deviceID {
+            query.append(URLQueryItem(name: "deviceId", value: deviceID))
+        }
+        let request = try request(path: "v1/leaderboard", query: query)
         let responseData = try await data(for: request)
         return try JSONDecoder().decode(LeaderboardResponse.self, from: responseData)
     }
@@ -78,7 +79,7 @@ actor LeaderboardAPI {
         request.httpMethod = "POST"
         request.httpBody = try JSONEncoder().encode(Body(deviceId: pending.deviceId,
                                                         nickname: pending.nickname, log: pending.log))
-        let responseData = try await data(for: request)
+        let responseData = try await data(for: request, acceptUnprocessable: true)
         return try JSONDecoder().decode(SubmissionResponse.self, from: responseData)
     }
 
@@ -103,10 +104,12 @@ actor LeaderboardAPI {
         return request
     }
 
-    private func data(for request: URLRequest) async throws -> Data {
+    private func data(for request: URLRequest, acceptUnprocessable: Bool = false) async throws -> Data {
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw APIError.response(0) }
-        guard (200...299).contains(http.statusCode) else { throw APIError.response(http.statusCode) }
-        return data
+        if (200...299).contains(http.statusCode) || (acceptUnprocessable && http.statusCode == 422) {
+            return data
+        }
+        throw APIError.response(http.statusCode)
     }
 }

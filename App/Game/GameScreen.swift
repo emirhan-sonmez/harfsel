@@ -51,10 +51,22 @@ struct GameScreen: View {
         .focused($keyboardFocused)
         .onAppear { keyboardFocused = !game.demo }
         .onChange(of: game.state.phase) { _, _ in keyboardFocused = !game.demo && !game.finished }
-        .onKeyPress(.return) { game.submit(); return .handled }
-        .onKeyPress(.delete) { game.delete(); return .handled }
+        .onKeyPress(.return) {
+            if case .stageResult = game.state.phase, game.completedPuzzle == nil {
+                game.send(.continue)
+                return .handled
+            }
+            guard game.acceptsInput else { return .ignored }
+            game.submit()
+            return .handled
+        }
+        .onKeyPress(.delete) {
+            guard game.acceptsInput else { return .ignored }
+            game.delete()
+            return .handled
+        }
         .onKeyPress(characters: .letters) { press in
-            guard press.modifiers.intersection([.command, .control]).isEmpty else { return .ignored }
+            guard game.acceptsInput, press.modifiers.intersection([.command, .control]).isEmpty else { return .ignored }
             game.type(press.characters)
             return .handled
         }
