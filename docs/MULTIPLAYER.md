@@ -31,7 +31,7 @@ Three players play the **same words at the same time** (same seed, same start in
 - The match closes when every human has finished or at `startAt + 15 min`. Bots finish at the end of their timeline.
 - Ranking by score, ties broken by earlier finish time.
 - Trophies (humans only): 1st +30, 2nd +10, 3rd −12, never below 0. A human who never finishes gets the 3rd place change.
-- Coins (sikke), one simple rule for every game: `min(100, floor(points / 100))`. Points = match score; in solo the final score, or the kasa collected so far when the player is eliminated before the final (leaderboard score stays 0 then). No placement bonus: placement is rewarded with trophies.
+- Coins (sikke), one simple rule for every game: `min(300, ceil(points / 70))`. Points = match score; in solo the final score, or the kasa collected so far when the player is eliminated before the final. No placement bonus: placement is rewarded with trophies.
 - Leagues by trophies: Bronz 0–299, Gümüş 300–799, Altın 800–1499, Elmas 1500+.
 - Trophies and coins live on the server per device id (authoritative, because a market will spend coins later). The app caches the last profile for offline display.
 

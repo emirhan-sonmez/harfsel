@@ -1,7 +1,7 @@
 LEAGUES = (("Elmas", 1500), ("Altın", 800), ("Gümüş", 300), ("Bronz", 0))
 TROPHY_DELTA = {1: 30, 2: 10, 3: -12}
-COIN_POINTS = 100
-COIN_CAP = 100
+COIN_POINTS = 70
+COIN_CAP = 300
 
 
 def league(trophies):
@@ -9,7 +9,7 @@ def league(trophies):
 
 
 def coins_for(points):
-    return min(COIN_CAP, max(0, points) // COIN_POINTS)
+    return min(COIN_CAP, -(-max(0, points) // COIN_POINTS))
 
 
 def match_coins(score, rank):

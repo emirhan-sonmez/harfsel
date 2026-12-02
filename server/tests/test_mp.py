@@ -106,7 +106,7 @@ class MultiplayerTest(unittest.TestCase):
         self.assertEqual(result["state"], "final")
         self.assertEqual(result["you"]["rank"], 1)
         self.assertEqual(result["you"]["trophiesDelta"], 30)
-        self.assertEqual(result["you"]["coinsDelta"], 25)
+        self.assertEqual(result["you"]["coinsDelta"], 36)
         again = self.get("/v1/mp/result", {"matchId": match["matchId"], "deviceId": device})[1]
         self.assertEqual(again["you"]["trophies"], 30)
         profile = self.get("/v1/profile", {"deviceId": device})[1]
@@ -139,7 +139,7 @@ class MultiplayerTest(unittest.TestCase):
         device = str(uuid.uuid4())
         log = {"v": 1, "lists": LISTS, "seed": "77", "events": [{"t": 0, "e": "start"}, {"t": 1000, "e": "guess", "s": "kale"}], "score": 1250}
         status, body = handle_run(self.ctx, {"deviceId": device, "nickname": "Ayşe", "log": log}, "1.2.3.4")
-        self.assertEqual((body["coinsDelta"], body["coins"]), (12, 12))
+        self.assertEqual((body["coinsDelta"], body["coins"]), (18, 18))
         status, body = handle_run(self.ctx, {"deviceId": device, "nickname": "Ayşe", "log": log}, "1.2.3.4")
         self.assertEqual((body["coinsDelta"], body["coins"]), (0, 12))
 
@@ -148,7 +148,7 @@ class MultiplayerTest(unittest.TestCase):
         events = [{"t": 0, "e": "start"}, {"t": 1000, "e": "guess", "s": "kale"}]
         eliminated = {"v": 1, "lists": LISTS, "seed": "78", "events": events, "score": 0, "kasa": 480}
         body = handle_run(self.ctx, {"deviceId": device, "nickname": "Ayşe", "log": eliminated}, "1.2.3.4")[1]
-        self.assertEqual((body["score"], body["coinsDelta"]), (0, 4))
+        self.assertEqual((body["score"], body["coinsDelta"]), (0, 7))
         huge = {"v": 1, "lists": LISTS, "seed": "79", "events": events, "score": 64000, "kasa": 8000}
         body = handle_run(self.ctx, {"deviceId": device, "nickname": "Ayşe", "log": huge}, "1.2.3.4")[1]
         self.assertEqual((body["coinsDelta"], body["coins"]), (100, 104))
