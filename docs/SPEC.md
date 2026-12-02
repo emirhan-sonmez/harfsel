@@ -40,6 +40,7 @@ All numbers live in one `GameConfig` value so they can be tuned; the values abov
 - Attempt bonus (attempt 1…5): 60%, 45%, 30%, 15%, 0% of base.
 - Speed bonus: `round(0.40 * base * remainingMs / wordTimeMs)`.
 - Word not found (5 attempts used or timer expired): 0 points, answer is revealed.
+- **Word gap** (stages 1–2 only): after a word ends (solved or failed), the next word starts `wordGapMs = 1800` later (`puzzle.wordStartMs = t + 1800`, its deadline counts from there). Guesses with `t < wordStartMs` are ignored. During the gap the app keeps showing the finished word (solved row, or the answer row in green when failed). Stage 3 and the final ladder have no gap (global timers); there the app shows the missed answer in a banner over the next word for 2 s.
 - Score is an integer; round half up.
 
 ### Lock word (kilit kelime)
