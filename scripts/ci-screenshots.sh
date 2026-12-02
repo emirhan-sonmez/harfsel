@@ -57,7 +57,7 @@ def pick(kind, preferred):
     return ""
 
 iphone = pick("iPhone", "Pro Max")
-ipad = pick("iPad", "Pro")
+ipad = pick("iPad", "13-inch")
 if not iphone or not ipad:
     sys.stderr.write("Could not find available iPhone and iPad simulators.\n")
     sys.exit(1)
