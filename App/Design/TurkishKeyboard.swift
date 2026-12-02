@@ -10,36 +10,72 @@ struct TurkishKeyboard: View {
     let delete: () -> Void
     @Environment(\.colorScheme) private var scheme
     @AppStorage("colourBlind") private var colourBlind = false
-    private let rows = [Array("ertyuıopğü"), Array("asdfghjklşi"), Array("zcvbnmöç")]
+    private let rows = [Array("qwertyuıopğü"), Array("asdfghjklşi"), Array("zxcvbnmöç")]
+    private let unavailable: Set<Character> = ["q", "w", "x"]
+    private let gap: CGFloat = 5
+    private let rowGap: CGFloat = 8
+    private let keyHeight: CGFloat = 46
 
     var body: some View {
-        VStack(spacing: 7) {
-            ForEach(0..<rows.count, id: \.self) { row in
-                HStack(spacing: 4) {
-                    if row == 2 { actionKey("return", label: "Tahmini gönder", action: submit) }
-                    ForEach(rows[row], id: \.self) { letter in
-                        Button { type(String(letter)) } label: {
-                            VStack(spacing: 2) {
-                                Text(TurkishText.display(String(letter)))
-                                    .font(.system(size: 18, weight: .bold, design: .rounded))
-                                if colourBlind, let state = states[letter] {
-                                    Image(systemName: state.symbol).font(.system(size: 6, weight: .heavy))
-                                }
-                            }
-                            .frame(maxWidth: .infinity, minHeight: 52)
-                            .foregroundStyle(states[letter] == nil ? Color.primary : Palette.letterInk(states[letter], scheme: scheme))
-                            .background(fill(for: letter), in: RoundedRectangle(cornerRadius: 9))
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(label(for: letter))
-                    }
-                    if row == 2 { actionKey("delete.left", label: "Son harfi sil", action: delete) }
+        GeometryReader { geometry in
+            let unit = (geometry.size.width - gap * 11) / 12
+            VStack(spacing: rowGap) {
+                letterRow(rows[0], unit: unit)
+                letterRow(rows[1], unit: unit)
+                HStack(spacing: gap) {
+                    Color.clear.frame(width: sideWidth(unit: unit), height: keyHeight)
+                    letterRow(rows[2], unit: unit)
+                    actionKey("delete.left", label: "Son harfi sil", width: sideWidth(unit: unit), action: delete)
+                }
+                HStack(spacing: gap) {
+                    Spacer(minLength: 0)
+                    actionKey("return", label: "Tahmini gönder", width: unit * 3 + gap * 2, action: submit)
+                }
+            }
+            .frame(width: geometry.size.width)
+        }
+        .frame(height: keyHeight * 4 + rowGap * 3)
+        .disabled(!enabled)
+        .accessibilityLabel("Türkçe klavye")
+    }
+
+    private func sideWidth(unit: CGFloat) -> CGFloat {
+        (unit * 3 + gap) / 2
+    }
+
+    private func letterRow(_ letters: [Character], unit: CGFloat) -> some View {
+        HStack(spacing: gap) {
+            ForEach(letters, id: \.self) { letter in
+                if unavailable.contains(letter) {
+                    Text(String(letter))
+                        .font(.system(size: 22, weight: .regular, design: .rounded))
+                        .frame(width: unit, height: keyHeight)
+                        .foregroundStyle(Color.secondary.opacity(0.5))
+                        .background(Palette.surface(scheme).opacity(0.45), in: RoundedRectangle(cornerRadius: 8))
+                        .accessibilityHidden(true)
+                } else {
+                    letterKey(letter, unit: unit)
                 }
             }
         }
-        .disabled(!enabled)
-        .accessibilityLabel("Türkçe klavye")
+    }
+
+    private func letterKey(_ letter: Character, unit: CGFloat) -> some View {
+        Button { type(String(letter)) } label: {
+            VStack(spacing: 1) {
+                Text(String(letter))
+                    .font(.system(size: 22, weight: states[letter] == nil ? .regular : .semibold, design: .rounded))
+                if colourBlind, let state = states[letter] {
+                    Image(systemName: state.symbol).font(.system(size: 6, weight: .heavy))
+                }
+            }
+            .frame(width: unit, height: keyHeight)
+            .foregroundStyle(states[letter] == nil ? Color.primary : Palette.letterInk(states[letter], scheme: scheme))
+            .background(fill(for: letter), in: RoundedRectangle(cornerRadius: 8))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label(for: letter))
     }
 
     private func fill(for letter: Character) -> Color {
@@ -52,12 +88,13 @@ struct TurkishKeyboard: View {
         return states[letter].map { "\(title), \($0.accessibilityName)" } ?? title
     }
 
-    private func actionKey(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
+    private func actionKey(_ symbol: String, label: String, width: CGFloat, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol).font(.system(size: 20, weight: .semibold))
-                .frame(maxWidth: .infinity, minHeight: 52)
+                .frame(width: width, height: keyHeight)
                 .foregroundStyle(Palette.iris)
-                .background(Palette.iris.opacity(0.13), in: RoundedRectangle(cornerRadius: 9))
+                .background(Palette.iris.opacity(0.13), in: RoundedRectangle(cornerRadius: 8))
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
