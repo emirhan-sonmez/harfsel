@@ -4,6 +4,9 @@ from .evaluator import GuessRow
 from .rng import SeededRandom
 
 
+VALID_MODES = frozenset({"solo", "match"})
+
+
 @dataclass(frozen=True)
 class RunEvent:
     t: int
@@ -178,3 +181,4 @@ class RunState:
     last_event_time_ms: int
     accepted_events: int
     last_feedback: tuple[object, ...]
+    mode: str = "solo"

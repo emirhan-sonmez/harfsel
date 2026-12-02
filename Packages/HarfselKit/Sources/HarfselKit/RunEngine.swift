@@ -2,7 +2,8 @@ public enum RunEngine {
     public static func start(
         seed: UInt64,
         bank: WordBank,
-        config: GameConfig = .standard
+        config: GameConfig = .standard,
+        mode: GameMode = .solo
     ) -> RunState {
         var rng = SeededRandom(seed: seed)
         let pool = bank.answers(length: config.stage1WordLength)
@@ -31,7 +32,8 @@ public enum RunEngine {
             finalLadderRemainingMs: config.finalLadderTimeMs,
             lastEventTimeMs: 0,
             acceptedEvents: 0,
-            lastFeedback: .none
+            lastFeedback: .none,
+            mode: mode
         )
     }
 
@@ -106,7 +108,8 @@ public enum RunEngine {
             finalLadderRemainingMs: state.finalLadderRemainingMs,
             lastEventTimeMs: t,
             acceptedEvents: 1,
-            lastFeedback: .none
+            lastFeedback: .none,
+            mode: state.mode
         )
     }
 
@@ -127,7 +130,8 @@ public enum RunEngine {
             finalLadderRemainingMs: state.finalLadderRemainingMs,
             lastEventTimeMs: state.lastEventTimeMs,
             acceptedEvents: state.acceptedEvents,
-            lastFeedback: .ignored
+            lastFeedback: .ignored,
+            mode: state.mode
         )
     }
 
@@ -148,7 +152,8 @@ public enum RunEngine {
             finalLadderRemainingMs: state.finalLadderRemainingMs,
             lastEventTimeMs: max(state.lastEventTimeMs, t),
             acceptedEvents: state.acceptedEvents,
-            lastFeedback: state.lastFeedback
+            lastFeedback: state.lastFeedback,
+            mode: state.mode
         )
     }
 

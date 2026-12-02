@@ -71,7 +71,10 @@ def handle_lock_guess(
         scores[stage_index - 1] += points
         new_scores = (scores[0], scores[1], scores[2])
         kasa = sum(new_scores)
-        passed = new_scores[stage_index - 1] >= config.stage_threshold(stage_index)
+        passed = (
+            state.mode == "match"
+            or new_scores[stage_index - 1] >= config.stage_threshold(stage_index)
+        )
         return replace(
             state,
             phase=RunPhase.stage_result(stage_index, passed),

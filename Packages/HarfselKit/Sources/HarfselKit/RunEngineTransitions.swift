@@ -19,7 +19,7 @@ extension RunEngine {
             )
         case .lock(let stageIndex):
             let answer = state.lock?.answer ?? ""
-            let passed = state.stageScores[stageIndex - 1] >= config.stageThreshold(stage: stageIndex)
+            let passed = state.mode == .match || state.stageScores[stageIndex - 1] >= config.stageThreshold(stage: stageIndex)
             return RunState(
                 phase: .stageResult(stageIndex, passed),
                 seed: state.seed,
@@ -36,7 +36,8 @@ extension RunEngine {
                 finalLadderRemainingMs: state.finalLadderRemainingMs,
                 lastEventTimeMs: t,
                 acceptedEvents: state.acceptedEvents + 1,
-                lastFeedback: .lockFailed(answer)
+                lastFeedback: .lockFailed(answer),
+                mode: state.mode
             )
         case .stage3:
             let answer = state.puzzle?.answer ?? ""
@@ -56,7 +57,8 @@ extension RunEngine {
                 finalLadderRemainingMs: state.finalLadderRemainingMs,
                 lastEventTimeMs: t,
                 acceptedEvents: state.acceptedEvents + 1,
-                lastFeedback: .wordFailed(answer)
+                lastFeedback: .wordFailed(answer),
+                mode: state.mode
             )
         case .finalLadder(let step):
             let answer = state.puzzle?.answer ?? ""
@@ -77,7 +79,8 @@ extension RunEngine {
                 finalLadderRemainingMs: 0,
                 lastEventTimeMs: t,
                 acceptedEvents: state.acceptedEvents + 1,
-                lastFeedback: .wordFailed(answer)
+                lastFeedback: .wordFailed(answer),
+                mode: state.mode
             )
         case .superWord:
             let answer = state.puzzle?.answer ?? ""
@@ -98,7 +101,8 @@ extension RunEngine {
                 finalLadderRemainingMs: state.finalLadderRemainingMs,
                 lastEventTimeMs: t,
                 acceptedEvents: state.acceptedEvents + 1,
-                lastFeedback: .wordFailed(answer)
+                lastFeedback: .wordFailed(answer),
+                mode: state.mode
             )
         default:
             return state
@@ -168,7 +172,8 @@ extension RunEngine {
                 finalLadderRemainingMs: state.finalLadderRemainingMs,
                 lastEventTimeMs: t,
                 acceptedEvents: state.acceptedEvents + 1,
-                lastFeedback: .invalidWord
+                lastFeedback: .invalidWord,
+                mode: state.mode
             )
         }
 
@@ -224,7 +229,8 @@ extension RunEngine {
             finalLadderRemainingMs: state.finalLadderRemainingMs,
             lastEventTimeMs: t,
             acceptedEvents: state.acceptedEvents + 1,
-            lastFeedback: .guessEvaluated
+            lastFeedback: .guessEvaluated,
+            mode: state.mode
         )
     }
 

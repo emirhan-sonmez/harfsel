@@ -24,7 +24,8 @@ extension RunEngine {
             finalLadderRemainingMs: state.finalLadderRemainingMs,
             lastEventTimeMs: t,
             acceptedEvents: state.acceptedEvents + 1,
-            lastFeedback: .none
+            lastFeedback: .none,
+            mode: state.mode
         )
     }
 
@@ -52,7 +53,7 @@ extension RunEngine {
             var scores = state.stageScores
             scores[stageIndex - 1] += points
             let kasa = scores.reduce(0, +)
-            let passed = scores[stageIndex - 1] >= config.stageThreshold(stage: stageIndex)
+            let passed = state.mode == .match || scores[stageIndex - 1] >= config.stageThreshold(stage: stageIndex)
             return RunState(
                 phase: .stageResult(stageIndex, passed),
                 seed: state.seed,
@@ -69,7 +70,8 @@ extension RunEngine {
                 finalLadderRemainingMs: state.finalLadderRemainingMs,
                 lastEventTimeMs: t,
                 acceptedEvents: state.acceptedEvents + 1,
-                lastFeedback: .lockSolved(points)
+                lastFeedback: .lockSolved(points),
+                mode: state.mode
             )
         }
 
@@ -131,7 +133,8 @@ extension RunEngine {
             finalLadderRemainingMs: state.finalLadderRemainingMs,
             lastEventTimeMs: t,
             acceptedEvents: state.acceptedEvents + 1,
-            lastFeedback: feedback
+            lastFeedback: feedback,
+            mode: state.mode
         )
     }
 }

@@ -28,7 +28,8 @@ extension RunEngine {
                 finalLadderRemainingMs: state.finalLadderRemainingMs,
                 lastEventTimeMs: t,
                 acceptedEvents: state.acceptedEvents + 1,
-                lastFeedback: .wordSkipped(puzzle.answer)
+                lastFeedback: .wordSkipped(puzzle.answer),
+                mode: state.mode
             )
         }
         return advanceStage3Word(
@@ -79,7 +80,8 @@ extension RunEngine {
             finalLadderRemainingMs: state.finalLadderRemainingMs,
             lastEventTimeMs: t,
             acceptedEvents: state.acceptedEvents + 1,
-            lastFeedback: .none
+            lastFeedback: .none,
+            mode: state.mode
         )
     }
 
@@ -129,7 +131,8 @@ extension RunEngine {
             finalLadderRemainingMs: state.finalLadderRemainingMs,
             lastEventTimeMs: t,
             acceptedEvents: state.acceptedEvents + 1,
-            lastFeedback: .none
+            lastFeedback: .none,
+            mode: state.mode
         )
     }
 
@@ -141,7 +144,7 @@ extension RunEngine {
         bank: WordBank,
         config: GameConfig
     ) -> RunState {
-        if !passed {
+        if !passed && state.mode != .match {
             return RunState(
                 phase: .finished(.eliminated(stage: stageIndex)),
                 seed: state.seed,
@@ -158,7 +161,8 @@ extension RunEngine {
                 finalLadderRemainingMs: state.finalLadderRemainingMs,
                 lastEventTimeMs: t,
                 acceptedEvents: state.acceptedEvents + 1,
-                lastFeedback: .none
+                lastFeedback: .none,
+                mode: state.mode
             )
         }
         if stageIndex == 1 {
@@ -191,6 +195,27 @@ extension RunEngine {
                 at: t,
                 bank: bank,
                 config: config
+            )
+        }
+        if state.mode == .match {
+            return RunState(
+                phase: .finished(.matchComplete),
+                seed: state.seed,
+                rng: state.rng,
+                wordIndex: 0,
+                puzzle: nil,
+                lock: nil,
+                stageScores: state.stageScores,
+                kasa: state.kasa,
+                finalLevel: 0,
+                finalScore: state.kasa,
+                usedWords: state.usedWords,
+                deadlineMs: nil,
+                finalLadderRemainingMs: state.finalLadderRemainingMs,
+                lastEventTimeMs: t,
+                acceptedEvents: state.acceptedEvents + 1,
+                lastFeedback: .none,
+                mode: state.mode
             )
         }
         return dealPuzzleState(
@@ -233,51 +258,6 @@ extension RunEngine {
             at: t,
             bank: bank,
             config: config
-        )
-    }
-
-    private static func dealPuzzleState(
-        from state: RunState,
-        phase: RunPhase,
-        wordIndex: Int,
-        length: Int,
-        wordTimeMs: Int,
-        deadlineMs: Int,
-        finalLevel: Int,
-        finalScore: Int,
-        finalLadderRemainingMs: Int,
-        at t: Int,
-        bank: WordBank,
-        config: GameConfig
-    ) -> RunState {
-        var rng = state.rng
-        var used = state.usedWords
-        let word = pickWord(from: bank.answers(length: length), usedWords: used, rng: &rng)
-        used.append(word)
-        let puzzle = WordPuzzleState(
-            answer: word,
-            attemptsLeft: config.maxAttempts,
-            wordStartMs: t,
-            wordTimeMs: wordTimeMs,
-            wordDeadlineMs: deadlineMs
-        )
-        return RunState(
-            phase: phase,
-            seed: state.seed,
-            rng: rng,
-            wordIndex: wordIndex,
-            puzzle: puzzle,
-            lock: nil,
-            stageScores: state.stageScores,
-            kasa: state.kasa,
-            finalLevel: finalLevel,
-            finalScore: finalScore,
-            usedWords: used,
-            deadlineMs: deadlineMs,
-            finalLadderRemainingMs: finalLadderRemainingMs,
-            lastEventTimeMs: t,
-            acceptedEvents: state.acceptedEvents + 1,
-            lastFeedback: .none
         )
     }
 }

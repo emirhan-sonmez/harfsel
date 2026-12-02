@@ -64,7 +64,8 @@ extension RunEngine {
                 finalLadderRemainingMs: remaining,
                 lastEventTimeMs: t,
                 acceptedEvents: state.acceptedEvents + 1,
-                lastFeedback: .wordSolved(secured)
+                lastFeedback: .wordSolved(secured),
+                mode: state.mode
             )
         case .superWord:
             let doubled = Scoring.superScore(currentScore: state.finalScore, solved: true)
@@ -84,7 +85,8 @@ extension RunEngine {
                 finalLadderRemainingMs: state.finalLadderRemainingMs,
                 lastEventTimeMs: t,
                 acceptedEvents: state.acceptedEvents + 1,
-                lastFeedback: .wordSolved(doubled)
+                lastFeedback: .wordSolved(doubled),
+                mode: state.mode
             )
         default:
             return ignoring(state)
@@ -137,7 +139,8 @@ extension RunEngine {
                 finalLadderRemainingMs: max(0, (state.deadlineMs ?? t) - t),
                 lastEventTimeMs: t,
                 acceptedEvents: state.acceptedEvents + 1,
-                lastFeedback: .wordFailed(puzzle.answer)
+                lastFeedback: .wordFailed(puzzle.answer),
+                mode: state.mode
             )
         case .superWord:
             let halved = Scoring.superScore(currentScore: state.finalScore, solved: false)
@@ -157,140 +160,11 @@ extension RunEngine {
                 finalLadderRemainingMs: state.finalLadderRemainingMs,
                 lastEventTimeMs: t,
                 acceptedEvents: state.acceptedEvents + 1,
-                lastFeedback: .wordFailed(puzzle.answer)
+                lastFeedback: .wordFailed(puzzle.answer),
+                mode: state.mode
             )
         default:
             return ignoring(state)
         }
-    }
-
-    static func advanceAfterStageWord(
-        _ state: RunState,
-        stage: Int,
-        points: Int,
-        feedback: RunFeedback,
-        at t: Int,
-        bank: WordBank,
-        config: GameConfig
-    ) -> RunState {
-        var scores = state.stageScores
-        scores[stage - 1] += points
-        let kasa = scores.reduce(0, +)
-        var rng = state.rng
-        var used = state.usedWords
-
-        let nextWordIndex = state.wordIndex + 1
-        if nextWordIndex < config.stageWordCount(stage: stage) {
-            let length = config.stageWordLength(stage: stage)
-            let word = pickWord(from: bank.answers(length: length), usedWords: used, rng: &rng)
-            used.append(word)
-            let wordTime = config.stageWordTimeMs(stage: stage)
-            let deadline = t + wordTime
-            let puzzle = WordPuzzleState(
-                answer: word,
-                attemptsLeft: config.maxAttempts,
-                wordStartMs: t,
-                wordTimeMs: wordTime,
-                wordDeadlineMs: deadline
-            )
-            return RunState(
-                phase: .stage(stage),
-                seed: state.seed,
-                rng: rng,
-                wordIndex: nextWordIndex,
-                puzzle: puzzle,
-                lock: nil,
-                stageScores: scores,
-                kasa: kasa,
-                finalLevel: state.finalLevel,
-                finalScore: state.finalScore,
-                usedWords: used,
-                deadlineMs: deadline,
-                finalLadderRemainingMs: state.finalLadderRemainingMs,
-                lastEventTimeMs: t,
-                acceptedEvents: state.acceptedEvents + 1,
-                lastFeedback: feedback
-            )
-        }
-
-        let lockPool = bank.lockWords(lengths: config.lockLengths(stage: stage))
-        let lockWord = pickWord(from: lockPool, usedWords: used, rng: &rng)
-        used.append(lockWord)
-        let revealOrder = makeLockRevealOrder(length: lockWord.count, rng: &rng)
-        let maxValue = config.lockMaxValue(stage: stage)
-        let lockState = LockWordState(
-            answer: lockWord,
-            maxValue: maxValue,
-            startTimeMs: t,
-            revealOrder: revealOrder,
-            revealedPositions: [],
-            currentValue: maxValue,
-            lockoutUntilMs: nil
-        )
-        let lockDeadline = t + lockWord.count * config.lockRevealIntervalMs
-        return RunState(
-            phase: .lock(stage),
-            seed: state.seed,
-            rng: rng,
-            wordIndex: 0,
-            puzzle: nil,
-            lock: lockState,
-            stageScores: scores,
-            kasa: kasa,
-            finalLevel: state.finalLevel,
-            finalScore: state.finalScore,
-            usedWords: used,
-            deadlineMs: lockDeadline,
-            finalLadderRemainingMs: state.finalLadderRemainingMs,
-            lastEventTimeMs: t,
-            acceptedEvents: state.acceptedEvents + 1,
-            lastFeedback: feedback
-        )
-    }
-
-    static func advanceStage3Word(
-        _ state: RunState,
-        points: Int,
-        deadlineMs: Int,
-        feedback: RunFeedback,
-        at t: Int,
-        bank: WordBank,
-        config: GameConfig
-    ) -> RunState {
-        var scores = state.stageScores
-        scores[2] += points
-        let kasa = scores.reduce(0, +)
-        var rng = state.rng
-        var used = state.usedWords
-
-        let nextIndex = state.wordIndex + 1
-        let length = config.stage3Lengths[nextIndex % config.stage3Lengths.count]
-        let word = pickWord(from: bank.answers(length: length), usedWords: used, rng: &rng)
-        used.append(word)
-        let puzzle = WordPuzzleState(
-            answer: word,
-            attemptsLeft: config.maxAttempts,
-            wordStartMs: t,
-            wordTimeMs: config.stage3TotalTimeMs,
-            wordDeadlineMs: deadlineMs
-        )
-        return RunState(
-            phase: .stage3,
-            seed: state.seed,
-            rng: rng,
-            wordIndex: nextIndex,
-            puzzle: puzzle,
-            lock: nil,
-            stageScores: scores,
-            kasa: kasa,
-            finalLevel: state.finalLevel,
-            finalScore: state.finalScore,
-            usedWords: used,
-            deadlineMs: deadlineMs,
-            finalLadderRemainingMs: state.finalLadderRemainingMs,
-            lastEventTimeMs: t,
-            acceptedEvents: state.acceptedEvents + 1,
-            lastFeedback: feedback
-        )
     }
 }

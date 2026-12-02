@@ -82,7 +82,7 @@ def _continue_from_stage_result(
     bank: WordBank,
     config: GameConfig,
 ) -> RunState:
-    if not passed:
+    if not passed and state.mode != "match":
         return replace(
             state,
             phase=RunPhase.finished("eliminated", stage_index),
@@ -125,6 +125,20 @@ def _continue_from_stage_result(
             t,
             bank,
             config,
+        )
+    if state.mode == "match":
+        return replace(
+            state,
+            phase=RunPhase.finished("matchComplete"),
+            word_index=0,
+            puzzle=None,
+            lock=None,
+            final_level=0,
+            final_score=state.kasa,
+            deadline_ms=None,
+            last_event_time_ms=t,
+            accepted_events=state.accepted_events + 1,
+            last_feedback=("none",),
         )
     return _deal_puzzle_state(
         state,

@@ -1,7 +1,7 @@
 from .bank import WordBank, bank_from_lists, bundled_bank
 from .config import STANDARD, GameConfig
 from .reducer import reduce, start
-from .state import RunEvent, RunState
+from .state import VALID_MODES, RunEvent, RunState
 
 CURRENT_VERSION = 1
 SIMPLE_EVENTS = frozenset(
@@ -43,12 +43,24 @@ def parse_event(raw: object) -> RunEvent:
     raise ValueError(f"unknown event kind: {kind}")
 
 
+def parse_mode(log: object) -> str:
+    if not isinstance(log, dict):
+        raise ValueError("log must be a dict")
+    mode_raw = log.get("m")
+    if mode_raw is None:
+        return "solo"
+    if isinstance(mode_raw, str) and mode_raw in VALID_MODES:
+        return mode_raw
+    raise ValueError(f"invalid mode: {mode_raw}")
+
+
 def parse_log(log: object) -> tuple[int, tuple[RunEvent, ...]]:
     if not isinstance(log, dict):
         raise ValueError("log must be a dict")
     version = log.get("v")
     if not _is_int(version) or version != CURRENT_VERSION:
         raise ValueError(f"unsupported version: {version}")
+    parse_mode(log)
     seed_raw = log.get("seed")
     if not isinstance(seed_raw, str) or not seed_raw.isascii() or not seed_raw.isdigit():
         raise ValueError(f"invalid seed: {seed_raw}")
@@ -69,6 +81,7 @@ def state_summary(state: RunState) -> dict:
         "kasa": state.kasa,
         "finalScore": state.final_score,
         "stageScores": list(state.stage_scores),
+        "mode": state.mode,
     }
 
 
@@ -78,7 +91,8 @@ def replay_state(
     config: GameConfig = STANDARD,
 ) -> RunState:
     seed, events = parse_log(log)
-    state = start(seed, bank, config)
+    mode = parse_mode(log)
+    state = start(seed, bank, config, mode=mode)
     for event in events:
         state = reduce(state, event, bank, config)
     return state
