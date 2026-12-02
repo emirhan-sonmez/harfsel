@@ -10,9 +10,11 @@ from urllib.parse import parse_qs, urlparse
 
 import time
 
+from . import market_routes
 from . import mp_routes
 from . import nickname as nick
 from . import rewards
+from .market import Market
 from .mp import Matchmaker
 from .profiles import Profiles
 from .ratelimit import RateLimiter
@@ -37,10 +39,14 @@ class Context:
         self.lists_hash = lists_hash
         self.clock = clock
         self.profiles = Profiles(store)
+        self.market = Market(store)
         self.matchmaker = Matchmaker(play_bot, skill_for_trophies or (lambda t: 0.5), mp_routes.match_verifier(self), self.profiles, clock, board_at)
         self.mp_join_limit = RateLimiter(30, 3600)
         self.mp_progress_limit = RateLimiter(4, 1)
         self.mp_finish_limit = RateLimiter(10, 3600)
+        self.mp_react_limit = RateLimiter(1, 3)
+        self.market_read_limit = RateLimiter(60, 60)
+        self.market_write_limit = RateLimiter(30, 60)
         self.run_ip = RateLimiter(40, 3600)
         self.run_device = RateLimiter(25, 3600)
         self.read_ip = RateLimiter(120, 60)
@@ -126,10 +132,11 @@ def make_handler(ctx):
                 return self.send_page(PAGE_ROUTES[url.path])
             if url.path == "/v1/health":
                 return self.send_json(200, {"ok": True, "lists": ctx.lists_hash})
-            if url.path in mp_routes.GET_ROUTES:
+            get_routes = {**mp_routes.GET_ROUTES, **market_routes.GET_ROUTES}
+            if url.path in get_routes:
                 if not ctx.read_ip.allow(self.client_ip()):
                     return self.send_json(429, {"status": "rate"})
-                status, payload = mp_routes.GET_ROUTES[url.path](ctx, parse_qs(url.query), self.client_ip(), valid_device)
+                status, payload = get_routes[url.path](ctx, parse_qs(url.query), self.client_ip(), valid_device)
                 return self.send_json(status, payload)
             if url.path == "/v1/leaderboard":
                 if not ctx.read_ip.allow(self.client_ip()):
@@ -147,7 +154,8 @@ def make_handler(ctx):
         def do_POST(self):
             url = urlparse(self.path)
             routes = {"/v1/runs": handle_run, "/v1/report": handle_report}
-            routes.update({path: (lambda fn: lambda c, b, ip: fn(c, b, ip, valid_device))(fn) for path, fn in mp_routes.POST_ROUTES.items()})
+            post_routes = {**mp_routes.POST_ROUTES, **market_routes.POST_ROUTES}
+            routes.update({path: (lambda fn: lambda c, b, ip: fn(c, b, ip, valid_device))(fn) for path, fn in post_routes.items()})
             if url.path not in routes:
                 return self.send_json(404, {"status": "not found"})
             try:

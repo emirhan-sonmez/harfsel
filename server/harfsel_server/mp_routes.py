@@ -20,8 +20,8 @@ def mp_join(ctx, body, ip, valid_device):
     if name is None or nick.is_blocked(name, ctx.deny):
         return 422, {"status": "nickname", "reason": "nickname"}
     ctx.store.upsert_device(device, name)
-    trophies = ctx.profiles.get(device)["trophies"]
-    ticket = ctx.matchmaker.join(device, name, trophies)
+    prof = ctx.profiles.get(device)
+    ticket = ctx.matchmaker.join(device, name, prof["trophies"], prof["cosmetics"])
     return 200, {"ticket": ticket, "serverNow": ctx.clock()}
 
 
@@ -74,6 +74,28 @@ def mp_finish(ctx, body, ip, valid_device):
     return ctx.matchmaker.finish(match_id, device, body.get("log"))
 
 
+def mp_react(ctx, body, ip, valid_device):
+    device = valid_device(body.get("deviceId"))
+    match_id = body.get("matchId")
+    reaction = body.get("reaction")
+    if device is None or not isinstance(match_id, str) or not match_id or len(match_id) > 64:
+        return 400, {"status": "bad"}
+    if not isinstance(reaction, str) or not reaction or len(reaction) > 32:
+        return 400, {"status": "bad"}
+    check = ctx.market.can_react(device, reaction)
+    if check == "invalid":
+        return 400, {"reason": "reaction"}
+    if check == "owned":
+        return 403, {"reason": "not_owned"}
+    if not ctx.matchmaker.has_player(match_id, device):
+        return 404, {"status": "match"}
+    if not ctx.mp_react_limit.allow(device, ctx.clock() / 1000.0):
+        return 429, {"status": "rate"}
+    if not ctx.matchmaker.react(match_id, device, reaction):
+        return 404, {"status": "match"}
+    return 204, None
+
+
 def mp_lobby(ctx, query, ip, valid_device):
     ticket = query.get("ticket", [""])[0]
     if not ticket or len(ticket) > 64:
@@ -97,5 +119,5 @@ def profile(ctx, query, ip, valid_device):
     return 200, ctx.profiles.get(device)
 
 
-POST_ROUTES = {"/v1/mp/join": mp_join, "/v1/mp/leave": mp_leave, "/v1/mp/progress": mp_progress, "/v1/mp/finish": mp_finish}
+POST_ROUTES = {"/v1/mp/join": mp_join, "/v1/mp/leave": mp_leave, "/v1/mp/progress": mp_progress, "/v1/mp/finish": mp_finish, "/v1/mp/react": mp_react}
 GET_ROUTES = {"/v1/mp/lobby": mp_lobby, "/v1/mp/result": mp_result, "/v1/profile": profile}

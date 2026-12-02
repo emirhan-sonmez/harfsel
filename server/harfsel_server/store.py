@@ -4,6 +4,8 @@ import threading
 import time
 from datetime import datetime, timedelta, timezone
 
+from . import cosmetics
+
 ISTANBUL = timezone(timedelta(hours=3))
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS devices (id TEXT PRIMARY KEY, nickname TEXT NOT NULL, hidden INTEGER NOT NULL DEFAULT 0, created REAL NOT NULL, updated REAL NOT NULL);
@@ -31,6 +33,7 @@ class Store:
         self.db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.executescript(SCHEMA)
+        cosmetics.ensure_schema(self.db)
         self.lock = threading.Lock()
 
     def upsert_device(self, device_id, nickname, now=None):
@@ -59,7 +62,9 @@ class Store:
             rows = self.db.execute(
                 "SELECT d.id, d.nickname, MAX(r.score) AS best, MIN(r.created) AS first FROM runs r JOIN devices d ON d.id = r.device_id "
                 "WHERE r.created >= ? AND d.hidden = 0 GROUP BY d.id ORDER BY best DESC, first ASC", (since,)).fetchall()
-        entries = [{"rank": i + 1, "nickname": row[1], "score": row[2]} for i, row in enumerate(rows[:limit])]
+            top = rows[:limit]
+            cos_map = cosmetics.cosmetics_many_unlocked(self.db, [row[0] for row in top])
+        entries = [{"rank": i + 1, "nickname": row[1], "score": row[2], "cosmetics": cos_map[row[0]]} for i, row in enumerate(top)]
         me = next(({"rank": i + 1, "score": row[2]} for i, row in enumerate(rows) if row[0] == device_id), None)
         return {"entries": entries, "me": me}
 

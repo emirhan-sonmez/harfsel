@@ -1,10 +1,11 @@
 import json
 import time
 
+from . import cosmetics
 from .rewards import league
 
 SCHEMA = """
-CREATE TABLE IF NOT EXISTS profiles (device_id TEXT PRIMARY KEY, trophies INTEGER NOT NULL DEFAULT 0, coins INTEGER NOT NULL DEFAULT 0, matches INTEGER NOT NULL DEFAULT 0, wins INTEGER NOT NULL DEFAULT 0, best_solo INTEGER NOT NULL DEFAULT 0, updated REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS profiles (device_id TEXT PRIMARY KEY, trophies INTEGER NOT NULL DEFAULT 0, max_trophies INTEGER NOT NULL DEFAULT 0, coins INTEGER NOT NULL DEFAULT 0, matches INTEGER NOT NULL DEFAULT 0, wins INTEGER NOT NULL DEFAULT 0, best_solo INTEGER NOT NULL DEFAULT 0, updated REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS mp_matches (id TEXT PRIMARY KEY, created REAL NOT NULL, data TEXT NOT NULL);
 """
 
@@ -12,16 +13,36 @@ CREATE TABLE IF NOT EXISTS mp_matches (id TEXT PRIMARY KEY, created REAL NOT NUL
 class Profiles:
     def __init__(self, store):
         self.store = store
-        self.store.db.executescript(SCHEMA)
+        with self.store.lock:
+            self.store.db.executescript(SCHEMA)
+            cosmetics.ensure_schema(self.store.db)
+            cols = {row[1] for row in self.store.db.execute("PRAGMA table_info(profiles)").fetchall()}
+            if "max_trophies" not in cols:
+                self.store.db.execute("ALTER TABLE profiles ADD COLUMN max_trophies INTEGER NOT NULL DEFAULT 0")
+                self.store.db.execute("UPDATE profiles SET max_trophies = trophies WHERE max_trophies < trophies")
 
     def get(self, device_id):
         with self.store.lock:
             return self._get(device_id)
 
     def _get(self, device_id):
-        row = self.store.db.execute("SELECT trophies, coins, matches, wins, best_solo FROM profiles WHERE device_id = ?", (device_id,)).fetchone()
-        trophies, coins, matches, wins, best = row if row else (0, 0, 0, 0, 0)
-        return {"trophies": trophies, "coins": coins, "league": league(trophies), "matches": matches, "wins": wins, "bestSolo": best}
+        row = self.store.db.execute(
+            "SELECT trophies, max_trophies, coins, matches, wins, best_solo FROM profiles WHERE device_id = ?",
+            (device_id,),
+        ).fetchone()
+        trophies, max_trophies, coins, matches, wins, best = row if row else (0, 0, 0, 0, 0, 0)
+        cosmetics.grant_league_unlocked(self.store.db, device_id, max(trophies, max_trophies))
+        equipped = cosmetics.equipped_unlocked(self.store.db, device_id)
+        return {
+            "trophies": trophies,
+            "coins": coins,
+            "league": league(trophies),
+            "matches": matches,
+            "wins": wins,
+            "bestSolo": best,
+            "equipped": equipped,
+            "cosmetics": cosmetics.public_from_equipped(equipped),
+        }
 
     def _ensure(self, device_id):
         self.store.db.execute("INSERT OR IGNORE INTO profiles (device_id, updated) VALUES (?, ?)", (device_id, time.time()))
@@ -29,21 +50,38 @@ class Profiles:
     def add_solo(self, device_id, score, coins):
         with self.store.lock:
             self._ensure(device_id)
-            self.store.db.execute("UPDATE profiles SET coins = coins + ?, best_solo = MAX(best_solo, ?), updated = ? WHERE device_id = ?",
-                                  (coins, score, time.time(), device_id))
+            self.store.db.execute(
+                "UPDATE profiles SET coins = coins + ?, best_solo = MAX(best_solo, ?), updated = ? WHERE device_id = ?",
+                (coins, score, time.time(), device_id),
+            )
             return self._get(device_id)
 
     def apply_match(self, match_id, results, data):
+        now = time.time()
         with self.store.lock:
-            if self.store.db.execute("SELECT 1 FROM mp_matches WHERE id = ?", (match_id,)).fetchone():
-                return
-            for device_id, trophies_delta, coins_delta, won in results:
-                self._ensure(device_id)
+            self.store.db.execute("BEGIN IMMEDIATE")
+            try:
+                if self.store.db.execute("SELECT 1 FROM mp_matches WHERE id = ?", (match_id,)).fetchone():
+                    self.store.db.execute("ROLLBACK")
+                    return
+                for device_id, trophies_delta, coins_delta, won in results:
+                    self._ensure(device_id)
+                    self.store.db.execute(
+                        "UPDATE profiles SET trophies = MAX(0, trophies + ?), max_trophies = MAX(max_trophies, MAX(0, trophies + ?)), "
+                        "coins = coins + ?, matches = matches + 1, wins = wins + ?, updated = ? WHERE device_id = ?",
+                        (trophies_delta, trophies_delta, coins_delta, 1 if won else 0, now, device_id),
+                    )
+                    max_t = self.store.db.execute("SELECT max_trophies FROM profiles WHERE device_id = ?", (device_id,)).fetchone()[0]
+                    cosmetics.grant_league_unlocked(self.store.db, device_id, max_t, now)
                 self.store.db.execute(
-                    "UPDATE profiles SET trophies = MAX(0, trophies + ?), coins = coins + ?, matches = matches + 1, wins = wins + ?, updated = ? WHERE device_id = ?",
-                    (trophies_delta, coins_delta, 1 if won else 0, time.time(), device_id))
-            self.store.db.execute("INSERT INTO mp_matches (id, created, data) VALUES (?, ?, ?)",
-                                  (match_id, time.time(), json.dumps(data, ensure_ascii=False)))
+                    "INSERT INTO mp_matches (id, created, data) VALUES (?, ?, ?)",
+                    (match_id, now, json.dumps(data, ensure_ascii=False)),
+                )
+                self.store.db.execute("COMMIT")
+            except Exception:
+                if self.store.db.in_transaction:
+                    self.store.db.execute("ROLLBACK")
+                raise
 
     def stored_match(self, match_id):
         with self.store.lock:
@@ -54,7 +92,10 @@ class Profiles:
         with self.store.lock:
             rows = self.store.db.execute(
                 "SELECT p.device_id, d.nickname, p.trophies FROM profiles p JOIN devices d ON d.id = p.device_id "
-                "WHERE d.hidden = 0 AND p.matches > 0 ORDER BY p.trophies DESC, p.updated ASC").fetchall()
-        entries = [{"rank": i + 1, "nickname": r[1], "score": r[2]} for i, r in enumerate(rows[:limit])]
+                "WHERE d.hidden = 0 AND p.matches > 0 ORDER BY p.trophies DESC, p.updated ASC"
+            ).fetchall()
+            top = rows[:limit]
+            cos_map = cosmetics.cosmetics_many_unlocked(self.store.db, [r[0] for r in top])
+        entries = [{"rank": i + 1, "nickname": r[1], "score": r[2], "cosmetics": cos_map[r[0]]} for i, r in enumerate(top)]
         me = next(({"rank": i + 1, "score": r[2]} for i, r in enumerate(rows) if r[0] == device_id), None)
         return {"entries": entries, "me": me}
