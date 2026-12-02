@@ -66,6 +66,7 @@ extension MatchmakingStore {
                         guard !Task.isCancelled, self.generation == token else { return }
                         self.synchronize(response, serverNow: response.value.serverNow)
                         self.players = response.value.players
+                        self.receiveReactions(response.value.reactions ?? [], serverNow: response.value.serverNow)
                         self.message = nil
                     } catch {
                         guard !Task.isCancelled, self.generation == token else { return }

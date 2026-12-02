@@ -56,10 +56,13 @@ struct LobbyScreen: View {
         let player = seats.indices.contains(index) ? seats[index] : nil
         return Surface {
             HStack(spacing: 16) {
-                Image(systemName: player == nil ? "person.crop.circle.badge.plus" : "person.crop.circle.fill")
-                    .font(.largeTitle).foregroundStyle(player == nil ? Color.secondary : Palette.iris)
+                if let player {
+                    PlayerAvatar(nickname: player.nickname, cosmetics: player.cosmetics, size: 44)
+                } else {
+                    Image(systemName: "person.crop.circle.badge.plus").font(.largeTitle).foregroundStyle(Color.secondary)
+                }
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(player?.nickname ?? "Oyuncu bekleniyor").font(.headline)
+                    PlayerName(nickname: player?.nickname ?? "Oyuncu bekleniyor", cosmetics: player?.cosmetics).font(.headline)
                     if let player {
                         Label("\(player.trophies) kupa", systemImage: "trophy.fill")
                             .font(.subheadline).foregroundStyle(Palette.saffron)

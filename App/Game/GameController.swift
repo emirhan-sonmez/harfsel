@@ -23,6 +23,7 @@ final class GameController {
     var invalidTrigger = 0
     var shakingRow: Int?
     var successTrigger = 0
+    var largeCelebration = false
     var keyTrigger = 0
     var completedPuzzle: CompletedPuzzle?
     var isRevealing = false

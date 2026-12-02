@@ -74,6 +74,7 @@ struct MatchResultScreen: View {
                 Button("Ana sayfa", action: model.home).frame(maxWidth: .infinity, minHeight: 48).buttonStyle(.bordered)
             }.padding(24).frame(maxWidth: 700).frame(maxWidth: .infinity)
         }
+        .overlay { CelebrationEffect(trigger: reward?.rank == 1 ? 1 : 0, large: true) }
         .task(id: reward?.trophies) {
             guard let reward else { return }
             if game.demo || reduceMotion { displayedTrophies = reward.trophies; return }
@@ -119,7 +120,8 @@ struct MatchPodium: View {
         return VStack(spacing: 10) {
             Image(systemName: player.rank == 1 ? "crown.fill" : "medal.fill")
                 .font(.title).foregroundStyle(player.rank == 1 ? Palette.saffron : Palette.iris)
-            Text(player.nickname).font(.subheadline.bold()).multilineTextAlignment(.center)
+            PlayerAvatar(nickname: player.nickname, cosmetics: player.cosmetics, size: 42)
+            PlayerName(nickname: player.nickname, cosmetics: player.cosmetics).font(.subheadline.bold()).multilineTextAlignment(.center)
                 .lineLimit(2).fixedSize(horizontal: false, vertical: true)
             Text(player.slot == you ? "Sen" : " ").font(.caption).foregroundStyle(Palette.iris)
             Text(score.trFormatted).font(.title3.bold()).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)

@@ -44,17 +44,12 @@ extension Color {
 
 @MainActor
 struct AppBackground: View {
-    @Environment(\.colorScheme) private var scheme
-
     var body: some View {
-        ZStack(alignment: .topTrailing) {
-            Palette.background(scheme)
-            RadialGradient(colors: [Palette.iris.opacity(0.14), Color.clear],
-                           center: .topTrailing, startRadius: 0, endRadius: 550)
-        }
-        .ignoresSafeArea()
-        .accessibilityHidden(true)
+        CosmeticBackdrop()
+            .ignoresSafeArea()
+            .accessibilityHidden(true)
     }
+
 }
 
 @MainActor

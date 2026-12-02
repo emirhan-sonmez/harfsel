@@ -31,29 +31,26 @@ final class SoundPlayer {
     private let engine = AVAudioEngine()
     private let player = AVAudioPlayerNode()
     private let format: AVAudioFormat?
-    private let buffers: [Cue: AVAudioPCMBuffer]
+    var cosmetics = Cosmetics()
+    private var buffers: [String: [Cue: AVAudioPCMBuffer]] = [:]
     private var connected = false
     private var sessionActive = false
 
     init() {
         let format = AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 1)
         self.format = format
-        if let format {
-            var built: [Cue: AVAudioPCMBuffer] = [:]
-            for cue in Cue.allCases {
-                if let buffer = Self.makeBuffer(for: cue, format: format) {
-                    built[cue] = buffer
-                }
-            }
-            buffers = built
-        } else {
-            buffers = [:]
-        }
     }
 
     func play(_ cue: Cue) {
         guard UserDefaults.standard.object(forKey: "sound") as? Bool ?? true else { return }
-        guard let format, let buffer = buffers[cue] else { return }
+        guard let format else { return }
+        let pack = cosmetics.sound
+        if buffers[pack] == nil {
+            var built: [Cue: AVAudioPCMBuffer] = [:]
+            for value in Cue.allCases { built[value] = Self.makeBuffer(for: value, pack: pack, format: format) }
+            buffers[pack] = built
+        }
+        guard let buffer = buffers[pack]?[cue] else { return }
         do {
             if !sessionActive {
                 let session = AVAudioSession.sharedInstance()
@@ -85,7 +82,7 @@ final class SoundPlayer {
         }
     }
 
-    private static func makeBuffer(for cue: Cue, format: AVAudioFormat) -> AVAudioPCMBuffer? {
+    private static func makeBuffer(for cue: Cue, pack: String, format: AVAudioFormat) -> AVAudioPCMBuffer? {
         let samplesPerNote = Int(44100 * cue.noteDuration)
         let count = samplesPerNote * cue.notes.count
         guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(count)),
@@ -96,7 +93,22 @@ final class SoundPlayer {
                 let time = Double(frame) / 44100
                 let progress = Double(frame) / Double(samplesPerNote)
                 let envelope = min(1, progress * 12) * pow(1 - progress, 2)
-                let wave = sin(2 * .pi * frequency * time) + 0.16 * sin(4 * .pi * frequency * time)
+                let phase = 2 * Double.pi * frequency * time
+                let wave: Double
+                switch pack {
+                case "sound.typewriter":
+                    let noise = sin(Double(frame * 127 + note * 71) * 12.9898) * 43758.5453
+                    let click = (noise - floor(noise)) * 2 - 1
+                    wave = (click * 0.8 + sin(phase * 2) * 0.3) * exp(-time * 150)
+                case "sound.chiptune":
+                    wave = sin(phase) >= 0 ? 0.65 : -0.65
+                case "sound.piano":
+                    wave = (sin(phase) + 0.35 * sin(phase * 2) + 0.16 * sin(phase * 3)) * exp(-time * 12)
+                case "sound.marimba":
+                    wave = (sin(phase) + 0.4 * sin(phase * 4) * exp(-time * 75)) * exp(-time * 24)
+                default:
+                    wave = sin(phase) + 0.16 * sin(phase * 2)
+                }
                 samples[note * samplesPerNote + frame] = Float(wave * envelope * 0.16)
             }
         }

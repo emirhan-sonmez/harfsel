@@ -60,10 +60,13 @@ struct HomeScreen: View {
                             NavigationLink(value: AppRoute.leaderboard) {
                                 Label("Liderlik", systemImage: "chart.bar.xaxis").frame(maxWidth: .infinity, minHeight: 44)
                             }
+                            NavigationLink(value: AppRoute.market) {
+                                Label("Çarşı", systemImage: "bag").frame(maxWidth: .infinity, minHeight: 44)
+                            }
                             NavigationLink(value: AppRoute.settings) {
                                 Label("Ayarlar", systemImage: "slider.horizontal.3").frame(maxWidth: .infinity, minHeight: 44)
                             }
-                        }.buttonStyle(.bordered)
+                        }.font(.subheadline).buttonStyle(.bordered)
                     }
                     Text("Aynı kelimeler · Üç oyuncu · Bir kazanan")
                         .font(.footnote).foregroundStyle(Color.secondary)

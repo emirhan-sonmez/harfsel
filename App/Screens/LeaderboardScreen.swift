@@ -87,7 +87,9 @@ struct LeaderboardScreen: View {
             HStack(spacing: 12) {
                 Text(String(format: "%02d", entry.rank)).font(.title3.bold()).monospacedDigit()
                     .foregroundStyle(entry.rank <= 3 ? Palette.iris : Color.secondary).frame(width: 38)
-                Text(String(entry.nickname.prefix(16))).font(.headline).lineLimit(1).minimumScaleFactor(0.75)
+                PlayerAvatar(nickname: entry.nickname, cosmetics: entry.cosmetics, size: 28)
+                PlayerName(nickname: String(entry.nickname.prefix(16)), cosmetics: entry.cosmetics)
+                    .font(.headline).lineLimit(1).minimumScaleFactor(0.75)
                 Spacer(minLength: 0)
                 Text(entry.score.trFormatted).font(.headline).monospacedDigit()
                     .accessibilityLabel("\(entry.score) \(period == .trophies ? "kupa" : "puan")")

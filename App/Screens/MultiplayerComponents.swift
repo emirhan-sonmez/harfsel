@@ -29,12 +29,15 @@ struct RaceButton: View {
 @MainActor
 struct ProfileChip: View {
     let store: MatchmakingStore
+    @Environment(\.cosmetics) private var cosmetics
+    @Environment(MarketStore.self) private var market
+    @AppStorage("nickname") private var nickname = "H"
 
     var body: some View {
         VStack(spacing: 6) {
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 20) { trophies; coins }
-                VStack(spacing: 10) { trophies; coins }
+                HStack(spacing: 12) { avatar; trophies; coins }
+                VStack(spacing: 10) { avatar; trophies; coins }
             }
             .font(.subheadline.bold())
             .padding(.horizontal, 18).padding(.vertical, 12)
@@ -47,6 +50,10 @@ struct ProfileChip: View {
         .accessibilityElement(children: .combine)
     }
 
+    private var avatar: some View {
+        PlayerAvatar(nickname: nickname.isEmpty ? "H" : nickname, cosmetics: cosmetics.publicStyle, size: 32)
+    }
+
     private var trophies: some View {
         Label {
             Text("\(store.profile?.trophies.trFormatted ?? "—") · \(store.profile?.league ?? "Profil")")
@@ -55,9 +62,10 @@ struct ProfileChip: View {
     }
 
     private var coins: some View {
-        Label(store.profile?.coins.trFormatted ?? "—", systemImage: "circle.circle.fill")
-            .foregroundStyle(Palette.saffron)
-            .accessibilityLabel("\(store.profile?.coins.trFormatted ?? "Bilinmiyor") sikke")
+        Label {
+            Text(market.coins.trFormatted)
+        } icon: { Image(systemName: "circle.circle.fill").foregroundStyle(Palette.saffron) }
+            .accessibilityLabel("\(market.coins.trFormatted) sikke")
     }
 }
 

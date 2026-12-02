@@ -3,7 +3,7 @@ import Observation
 import HarfselKit
 
 enum AppRoute: Hashable {
-    case howto, leaderboard, settings, about
+    case howto, leaderboard, settings, about, market
 }
 
 @MainActor
@@ -14,6 +14,7 @@ final class AppModel {
     let stats: StatsStore
     let leaderboard: LeaderboardStore
     let multiplayer: MatchmakingStore
+    let market: MarketStore
     var game: GameController?
     var path: [AppRoute] = []
     var bankError: String?
@@ -29,10 +30,15 @@ final class AppModel {
         stats = StatsStore(demo: demo)
         leaderboard = LeaderboardStore(demo: demo)
         multiplayer = MatchmakingStore(demo: demo)
+        market = MarketStore(demo: demo)
+        if demo, let index = arguments.firstIndex(of: "-theme"), arguments.indices.contains(index + 1) {
+            market.demoTheme(arguments[index + 1])
+        }
         if demo {
             bank = DemoRun.bank
             switch demoScreen {
             case "home": break
+            case "market", "market-frames": path = [.market]
             case "howto": path = [.howto]
             case "leaderboard": path = [.leaderboard]
             case "settings": path = [.settings]
@@ -46,6 +52,8 @@ final class AppModel {
             default: game = GameController(bank: DemoRun.bank, demo: DemoRun.make(screen: demoScreen))
             }
         } else { loadBank() }
+        game?.sounds.cosmetics = market.cosmetics
+        multiplayer.onProfile = { [weak self] profile in await self?.market.profileUpdated(profile) }
         multiplayer.onMatch = { [weak self] match, origin in self?.startMatch(match, origin: origin) }
     }
 
@@ -64,10 +72,12 @@ final class AppModel {
     func play() {
         if demo {
             game = GameController(bank: DemoRun.bank, demo: DemoRun.make(screen: "stage1"))
+            game?.sounds.cosmetics = market.cosmetics
             return
         }
         guard let bank else { loadBank(); return }
         let next = GameController(bank: bank)
+        next.sounds.cosmetics = market.cosmetics
         next.onFinish = { [weak self] finished in
             self?.stats.record(score: finished.score)
         }
@@ -102,6 +112,7 @@ final class AppModel {
     private func startMatch(_ match: MatchInfo, origin: ContinuousClock.Instant) {
         guard let bank else { return }
         let next = GameController(bank: bank, seed: match.seed, mode: .match)
+        next.sounds.cosmetics = market.cosmetics
         next.onFinish = { [weak self] game in self?.multiplayer.finish(game) }
         game?.stopTasks()
         game?.sounds.stop()
