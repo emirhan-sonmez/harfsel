@@ -93,6 +93,10 @@ class MultiplayerTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(prog["players"][0]["kasa"], 300)
         self.assertEqual(prog["players"][1]["kasa"], 500)
+        board = {"len": 5, "rows": ["ccpaa", "xxxxx"], "typing": 2, "lock": False}
+        self.post("/v1/mp/progress", {"matchId": match["matchId"], "deviceId": device, "stage": 1, "phase": "stage", "kasa": 300, "wordsSolved": 3, "board": board})
+        status, prog = self.post("/v1/mp/progress", {"matchId": match["matchId"], "deviceId": device, "stage": 1, "phase": "stage", "kasa": 300, "wordsSolved": 3, "board": {"len": 5, "rows": ["KALEM"]}})
+        self.assertIsNone(prog["players"][0]["board"])
         self.clock.now = match["startAt"] + 8500
         status, fin = self.post("/v1/mp/finish", {"matchId": match["matchId"], "deviceId": device, "log": match_log(match["seed"], 2500)})
         self.assertEqual((status, fin["score"]), (200, 2500))

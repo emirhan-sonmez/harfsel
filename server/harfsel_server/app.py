@@ -30,16 +30,16 @@ def epoch_ms():
 
 
 class Context:
-    def __init__(self, store, deny, replay, lists_hash, play_bot=None, skill_for_trophies=None, clock=epoch_ms):
+    def __init__(self, store, deny, replay, lists_hash, play_bot=None, skill_for_trophies=None, clock=epoch_ms, board_at=None):
         self.store = store
         self.deny = deny
         self.replay = replay
         self.lists_hash = lists_hash
         self.clock = clock
         self.profiles = Profiles(store)
-        self.matchmaker = Matchmaker(play_bot, skill_for_trophies or (lambda t: 0.5), mp_routes.match_verifier(self), self.profiles, clock)
+        self.matchmaker = Matchmaker(play_bot, skill_for_trophies or (lambda t: 0.5), mp_routes.match_verifier(self), self.profiles, clock, board_at)
         self.mp_join_limit = RateLimiter(30, 3600)
-        self.mp_progress_limit = RateLimiter(2, 1)
+        self.mp_progress_limit = RateLimiter(4, 1)
         self.mp_finish_limit = RateLimiter(10, 3600)
         self.run_ip = RateLimiter(40, 3600)
         self.run_device = RateLimiter(25, 3600)
@@ -175,17 +175,17 @@ def load_engine():
     from . import engine
     try:
         from .engine import bot
-        return engine.replay, engine.lists_hash(), bot.play_bot, bot.skill_for_trophies
+        return engine.replay, engine.lists_hash(), bot.play_bot, bot.skill_for_trophies, getattr(bot, "board_at", None)
     except ImportError:
-        return engine.replay, engine.lists_hash(), None, None
+        return engine.replay, engine.lists_hash(), None, None, None
 
 
 def main():
     data_dir = Path(os.environ.get("HARFSEL_DATA", Path.home() / ".local/share/harfsel"))
     data_dir.mkdir(parents=True, exist_ok=True)
-    replay, lists_hash, play_bot, skill = load_engine()
+    replay, lists_hash, play_bot, skill, board_at = load_engine()
     deny = nick.load_deny(Path(__file__).parent / "nickname-deny.txt")
-    ctx = Context(Store(str(data_dir / "harfsel.db")), deny, replay, lists_hash, play_bot, skill)
+    ctx = Context(Store(str(data_dir / "harfsel.db")), deny, replay, lists_hash, play_bot, skill, board_at=board_at)
     port = int(os.environ.get("HARFSEL_PORT", "8795"))
     ThreadingHTTPServer(("127.0.0.1", port), make_handler(ctx)).serve_forever()
 

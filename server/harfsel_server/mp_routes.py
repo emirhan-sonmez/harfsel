@@ -46,8 +46,22 @@ def mp_progress(ctx, body, ip, valid_device):
         "kasa": body.get("kasa") if isinstance(body.get("kasa"), int) and 0 <= body.get("kasa") <= 100000 else None,
         "wordsSolved": body.get("wordsSolved") if isinstance(body.get("wordsSolved"), int) and 0 <= body.get("wordsSolved") <= 200 else None,
     }
+    payload["board"] = clean_board(body.get("board"))
     result = ctx.matchmaker.progress(match_id, device, payload)
     return (404, {"status": "match"}) if result is None else (200, result)
+
+
+def clean_board(board):
+    if not isinstance(board, dict):
+        return None
+    length, rows, typing = board.get("len"), board.get("rows"), board.get("typing", 0)
+    if not isinstance(length, int) or not 4 <= length <= 12 or not isinstance(rows, list) or len(rows) > 6:
+        return None
+    if not all(isinstance(r, str) and len(r) == length and set(r) <= set("cpax") for r in rows):
+        return None
+    if not isinstance(typing, int) or not 0 <= typing <= length:
+        typing = 0
+    return {"len": length, "rows": rows, "typing": typing, "lock": board.get("lock") is True}
 
 
 def mp_finish(ctx, body, ip, valid_device):

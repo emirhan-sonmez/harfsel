@@ -56,6 +56,10 @@ class Match:
     closed: dict | None = None
 
 
+def default_board_at(bot, elapsed):
+    return None
+
+
 def bot_progress(bot, elapsed):
     timeline = bot["timeline"]
     index = bisect.bisect_right([p["t"] for p in timeline], elapsed) - 1
@@ -66,7 +70,8 @@ def bot_progress(bot, elapsed):
 
 
 class Matchmaker:
-    def __init__(self, play_bot, skill_for_trophies, verify_log, profiles, clock):
+    def __init__(self, play_bot, skill_for_trophies, verify_log, profiles, clock, board_at=None):
+        self.board_at = board_at or default_board_at
         self.play_bot = play_bot
         self.skill_for_trophies = skill_for_trophies
         self.verify_log = verify_log
@@ -169,19 +174,22 @@ class Matchmaker:
                 return None
             now = self.clock()
             if player.score is None:
-                player.progress = {k: payload.get(k) for k in ("stage", "phase", "kasa", "wordsSolved")}
+                player.progress = {k: payload.get(k) for k in ("stage", "phase", "kasa", "wordsSolved", "board")}
             return {"serverNow": now, "players": [self._live(match, p, now) for p in match.players]}
 
     def _live(self, match, player, now):
         elapsed = now - match.start_at
         if player.bot is not None:
             finished = elapsed >= player.bot["finishT"]
-            entry = dict(bot_progress(player.bot, elapsed), slot=player.slot, nickname=player.nickname, finished=finished)
+            entry = dict(bot_progress(player.bot, elapsed), slot=player.slot, nickname=player.nickname, finished=finished,
+                         board=None if finished else self.board_at(player.bot, elapsed))
             if finished:
                 entry["score"] = player.bot["score"]
             return entry
-        base = {"stage": 1, "phase": "stage", "kasa": 0, "wordsSolved": 0}
+        base = {"stage": 1, "phase": "stage", "kasa": 0, "wordsSolved": 0, "board": None}
         base.update({k: v for k, v in player.progress.items() if v is not None})
+        if player.score is not None:
+            base["board"] = None
         entry = dict(base, slot=player.slot, nickname=player.nickname, finished=player.score is not None)
         if player.score is not None:
             entry["score"] = player.score
