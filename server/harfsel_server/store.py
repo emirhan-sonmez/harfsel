@@ -48,10 +48,10 @@ class Store:
         with self.lock:
             existing = self.db.execute("SELECT score FROM runs WHERE device_id = ? AND seed = ?", (device_id, log["seed"])).fetchone()
             if existing is not None:
-                return existing[0]
+                return existing[0], False
             self.db.execute("INSERT INTO runs (device_id, seed, score, created, log) VALUES (?, ?, ?, ?, ?)",
                             (device_id, log["seed"], score, moment, json.dumps(log, separators=(",", ":"), ensure_ascii=False)))
-            return score
+            return score, True
 
     def leaderboard(self, period, device_id=None, limit=100, now=None):
         since = period_start(period, time.time() if now is None else now)

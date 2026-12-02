@@ -8,7 +8,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+import time
+
+from . import mp_routes
 from . import nickname as nick
+from . import rewards
+from .mp import Matchmaker
+from .profiles import Profiles
 from .ratelimit import RateLimiter
 from .store import Store
 from .verify import Rejected, verify
@@ -19,12 +25,22 @@ PAGE_ROUTES = {"/": "index.html", "/gizlilik": "gizlilik.html", "/privacy": "giz
 UUID_RE = re.compile(r"^[0-9a-fA-F-]{36}$")
 
 
+def epoch_ms():
+    return int(time.time() * 1000)
+
+
 class Context:
-    def __init__(self, store, deny, replay, lists_hash):
+    def __init__(self, store, deny, replay, lists_hash, play_bot=None, skill_for_trophies=None, clock=epoch_ms):
         self.store = store
         self.deny = deny
         self.replay = replay
         self.lists_hash = lists_hash
+        self.clock = clock
+        self.profiles = Profiles(store)
+        self.matchmaker = Matchmaker(play_bot, skill_for_trophies or (lambda t: 0.5), mp_routes.match_verifier(self), self.profiles, clock)
+        self.mp_join_limit = RateLimiter(30, 3600)
+        self.mp_progress_limit = RateLimiter(2, 1)
+        self.mp_finish_limit = RateLimiter(10, 3600)
         self.run_ip = RateLimiter(40, 3600)
         self.run_device = RateLimiter(25, 3600)
         self.read_ip = RateLimiter(120, 60)
@@ -57,8 +73,10 @@ def handle_run(ctx, body, ip):
     except Exception:
         return 422, {"accepted": False, "reason": "replay", "score": 0}
     ctx.store.upsert_device(device, name)
-    score = ctx.store.add_run(device, score, log)
-    return 200, {"accepted": True, "score": score, "rank": ctx.store.rank_of(device, "all")}
+    score, inserted = ctx.store.add_run(device, score, log)
+    coins = rewards.solo_coins(score) if inserted else 0
+    profile = ctx.profiles.add_solo(device, score, coins) if inserted else ctx.profiles.get(device)
+    return 200, {"accepted": True, "score": score, "rank": ctx.store.rank_of(device, "all"), "coinsDelta": coins, "coins": profile["coins"]}
 
 
 def handle_report(ctx, body, ip):
@@ -108,20 +126,28 @@ def make_handler(ctx):
                 return self.send_page(PAGE_ROUTES[url.path])
             if url.path == "/v1/health":
                 return self.send_json(200, {"ok": True, "lists": ctx.lists_hash})
+            if url.path in mp_routes.GET_ROUTES:
+                if not ctx.read_ip.allow(self.client_ip()):
+                    return self.send_json(429, {"status": "rate"})
+                status, payload = mp_routes.GET_ROUTES[url.path](ctx, parse_qs(url.query), self.client_ip(), valid_device)
+                return self.send_json(status, payload)
             if url.path == "/v1/leaderboard":
                 if not ctx.read_ip.allow(self.client_ip()):
                     return self.send_json(429, {"entries": [], "me": None})
                 query = parse_qs(url.query)
                 period = query.get("period", ["all"])[0]
-                if period not in ("day", "week", "all"):
+                if period not in ("day", "week", "all", "trophies"):
                     return self.send_json(400, {"entries": [], "me": None})
                 device = valid_device(query.get("deviceId", [""])[0])
+                if period == "trophies":
+                    return self.send_json(200, ctx.profiles.trophy_board(device))
                 return self.send_json(200, ctx.store.leaderboard(period, device))
             return self.send_json(404, {"status": "not found"})
 
         def do_POST(self):
             url = urlparse(self.path)
             routes = {"/v1/runs": handle_run, "/v1/report": handle_report}
+            routes.update({path: (lambda fn: lambda c, b, ip: fn(c, b, ip, valid_device))(fn) for path, fn in mp_routes.POST_ROUTES.items()})
             if url.path not in routes:
                 return self.send_json(404, {"status": "not found"})
             try:
@@ -147,15 +173,19 @@ def make_handler(ctx):
 
 def load_engine():
     from . import engine
-    return engine.replay, engine.lists_hash()
+    try:
+        from .engine import bot
+        return engine.replay, engine.lists_hash(), bot.play_bot, bot.skill_for_trophies
+    except ImportError:
+        return engine.replay, engine.lists_hash(), None, None
 
 
 def main():
     data_dir = Path(os.environ.get("HARFSEL_DATA", Path.home() / ".local/share/harfsel"))
     data_dir.mkdir(parents=True, exist_ok=True)
-    replay, lists_hash = load_engine()
+    replay, lists_hash, play_bot, skill = load_engine()
     deny = nick.load_deny(Path(__file__).parent / "nickname-deny.txt")
-    ctx = Context(Store(str(data_dir / "harfsel.db")), deny, replay, lists_hash)
+    ctx = Context(Store(str(data_dir / "harfsel.db")), deny, replay, lists_hash, play_bot, skill)
     port = int(os.environ.get("HARFSEL_PORT", "8795"))
     ThreadingHTTPServer(("127.0.0.1", port), make_handler(ctx)).serve_forever()
 

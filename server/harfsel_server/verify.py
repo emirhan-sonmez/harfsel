@@ -31,10 +31,16 @@ def check_shape(log):
             last_guess = event["t"]
 
 
-def verify(log, replay, lists_hash):
+def verify(log, replay, lists_hash, mode=None, seed=None, max_t=None):
     check_shape(log)
     if log.get("lists") != lists_hash:
         raise Rejected("lists")
+    if (log.get("m") or None) != mode:
+        raise Rejected("mode")
+    if seed is not None and int(log["seed"]) != seed:
+        raise Rejected("seed")
+    if max_t is not None and log["events"][-1]["t"] > max_t:
+        raise Rejected("time")
     state = replay(log)
     if not state.get("finished"):
         raise Rejected("unfinished")

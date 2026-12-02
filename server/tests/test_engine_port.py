@@ -282,7 +282,7 @@ class EnginePortReplayAndIntegrationTests(unittest.TestCase):
             self.assertEqual(loaded.lists_hash, self.pass_vec["log"]["lists"])
 
             with mock.patch.dict(os.environ, {"HARFSEL_WORDS_DIR": tmp}):
-                replay_fn, lists_hash_val = app.load_engine()
+                replay_fn, lists_hash_val = app.load_engine()[:2]
                 self.assertEqual(lists_hash_val, self.pass_vec["log"]["lists"])
                 result = replay_fn(self.pass_vec["log"])
                 self.assertEqual(result["phase"], self.pass_vec["expect"]["phase"])
