@@ -9,8 +9,9 @@ struct WordGameView: View {
 
     var body: some View {
         GeometryReader { geometry in
+            let compact = game.isMatch && geometry.size.width < 600 && geometry.size.height < 650
             ScrollView {
-                VStack(spacing: 20) {
+                VStack(spacing: compact ? 8 : 20) {
                     GameHeader(game: game)
                     if game.visibleState.isFinal { FinalLadder(state: game.state) }
                     if geometry.size.width > 850 {
@@ -26,7 +27,7 @@ struct WordGameView: View {
                     }
                 }
                 .padding(.horizontal, 16)
-                .padding(.vertical, 16)
+                .padding(.vertical, compact ? 8 : 16)
                 .frame(maxWidth: geometry.size.width > 850 ? 1080 : 660)
                 .frame(maxWidth: .infinity)
             }
@@ -42,6 +43,11 @@ struct WordGameView: View {
     }
 
     private func gridWidth(height: CGFloat) -> CGFloat {
+        if game.isMatch, height < 650 {
+            let availableHeight = max(158, height - 366)
+            let width = (availableHeight - 32) * CGFloat(puzzle.length) / 5 + CGFloat(puzzle.length - 1) * 8
+            return min(300, width)
+        }
         let availableHeight = max(180, height - (game.visibleState.isFinal ? 480 : 370))
         let width = (availableHeight - 32) * CGFloat(puzzle.length) / 5 + CGFloat(puzzle.length - 1) * 8
         return min(360, max(190, width))

@@ -6,6 +6,7 @@ extension LetterState {
         case .correct: return "doğru yerde"
         case .present: return "kelimede var, başka yerde"
         case .absent: return "kelimede yok"
+        case .invalid: return "sözlükte yok, hak kullanıldı"
         }
     }
 
@@ -14,6 +15,7 @@ extension LetterState {
         case .correct: return "checkmark"
         case .present: return "circle.fill"
         case .absent: return "minus"
+        case .invalid: return "xmark"
         }
     }
 }

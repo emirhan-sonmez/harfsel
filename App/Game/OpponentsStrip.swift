@@ -4,52 +4,77 @@ import SwiftUI
 struct OpponentsStrip: View {
     let store: MatchmakingStore
     let game: GameController
-    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.colorScheme) private var scheme
 
+    private var wide: Bool { sizeClass == .regular }
+    private var opponents: [MatchPlayer] {
+        Array((store.match?.players ?? []).filter { $0.slot != store.match?.you }.prefix(2))
+    }
+
     var body: some View {
-        VStack(spacing: 5) {
-            if typeSize.isAccessibilitySize {
-                ScrollView(.horizontal) {
-                    HStack(spacing: 8) { chips }
-                }
-            } else { HStack(alignment: .top, spacing: 8) { chips } }
-            if let message = store.message, game.hasStarted {
-                Text(message).font(.caption2).foregroundStyle(Color.secondary).multilineTextAlignment(.center)
+        HStack(alignment: .top, spacing: 8) {
+            ForEach(opponents) { player in
+                card(player)
             }
         }
-        .padding(.horizontal, 12).padding(.vertical, 8)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .padding(.horizontal, 12).padding(.vertical, 4)
         .frame(maxWidth: 1000).frame(maxWidth: .infinity)
         .background(Palette.background(scheme))
-    }
-
-    private var chips: some View {
-        ForEach(store.match?.players ?? []) { player in
-            let progress = snapshot(player)
-            let rank = liveRank(player)
-            let isYou = player.slot == store.match?.you
-            VStack(alignment: .leading, spacing: 4) {
-                Text("\(rank). \(player.nickname)").font(.caption.bold()).lineLimit(1)
-                Text(isYou ? "Sen · Etap \(progress.stage)" : "Etap \(progress.stage)")
+        .overlay(alignment: .topTrailing) {
+            if store.message != nil, game.hasStarted {
+                Image(systemName: "wifi.exclamationmark")
                     .font(.caption2).foregroundStyle(Color.secondary)
-                Text("\(progress.kasa.trFormatted) kasa").font(.caption.bold()).monospacedDigit().lineLimit(1)
+                    .accessibilityLabel(store.message ?? "Rakip bilgileri güncellenemedi")
             }
-            .padding(10).frame(maxWidth: .infinity, alignment: .leading)
-            .background(isYou ? Palette.iris.opacity(0.14) : Palette.surface(scheme), in: RoundedRectangle(cornerRadius: 14))
-            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(isYou ? Palette.iris : Color.primary.opacity(0.06)))
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(player.nickname)\(isYou ? ", sen" : ""), canlı sıra \(rank), etap \(progress.stage), kasa \(progress.kasa)")
         }
     }
 
-    private func snapshot(_ player: MatchPlayer) -> (stage: Int, kasa: Int) {
-        if player.slot == store.match?.you { return (game.state.stageNumber ?? 3, game.forfeited ? 0 : game.state.kasa) }
-        guard let progress = store.players.first(where: { $0.slot == player.slot }) else { return (1, 0) }
-        return (progress.stage, progress.finished ? progress.score ?? progress.kasa : progress.kasa)
+    private func card(_ player: MatchPlayer) -> some View {
+        let progress = store.players.first { $0.slot == player.slot }
+        let board = progress?.board
+        return VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 4) {
+                Text(player.nickname).font(.caption.bold()).lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text("\(liveRank(player)).")
+                    .font(.caption2.bold()).monospacedDigit()
+                    .padding(.horizontal, 4)
+                    .background(Palette.iris.opacity(0.16), in: Capsule())
+            }
+            Text("\(score(player).trFormatted) kasa")
+                .font(.caption2).monospacedDigit().foregroundStyle(Color.secondary).lineLimit(1)
+            if let board {
+                OpponentMiniBoard(board: board, wide: wide, animated: !game.demo)
+            } else {
+                Text(progress?.finished == true ? "Tamamladı" : "Yeni kelime bekleniyor")
+                    .font(.caption2).foregroundStyle(Color.secondary).lineLimit(1)
+                    .frame(height: wide ? 78 : 32, alignment: .topLeading)
+            }
+        }
+        .padding(.horizontal, 8).padding(.vertical, 6)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .background(Palette.surface(scheme), in: RoundedRectangle(cornerRadius: 12))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityLabel(player, progress: progress))
+    }
+
+    private func accessibilityLabel(_ player: MatchPlayer, progress: PlayerProgress?) -> String {
+        let activity: String
+        if let board = progress?.board {
+            activity = "\(board.lock ? "kilit kelime, " : "")\(board.rows.count) tahmin, \(board.typing > 0 ? "yazıyor" : "düşünüyor")"
+        } else { activity = progress?.finished == true ? "tamamladı" : "yeni kelime bekleniyor" }
+        return "\(player.nickname): \(activity), canlı sıra \(liveRank(player)), kasa \(score(player))"
+    }
+
+    private func score(_ player: MatchPlayer) -> Int {
+        if player.slot == store.match?.you { return game.forfeited ? 0 : game.state.kasa }
+        guard let progress = store.players.first(where: { $0.slot == player.slot }) else { return 0 }
+        return progress.finished ? progress.score ?? progress.kasa : progress.kasa
     }
 
     private func liveRank(_ player: MatchPlayer) -> Int {
-        let score = snapshot(player).kasa
-        return 1 + (store.match?.players ?? []).filter { snapshot($0).kasa > score }.count
+        1 + (store.match?.players ?? []).filter { score($0) > score(player) }.count
     }
 }

@@ -55,4 +55,24 @@ extension GameController {
         case .superWord: return "superWord"
         }
     }
+
+    var progressBoard: LiveBoard? {
+        guard hasStarted, !finished, !isRevealing else { return nil }
+        let typing = input.indices.filter { input[$0] != nil && typedPositions.contains($0) }.count
+        if let puzzle = state.puzzle {
+            let rows = puzzle.rows.map { row in
+                String(row.states.map { state -> Character in
+                    switch state {
+                    case .correct: return "c"
+                    case .present: return "p"
+                    case .absent: return "a"
+                    case .invalid: return "x"
+                    }
+                })
+            }
+            return LiveBoard(len: puzzle.length, rows: rows, typing: typing, lock: false)
+        }
+        if let lock = state.lock { return LiveBoard(len: lock.length, rows: [], typing: typing, lock: true) }
+        return nil
+    }
 }

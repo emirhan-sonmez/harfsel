@@ -9,7 +9,7 @@ struct HowToPlayScreen: View {
                 VStack(alignment: .leading, spacing: 12) {
                     Eyebrow(text: "BİRKAÇ İPUCU, BİNLERCE KELİME")
                     Text("Harfleri izle.\nKelimeyi bul.").font(.largeTitle.bold())
-                    Text("İlk harf bizden. Beş denemede kelimeyi bul; her tahmin yeni bir ipucu versin.")
+                    Text("İlk harf bizden. Beş denemede kelimeyi bul; renklerin verdiği ipuçlarını izle.")
                         .foregroundStyle(Color.secondary)
                 }
                 Surface {
@@ -18,11 +18,12 @@ struct HowToPlayScreen: View {
                         legend(.correct, title: "Doğru harf, doğru yer", text: "K yerini buldu. Sonraki satırda sana eşlik eder.")
                         legend(.present, title: "Harf var, yeri başka", text: "A kelimede var. Başka bir kutuda dene.")
                         legend(.absent, title: "Bu harf kelimede yok", text: "E için başka bir kelime düşün.")
+                        legend(.invalid, title: "Sözlükte yok", text: "Kırmızı satır bir hak götürür; harf ipucu vermez.")
                     }
                 }
-                rule("01", title: "İpuçlarını yanında taşı", text: "Doğru yerde bulduğun harfler sonraki satırda hazır gelir. İstersen kutuya dokunup üzerlerine yazabilirsin. Sözlükte olmayan tahminler hakkını azaltmaz.")
+                rule("01", title: "İpuçlarını yanında taşı", text: "Doğru yerde bulduğun harfler sonraki satırda hazır gelir. İstersen kutuya dokunup üzerlerine yazabilirsin. Sildiğinde ipucu geri gelir. Sözlükte olmayan tam tahminler bir hak götürür.")
                 rule("02", title: "İki etap, iki hedef", text: "İlk etap: 5 tane 4 harfli kelime, her birine \(GameConfig.standard.stage1WordTimeMs / 1000) saniye. Hedef \(GameConfig.standard.stage1Threshold.trFormatted) puan. İkinci etap: 5 tane 5 harfli kelime, her birine \(GameConfig.standard.stage2WordTimeMs / 1000) saniye. Hedef \(GameConfig.standard.stage2Threshold.trFormatted) puan. Az deneme ve hızlı cevap daha çok puan getirir.")
-                rule("03", title: "Kilidi erken aç", text: "Her etabın sonunda uzun bir kilit kelime var. Her 1,5 saniyede bir harf açılır, puanı azalır. İlk kilit en çok 300, ikinci kilit 450 puan getirir. Yanlış tahminde 2 saniye beklersin. Kilit puanı da etap hedefine sayılır.")
+                rule("03", title: "Kilidi erken aç", text: "Her etabın sonunda ipucuyla gelen uzun bir kilit kelime var. İlk 3 saniye ipucunu oku; istersen hemen tahmin et. Ardından her 1,5 saniyede bir harf açılır, puanı azalır. İlk kilit en çok 300, ikinci kilit 450 puan getirir. Yanlış tahminde 2 saniye beklersin. Kilit puanı da etap hedefine sayılır.")
                 rule("04", title: "Zamana karşı yarış", text: "Üçüncü etapta 120 saniyen var. Kelimeler 4 ve 5 harf arasında değişir. Pas dersen 5 saniye kaybedersin. Bulduğun her kelime kasanı büyütür.")
                 rule("05", title: "Finalde karar senin", text: "4, 5 ve 6 harfli kelimeler için toplam 90 saniye. Sırayla yarım kasa, bir kasa ve iki kasa kazanırsın. Her doğru kelimeden sonra kasayı alabilir ya da devam edebilirsin; karar verirken süre durur.")
                 Surface {

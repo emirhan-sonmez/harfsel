@@ -8,6 +8,10 @@ enum Palette {
     static let saffron = Color(hex: 0xF2A93B)
     static let ink = Color(hex: 0x0F1220)
 
+    static func invalid(_ scheme: ColorScheme) -> Color {
+        Color(hex: scheme == .dark ? 0xE5484D : 0xD93A3F)
+    }
+
     static func background(_ scheme: ColorScheme) -> Color {
         Color(hex: scheme == .dark ? 0x0F1220 : 0xF6F4EE)
     }
@@ -21,11 +25,12 @@ enum Palette {
         case .correct: return accessible ? Color(hex: 0x3D7BF7) : mint
         case .present: return accessible ? Color(hex: 0xF28C28) : saffron
         case .absent: return Color(hex: scheme == .dark ? 0x3A4157 : 0xC9CCD6)
+        case .invalid: return invalid(scheme)
         }
     }
 
     static func letterInk(_ state: LetterState?, scheme: ColorScheme) -> Color {
-        state == .absent && scheme == .dark ? Color.white : ink
+        state == .invalid || (state == .absent && scheme == .dark) ? Color.white : ink
     }
 }
 

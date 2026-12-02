@@ -46,10 +46,11 @@ struct DemoRun: Sendable {
         switch screen {
         case "stage1", "stage1-hints":
             send(.guess("kare"), after: 8200)
+            if screen == "stage1" { send(.guess("zzzz"), after: 1200) }
             if screen == "stage1-hints" { send(.guess("kase"), after: 5100) }
         case "lock":
             clearStage(1)
-            send(.lockTick, after: 4500)
+            send(.lockTick, after: 500)
         case "stage2", "transition", "stage3", "final", "final-choice", "result", "super", "match", "match-result":
             clearStage(1)
             solve()
