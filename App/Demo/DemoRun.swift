@@ -22,11 +22,12 @@ struct DemoRun: Sendable {
     }()
 
     static func make(screen: String) -> DemoRun {
+        let mode: GameMode = ["match", "match-result", "countdown"].contains(screen) ? .match : .solo
         let seed = (UInt64(1)...UInt64(200)).first {
             RunEngine.start(seed: $0, bank: bank).puzzle?.answer == "kale"
         } ?? 17
-        var state = RunEngine.start(seed: seed, bank: bank)
-        var recorder = RunRecorder(seed: seed, listsHash: bank.listsHash)
+        var state = RunEngine.start(seed: seed, bank: bank, mode: mode)
+        var recorder = RunRecorder(seed: seed, listsHash: bank.listsHash, mode: mode)
         state = RunEngine.reduce(state, .start(t: 0), bank: bank)
         var time = 0
         func send(_ kind: RunEvent.Kind, after delta: Int = 4200) {
@@ -49,11 +50,11 @@ struct DemoRun: Sendable {
         case "lock":
             clearStage(1)
             send(.lockTick, after: 4500)
-        case "stage2", "transition", "stage3", "final", "final-choice", "result", "super":
+        case "stage2", "transition", "stage3", "final", "final-choice", "result", "super", "match", "match-result":
             clearStage(1)
             solve()
             send(.continue, after: 2000)
-            if screen == "stage2" {
+            if screen == "stage2" || screen == "match" {
                 let guess = bank.answers(length: 5).first { $0 != state.puzzle?.answer } ?? "kalem"
                 send(.guess(guess), after: 11000)
                 break
@@ -71,7 +72,9 @@ struct DemoRun: Sendable {
                 break
             }
             send(.timeout, after: max(0, (state.deadlineMs ?? time) - time))
+            if state.isFinished { break }
             send(.continue, after: 2000)
+            if screen == "match-result" { break }
             if screen == "final" { break }
             solve()
             if screen == "final-choice" { break }

@@ -16,9 +16,18 @@ struct LeaderboardScreen: View {
                     Eyebrow(text: "KELİMELERLE ZİRVEYE")
                     Text("İyi kelimeler,\ngüzel rekabet.").font(.largeTitle.bold())
                 }.frame(maxWidth: .infinity, alignment: .leading)
-                Picker("Dönem", selection: $period) {
-                    ForEach(LeaderboardPeriod.allCases) { value in Text(value.title).tag(value) }
-                }.pickerStyle(.segmented)
+                ScrollView(.horizontal) {
+                    HStack(spacing: 8) {
+                        ForEach(LeaderboardPeriod.allCases) { value in
+                            Button { period = value } label: {
+                                Text(value.title).font(.subheadline.bold()).padding(.horizontal, 14)
+                                    .frame(minHeight: 44)
+                                    .background(period == value ? Palette.iris.opacity(0.18) : Color.primary.opacity(0.04), in: Capsule())
+                            }
+                            .accessibilityAddTraits(period == value ? .isSelected : [])
+                        }
+                    }
+                }.scrollIndicators(.hidden).accessibilityLabel("Liderlik dönemi")
                 if let position = store.board?.me {
                     Surface {
                         HStack {
@@ -29,6 +38,7 @@ struct LeaderboardScreen: View {
                             }
                             Spacer()
                             ScoreCounter(value: position.score)
+                                .accessibilityLabel("\(position.score) \(period == .trophies ? "kupa" : "puan")")
                         }
                     }
                 }
@@ -47,7 +57,7 @@ struct LeaderboardScreen: View {
                         }
                     }
                 }
-                Text("Puanlar oyun kaydı doğrulandıktan sonra listelenir.")
+                Text(period == .trophies ? "Kupalar, tamamlanan yarışların ardından güncellenir." : "Puanlar oyun kaydı doğrulandıktan sonra listelenir.")
                     .font(.caption).foregroundStyle(Color.secondary).multilineTextAlignment(.center)
             }.padding(24).frame(maxWidth: 700).frame(maxWidth: .infinity)
         }
@@ -80,6 +90,7 @@ struct LeaderboardScreen: View {
                 Text(String(entry.nickname.prefix(16))).font(.headline).lineLimit(1).minimumScaleFactor(0.75)
                 Spacer(minLength: 0)
                 Text(entry.score.trFormatted).font(.headline).monospacedDigit()
+                    .accessibilityLabel("\(entry.score) \(period == .trophies ? "kupa" : "puan")")
                 Menu {
                     Button(role: .destructive) {
                         reportTarget = entry

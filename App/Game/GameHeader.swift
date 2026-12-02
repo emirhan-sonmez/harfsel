@@ -24,7 +24,7 @@ struct GameHeader: View {
                     TimerRing(remainingMs: game.remainingMs, totalMs: totalTime)
                 }
             }
-            if let stage = state.stageNumber, stage <= 2 {
+            if let stage = state.stageNumber, stage <= 2, !game.isMatch {
                 StageProgress(score: game.state.stageScores[stage - 1], threshold: GameConfig.standard.stageThreshold(stage: stage))
             }
         }

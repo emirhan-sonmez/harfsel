@@ -27,6 +27,9 @@ final class GameController {
     var forfeited = false
     var passedStages: Set<Int> = []
     var reachedFinal = false
+    var hasStarted = false
+    var wordsSolved = 0
+    var continueAtMs: Int?
     @ObservationIgnored let clock = ContinuousClock()
     @ObservationIgnored var origin = ContinuousClock.now
     @ObservationIgnored var backgroundAt: ContinuousClock.Instant?
@@ -34,19 +37,22 @@ final class GameController {
     @ObservationIgnored var lockTask: Task<Void, Never>?
     @ObservationIgnored var pulseTask: Task<Void, Never>?
     @ObservationIgnored var revealTask: Task<Void, Never>?
+    @ObservationIgnored var startTask: Task<Void, Never>?
+    @ObservationIgnored var continueTask: Task<Void, Never>?
     @ObservationIgnored var lastGuessTimeMs: Int?
     @ObservationIgnored let sounds = SoundPlayer()
     @ObservationIgnored var recordedResult = false
     @ObservationIgnored var onFinish: (@MainActor (GameController) -> Void)?
     @ObservationIgnored var onMilestone: (@MainActor (Set<Int>, Bool) -> Void)?
 
-    init(bank: WordBank, demo: DemoRun? = nil) {
+    init(bank: WordBank, demo: DemoRun? = nil, seed: UInt64? = nil, mode: GameMode = .solo) {
         self.bank = bank
         self.demo = demo != nil
-        let seed = demo?.state.seed ?? UInt64.random(in: UInt64.min...UInt64.max)
-        recorder = demo?.recorder ?? RunRecorder(seed: seed, listsHash: bank.listsHash)
-        state = demo?.state ?? RunEngine.reduce(RunEngine.start(seed: seed, bank: bank), .start(t: 0), bank: bank)
+        let seed = demo?.state.seed ?? seed ?? UInt64.random(in: UInt64.min...UInt64.max)
+        recorder = demo?.recorder ?? RunRecorder(seed: seed, listsHash: bank.listsHash, mode: mode)
+        state = demo?.state ?? RunEngine.reduce(RunEngine.start(seed: seed, bank: bank, mode: mode), .start(t: 0), bank: bank)
         nowMs = demo?.timeMs ?? 0
+        hasStarted = demo != nil
         resetInput()
     }
 
@@ -54,16 +60,16 @@ final class GameController {
     var visiblePuzzle: WordPuzzleState? { completedPuzzle?.puzzle ?? state.puzzle }
     var finished: Bool { state.isFinished || forfeited }
     var score: Int { forfeited ? 0 : state.finalScore }
-    var log: RunLog { recorder.buildLog(score: state.finalScore) }
+    var log: RunLog { recorder.buildLog(score: score) }
+    var isMatch: Bool { state.mode == .match }
     var remainingMs: Int { max(0, (state.deadlineMs ?? nowMs) - nowMs) }
     var lockedOut: Bool { (state.lock?.lockoutUntilMs ?? 0) > nowMs }
-    var acceptsInput: Bool { !demo && !finished && !isRevealing && !lockedOut && backgroundAt == nil && !input.isEmpty }
+    var acceptsInput: Bool { hasStarted && !demo && !finished && !isRevealing && !lockedOut && backgroundAt == nil && !input.isEmpty }
 
-    func start() {
+    func start(origin: ContinuousClock.Instant? = nil) {
         guard !demo else { return }
-        origin = clock.now
-        scheduleTimers()
-        startPulse()
+        self.origin = origin ?? clock.now
+        startWhenReady()
     }
 
     func type(_ text: String) {
@@ -119,7 +125,7 @@ final class GameController {
     }
 
     func send(_ kind: RunEvent.Kind) {
-        guard !demo, !finished, backgroundAt == nil else { return }
+        guard hasStarted, !demo, !finished, backgroundAt == nil else { return }
         let time = elapsedMs()
         if let deadline = state.deadlineMs, time >= deadline {
             apply(RunEvent.timeout(t: time))
@@ -137,6 +143,12 @@ final class GameController {
         default: break
         }
         nowMs = max(nowMs, event.t)
+        if case .wordSolved = state.lastFeedback { wordsSolved += 1 }
+        if case .lockSolved = state.lastFeedback { wordsSolved += 1 }
+        if old.phase != state.phase {
+            if isMatch, case .stageResult = state.phase { continueAtMs = event.t + 3000 }
+            else { continueAtMs = nil }
+        }
         let previousStages = passedStages
         let previouslyReachedFinal = reachedFinal
         if case .stageResult(let stage, true) = state.phase { passedStages.insert(stage) }

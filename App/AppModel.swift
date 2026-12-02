@@ -13,10 +13,12 @@ final class AppModel {
     let demoScreen: String
     let stats: StatsStore
     let leaderboard: LeaderboardStore
+    let multiplayer: MatchmakingStore
     var game: GameController?
     var path: [AppRoute] = []
     var bankError: String?
     private var bank: WordBank?
+    @ObservationIgnored private var backgroundAt: ContinuousClock.Instant?
 
     init() {
         let arguments = ProcessInfo.processInfo.arguments
@@ -26,6 +28,7 @@ final class AppModel {
         } else { demoScreen = "home" }
         stats = StatsStore(demo: demo)
         leaderboard = LeaderboardStore(demo: demo)
+        multiplayer = MatchmakingStore(demo: demo)
         if demo {
             bank = DemoRun.bank
             switch demoScreen {
@@ -34,9 +37,16 @@ final class AppModel {
             case "leaderboard": path = [.leaderboard]
             case "settings": path = [.settings]
             case "about": path = [.about]
+            case "lobby", "countdown", "match", "match-result":
+                multiplayer.configureDemo(screen: demoScreen)
+                if demoScreen != "lobby" {
+                    game = GameController(bank: DemoRun.bank, demo: DemoRun.make(screen: demoScreen))
+                    if demoScreen == "countdown" { game?.hasStarted = false }
+                }
             default: game = GameController(bank: DemoRun.bank, demo: DemoRun.make(screen: demoScreen))
             }
         } else { loadBank() }
+        multiplayer.onMatch = { [weak self] match, origin in self?.startMatch(match, origin: origin) }
     }
 
     func loadBank() {
@@ -76,16 +86,48 @@ final class AppModel {
         game?.stopTasks()
         game?.sounds.stop()
         game = nil
+        multiplayer.dismiss()
+    }
+
+    func race(nickname: String) {
+        guard demo || bank != nil else { loadBank(); return }
+        guard !multiplayer.joining, !multiplayer.leaving else { return }
+        game?.stopTasks()
+        game?.sounds.stop()
+        multiplayer.presented = true
+        game = nil
+        Task { await multiplayer.join(nickname: nickname) }
+    }
+
+    private func startMatch(_ match: MatchInfo, origin: ContinuousClock.Instant) {
+        guard let bank else { return }
+        let next = GameController(bank: bank, seed: match.seed, mode: .match)
+        next.onFinish = { [weak self] game in self?.multiplayer.finish(game) }
+        game?.stopTasks()
+        game?.sounds.stop()
+        game = next
+        next.start(origin: origin)
+        if let backgroundAt {
+            next.enterBackground()
+            next.backgroundAt = backgroundAt
+        }
+        multiplayer.track(next)
     }
 
     func sceneChanged(_ phase: ScenePhase) {
         guard !demo else { return }
-        if phase == .background { game?.enterBackground() }
+        if phase == .background {
+            backgroundAt = .now
+            game?.enterBackground()
+        }
         if phase == .active {
+            backgroundAt = nil
             stats.reloadIfNeeded()
             leaderboard.reloadIfNeeded()
+            multiplayer.activate()
             game?.enterForeground()
             Task { await leaderboard.retryPending() }
+            Task { await multiplayer.refreshProfile() }
         }
     }
 }
