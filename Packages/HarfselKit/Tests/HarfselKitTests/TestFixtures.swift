@@ -71,7 +71,7 @@ enum TestFixtures {
 
     static func advanceToLock1(
         seed: UInt64 = 42,
-        solveCount: Int = 5,
+        solveCount: Int = 3,
         bank: WordBank,
         config: GameConfig = .standard
     ) -> (state: RunState, t: Int) {
@@ -95,7 +95,7 @@ enum TestFixtures {
         bank: WordBank,
         config: GameConfig = .standard
     ) -> (state: RunState, t: Int) {
-        var (state, t) = advanceToLock1(seed: seed, solveCount: 5, bank: bank, config: config)
+        var (state, t) = advanceToLock1(seed: seed, solveCount: 3, bank: bank, config: config)
         if let lockAnswer = state.lock?.answer {
             t += 1_000
             state = RunEngine.reduce(state, .lockGuess(t: t, lockAnswer), bank: bank, config: config)

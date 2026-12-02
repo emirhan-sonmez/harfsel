@@ -7,14 +7,15 @@ public enum RunReplayer {
     public static func replay(
         log: RunLog,
         bank: WordBank,
-        config: GameConfig = .standard
+        config: GameConfig? = nil
     ) throws -> RunState {
-        guard log.v == RunLog.currentVersion else {
+        guard (1...RunLog.currentVersion).contains(log.v) else {
             throw RunReplayError.unsupportedVersion(log.v)
         }
         guard log.lists == bank.listsHash else {
             throw RunReplayError.listsHashMismatch(expected: bank.listsHash, actual: log.lists)
         }
+        let config = config ?? GameConfig.forVersion(log.v)
         var state = RunEngine.start(seed: log.seed, bank: bank, config: config, mode: log.mode)
         for event in log.events {
             state = RunEngine.reduce(state, event, bank: bank, config: config)

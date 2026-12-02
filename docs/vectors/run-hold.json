@@ -1,0 +1,387 @@
+{
+  "bank" : {
+    "answer-4.txt" : [
+      "anne",
+      "ağaç",
+      "baba",
+      "dağa",
+      "elma",
+      "gemi",
+      "hava",
+      "iğne",
+      "kale",
+      "kedi",
+      "masa",
+      "mavi",
+      "okul",
+      "para",
+      "saat",
+      "taze",
+      "uçak",
+      "yazı",
+      "yurt",
+      "çatı",
+      "öykü",
+      "üzüm",
+      "ışık",
+      "şaka"
+    ],
+    "answer-5.txt" : [
+      "anane",
+      "bahçe",
+      "deniz",
+      "ekmek",
+      "fırın",
+      "güneş",
+      "haber",
+      "insan",
+      "kalem",
+      "kitap",
+      "limon",
+      "masal",
+      "nehir",
+      "orman",
+      "pazar",
+      "sabah",
+      "tabak",
+      "uçurt",
+      "yağmu",
+      "yılız",
+      "çanta",
+      "ördek",
+      "üzgün",
+      "ırmak",
+      "şehir"
+    ],
+    "answer-6.txt" : [
+      "arkada",
+      "bardak",
+      "defter",
+      "ekranı",
+      "fındık",
+      "gözlük",
+      "hayvan",
+      "insanı",
+      "kalemi",
+      "köprüd",
+      "makine",
+      "pencre",
+      "çileki",
+      "ıspana"
+    ],
+    "answer-7.txt" : [
+      "arkadaş",
+      "bilgili",
+      "düşünce",
+      "eğlence",
+      "gelecek",
+      "hazırık",
+      "merhaba",
+      "pencere",
+      "çalışma",
+      "öğrenci"
+    ],
+    "lock-10.txt" : [
+      "bilgisayar",
+      "cumhuriyet",
+      "değerlendi",
+      "güneşlenme",
+      "kahramanık",
+      "matematikç",
+      "öğretmenik",
+      "üniversite"
+    ],
+    "lock-11.txt" : [
+      "bilgisayarc",
+      "değişiklikl",
+      "haberleşmek",
+      "kütüphaneci",
+      "sorumlulukl",
+      "teknolojisi",
+      "çalışkanlık",
+      "öğretmenlik"
+    ],
+    "lock-9.txt" : [
+      "arkadaşça",
+      "açıklamaı",
+      "başlangıç",
+      "bilimadam",
+      "gökyüzünd",
+      "karadeniz",
+      "kütüphane",
+      "çalışkanl"
+    ],
+    "valid-4.txt" : [
+      "anne",
+      "arpa",
+      "ağaç",
+      "baba",
+      "dağa",
+      "elma",
+      "gemi",
+      "hava",
+      "iğne",
+      "kale",
+      "kara",
+      "kasa",
+      "kedi",
+      "kura",
+      "kısa",
+      "masa",
+      "mavi",
+      "mert",
+      "okul",
+      "para",
+      "saat",
+      "sarı",
+      "taze",
+      "tuzl",
+      "uçak",
+      "yazı",
+      "yurt",
+      "çatı",
+      "öykü",
+      "üzüm",
+      "ışık",
+      "şaka"
+    ],
+    "valid-5.txt" : [
+      "aaaaa",
+      "anane",
+      "bahçe",
+      "bilet",
+      "deniz",
+      "ekmek",
+      "fırın",
+      "güneş",
+      "haber",
+      "insan",
+      "kaban",
+      "kader",
+      "kalem",
+      "kapak",
+      "kavak",
+      "kekek",
+      "kitap",
+      "limon",
+      "masal",
+      "naaan",
+      "nehir",
+      "orman",
+      "pazar",
+      "sabah",
+      "tabak",
+      "uçurt",
+      "yağmu",
+      "yılız",
+      "çanta",
+      "ördek",
+      "üzgün",
+      "ırmak",
+      "şehir"
+    ],
+    "valid-6.txt" : [
+      "arkada",
+      "bardak",
+      "defter",
+      "ekranı",
+      "fındık",
+      "gözlük",
+      "hayvan",
+      "insanı",
+      "kalemi",
+      "köprüd",
+      "makine",
+      "pencre",
+      "çileki",
+      "ıspana"
+    ],
+    "valid-7.txt" : [
+      "arkadaş",
+      "bilgili",
+      "düşünce",
+      "eğlence",
+      "gelecek",
+      "hazırık",
+      "merhaba",
+      "pencere",
+      "çalışma",
+      "öğrenci"
+    ]
+  },
+  "expect" : {
+    "finalScore" : 828,
+    "kasa" : 828,
+    "phase" : "finished:eliminated:2",
+    "stageScores" : [
+      828,
+      0,
+      0
+    ]
+  },
+  "log" : {
+    "events" : [
+      {
+        "e" : "start",
+        "t" : 0
+      },
+      {
+        "e" : "guess",
+        "s" : "baba",
+        "t" : 3000
+      },
+      {
+        "e" : "guess",
+        "s" : "masa",
+        "t" : 6000
+      },
+      {
+        "e" : "guess",
+        "s" : "para",
+        "t" : 9000
+      },
+      {
+        "e" : "lockHold",
+        "t" : 10000
+      },
+      {
+        "e" : "lockHold",
+        "t" : 13000
+      },
+      {
+        "e" : "lockHold",
+        "t" : 13400
+      },
+      {
+        "e" : "lockTick",
+        "t" : 14000
+      },
+      {
+        "e" : "lockGuess",
+        "s" : "aaaaaaaaa",
+        "t" : 14500
+      },
+      {
+        "e" : "lockHold",
+        "t" : 14600
+      },
+      {
+        "e" : "lockGuess",
+        "s" : "arkadaşça",
+        "t" : 17000
+      },
+      {
+        "e" : "continue",
+        "t" : 17500
+      },
+      {
+        "e" : "timeout",
+        "t" : 77500
+      },
+      {
+        "e" : "timeout",
+        "t" : 139300
+      },
+      {
+        "e" : "timeout",
+        "t" : 201100
+      },
+      {
+        "e" : "lockHold",
+        "t" : 204100
+      },
+      {
+        "e" : "lockHold",
+        "t" : 204800
+      },
+      {
+        "e" : "lockHold",
+        "t" : 205500
+      },
+      {
+        "e" : "lockHold",
+        "t" : 206200
+      },
+      {
+        "e" : "lockHold",
+        "t" : 206900
+      },
+      {
+        "e" : "lockHold",
+        "t" : 207600
+      },
+      {
+        "e" : "lockHold",
+        "t" : 208300
+      },
+      {
+        "e" : "lockHold",
+        "t" : 209000
+      },
+      {
+        "e" : "lockHold",
+        "t" : 209700
+      },
+      {
+        "e" : "lockHold",
+        "t" : 210400
+      },
+      {
+        "e" : "lockHold",
+        "t" : 211100
+      },
+      {
+        "e" : "lockHold",
+        "t" : 211800
+      },
+      {
+        "e" : "lockHold",
+        "t" : 212500
+      },
+      {
+        "e" : "lockHold",
+        "t" : 213200
+      },
+      {
+        "e" : "lockHold",
+        "t" : 213900
+      },
+      {
+        "e" : "lockHold",
+        "t" : 214600
+      },
+      {
+        "e" : "lockHold",
+        "t" : 215300
+      },
+      {
+        "e" : "lockHold",
+        "t" : 216000
+      },
+      {
+        "e" : "lockHold",
+        "t" : 216700
+      },
+      {
+        "e" : "lockHold",
+        "t" : 217400
+      },
+      {
+        "e" : "lockTick",
+        "t" : 224100
+      },
+      {
+        "e" : "timeout",
+        "t" : 229100
+      },
+      {
+        "e" : "continue",
+        "t" : 229600
+      }
+    ],
+    "lists" : "4cd539d50050",
+    "score" : 828,
+    "seed" : "4004",
+    "v" : 3
+  }
+}

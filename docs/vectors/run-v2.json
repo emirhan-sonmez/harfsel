@@ -1,0 +1,547 @@
+{
+  "bank" : {
+    "answer-4.txt" : [
+      "anne",
+      "ağaç",
+      "baba",
+      "dağa",
+      "elma",
+      "gemi",
+      "hava",
+      "iğne",
+      "kale",
+      "kedi",
+      "masa",
+      "mavi",
+      "okul",
+      "para",
+      "saat",
+      "taze",
+      "uçak",
+      "yazı",
+      "yurt",
+      "çatı",
+      "öykü",
+      "üzüm",
+      "ışık",
+      "şaka"
+    ],
+    "answer-5.txt" : [
+      "anane",
+      "bahçe",
+      "deniz",
+      "ekmek",
+      "fırın",
+      "güneş",
+      "haber",
+      "insan",
+      "kalem",
+      "kitap",
+      "limon",
+      "masal",
+      "nehir",
+      "orman",
+      "pazar",
+      "sabah",
+      "tabak",
+      "uçurt",
+      "yağmu",
+      "yılız",
+      "çanta",
+      "ördek",
+      "üzgün",
+      "ırmak",
+      "şehir"
+    ],
+    "answer-6.txt" : [
+      "arkada",
+      "bardak",
+      "defter",
+      "ekranı",
+      "fındık",
+      "gözlük",
+      "hayvan",
+      "insanı",
+      "kalemi",
+      "köprüd",
+      "makine",
+      "pencre",
+      "çileki",
+      "ıspana"
+    ],
+    "answer-7.txt" : [
+      "arkadaş",
+      "bilgili",
+      "düşünce",
+      "eğlence",
+      "gelecek",
+      "hazırık",
+      "merhaba",
+      "pencere",
+      "çalışma",
+      "öğrenci"
+    ],
+    "lock-10.txt" : [
+      "bilgisayar",
+      "cumhuriyet",
+      "değerlendi",
+      "güneşlenme",
+      "kahramanık",
+      "matematikç",
+      "öğretmenik",
+      "üniversite"
+    ],
+    "lock-11.txt" : [
+      "bilgisayarc",
+      "değişiklikl",
+      "haberleşmek",
+      "kütüphaneci",
+      "sorumlulukl",
+      "teknolojisi",
+      "çalışkanlık",
+      "öğretmenlik"
+    ],
+    "lock-9.txt" : [
+      "arkadaşça",
+      "açıklamaı",
+      "başlangıç",
+      "bilimadam",
+      "gökyüzünd",
+      "karadeniz",
+      "kütüphane",
+      "çalışkanl"
+    ],
+    "valid-4.txt" : [
+      "anne",
+      "arpa",
+      "ağaç",
+      "baba",
+      "dağa",
+      "elma",
+      "gemi",
+      "hava",
+      "iğne",
+      "kale",
+      "kara",
+      "kasa",
+      "kedi",
+      "kura",
+      "kısa",
+      "masa",
+      "mavi",
+      "mert",
+      "okul",
+      "para",
+      "saat",
+      "sarı",
+      "taze",
+      "tuzl",
+      "uçak",
+      "yazı",
+      "yurt",
+      "çatı",
+      "öykü",
+      "üzüm",
+      "ışık",
+      "şaka"
+    ],
+    "valid-5.txt" : [
+      "aaaaa",
+      "anane",
+      "bahçe",
+      "bilet",
+      "deniz",
+      "ekmek",
+      "fırın",
+      "güneş",
+      "haber",
+      "insan",
+      "kaban",
+      "kader",
+      "kalem",
+      "kapak",
+      "kavak",
+      "kekek",
+      "kitap",
+      "limon",
+      "masal",
+      "naaan",
+      "nehir",
+      "orman",
+      "pazar",
+      "sabah",
+      "tabak",
+      "uçurt",
+      "yağmu",
+      "yılız",
+      "çanta",
+      "ördek",
+      "üzgün",
+      "ırmak",
+      "şehir"
+    ],
+    "valid-6.txt" : [
+      "arkada",
+      "bardak",
+      "defter",
+      "ekranı",
+      "fındık",
+      "gözlük",
+      "hayvan",
+      "insanı",
+      "kalemi",
+      "köprüd",
+      "makine",
+      "pencre",
+      "çileki",
+      "ıspana"
+    ],
+    "valid-7.txt" : [
+      "arkadaş",
+      "bilgili",
+      "düşünce",
+      "eğlence",
+      "gelecek",
+      "hazırık",
+      "merhaba",
+      "pencere",
+      "çalışma",
+      "öğrenci"
+    ]
+  },
+  "expect" : {
+    "finalScore" : 18874,
+    "kasa" : 9437,
+    "phase" : "finished:superDeclined",
+    "stageScores" : [
+      1087,
+      1639,
+      6711
+    ]
+  },
+  "log" : {
+    "events" : [
+      {
+        "e" : "start",
+        "t" : 0
+      },
+      {
+        "e" : "guess",
+        "s" : "çatı",
+        "t" : 3062
+      },
+      {
+        "e" : "guess",
+        "s" : "mavi",
+        "t" : 7960
+      },
+      {
+        "e" : "guess",
+        "s" : "masa",
+        "t" : 11219
+      },
+      {
+        "e" : "guess",
+        "s" : "para",
+        "t" : 17127
+      },
+      {
+        "e" : "guess",
+        "s" : "okul",
+        "t" : 22213
+      },
+      {
+        "e" : "guess",
+        "s" : "hava",
+        "t" : 26267
+      },
+      {
+        "e" : "lockGuess",
+        "s" : "bilgisayar",
+        "t" : 38644
+      },
+      {
+        "e" : "continue",
+        "t" : 39144
+      },
+      {
+        "e" : "guess",
+        "s" : "pazar",
+        "t" : 42349
+      },
+      {
+        "e" : "guess",
+        "s" : "kalem",
+        "t" : 48170
+      },
+      {
+        "e" : "guess",
+        "s" : "kitap",
+        "t" : 50346
+      },
+      {
+        "e" : "guess",
+        "s" : "uçurt",
+        "t" : 56088
+      },
+      {
+        "e" : "guess",
+        "s" : "anane",
+        "t" : 60644
+      },
+      {
+        "e" : "guess",
+        "s" : "fırın",
+        "t" : 65793
+      },
+      {
+        "e" : "lockGuess",
+        "s" : "öğretmenik",
+        "t" : 77933
+      },
+      {
+        "e" : "continue",
+        "t" : 78433
+      },
+      {
+        "e" : "guess",
+        "s" : "yurt",
+        "t" : 81479
+      },
+      {
+        "e" : "guess",
+        "s" : "yazı",
+        "t" : 83855
+      },
+      {
+        "e" : "guess",
+        "s" : "orman",
+        "t" : 87109
+      },
+      {
+        "e" : "guess",
+        "s" : "kedi",
+        "t" : 90266
+      },
+      {
+        "e" : "guess",
+        "s" : "kale",
+        "t" : 93987
+      },
+      {
+        "e" : "guess",
+        "s" : "insan",
+        "t" : 96168
+      },
+      {
+        "e" : "guess",
+        "s" : "öykü",
+        "t" : 98754
+      },
+      {
+        "e" : "guess",
+        "s" : "bahçe",
+        "t" : 102626
+      },
+      {
+        "e" : "guess",
+        "s" : "taze",
+        "t" : 104710
+      },
+      {
+        "e" : "guess",
+        "s" : "yağmu",
+        "t" : 108183
+      },
+      {
+        "e" : "guess",
+        "s" : "yılız",
+        "t" : 110452
+      },
+      {
+        "e" : "guess",
+        "s" : "anne",
+        "t" : 113833
+      },
+      {
+        "e" : "guess",
+        "s" : "limon",
+        "t" : 116978
+      },
+      {
+        "e" : "guess",
+        "s" : "saat",
+        "t" : 120940
+      },
+      {
+        "e" : "guess",
+        "s" : "yağmu",
+        "t" : 123027
+      },
+      {
+        "e" : "guess",
+        "s" : "şaka",
+        "t" : 127133
+      },
+      {
+        "e" : "guess",
+        "s" : "nehir",
+        "t" : 129366
+      },
+      {
+        "e" : "guess",
+        "s" : "ışık",
+        "t" : 132962
+      },
+      {
+        "e" : "guess",
+        "s" : "sabah",
+        "t" : 135471
+      },
+      {
+        "e" : "guess",
+        "s" : "baba",
+        "t" : 139044
+      },
+      {
+        "e" : "guess",
+        "s" : "kitap",
+        "t" : 142832
+      },
+      {
+        "e" : "guess",
+        "s" : "kalem",
+        "t" : 146472
+      },
+      {
+        "e" : "guess",
+        "s" : "elma",
+        "t" : 150399
+      },
+      {
+        "e" : "guess",
+        "s" : "ekmek",
+        "t" : 152483
+      },
+      {
+        "e" : "guess",
+        "s" : "kale",
+        "t" : 154638
+      },
+      {
+        "e" : "guess",
+        "s" : "kedi",
+        "t" : 158773
+      },
+      {
+        "e" : "guess",
+        "s" : "ırmak",
+        "t" : 161686
+      },
+      {
+        "e" : "guess",
+        "s" : "yurt",
+        "t" : 163965
+      },
+      {
+        "e" : "guess",
+        "s" : "deniz",
+        "t" : 166650
+      },
+      {
+        "e" : "guess",
+        "s" : "üzüm",
+        "t" : 170363
+      },
+      {
+        "e" : "guess",
+        "s" : "ördek",
+        "t" : 174003
+      },
+      {
+        "e" : "guess",
+        "s" : "uçak",
+        "t" : 176814
+      },
+      {
+        "e" : "guess",
+        "s" : "haber",
+        "t" : 179507
+      },
+      {
+        "e" : "guess",
+        "s" : "iğne",
+        "t" : 182630
+      },
+      {
+        "e" : "guess",
+        "s" : "masal",
+        "t" : 185025
+      },
+      {
+        "e" : "guess",
+        "s" : "gemi",
+        "t" : 187754
+      },
+      {
+        "e" : "guess",
+        "s" : "tabak",
+        "t" : 190456
+      },
+      {
+        "e" : "guess",
+        "s" : "ağaç",
+        "t" : 192688
+      },
+      {
+        "e" : "guess",
+        "s" : "üzgün",
+        "t" : 196141
+      },
+      {
+        "e" : "timeout",
+        "t" : 198433
+      },
+      {
+        "e" : "continue",
+        "t" : 198933
+      },
+      {
+        "e" : "guess",
+        "s" : "mavi",
+        "t" : 201053
+      },
+      {
+        "e" : "continue",
+        "t" : 202053
+      },
+      {
+        "e" : "guess",
+        "s" : "çanta",
+        "t" : 205398
+      },
+      {
+        "e" : "continue",
+        "t" : 206398
+      },
+      {
+        "e" : "guess",
+        "s" : "köprüd",
+        "t" : 210460
+      },
+      {
+        "e" : "guess",
+        "s" : "kalemi",
+        "t" : 213126
+      },
+      {
+        "e" : "superDecline",
+        "t" : 214126
+      }
+    ],
+    "lists" : "4cd539d50050",
+    "score" : 18874,
+    "seed" : "4242",
+    "v" : 2
+  }
+}

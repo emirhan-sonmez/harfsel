@@ -60,13 +60,13 @@ private struct MatchRunsFile: Codable, Equatable {
             state = RunEngine.reduce(state, event, bank: bank)
         }
 
-        for _ in 0..<5 {
+        for _ in 0..<3 {
             apply(.timeout(t: state.deadlineMs!))
         }
         apply(.timeout(t: state.deadlineMs!))
         apply(.continue(t: state.lastEventTimeMs + 3_000))
 
-        for _ in 0..<5 {
+        for _ in 0..<3 {
             apply(.timeout(t: state.deadlineMs!))
         }
         apply(.timeout(t: state.deadlineMs!))
@@ -102,17 +102,16 @@ private struct MatchRunsFile: Codable, Equatable {
 
         apply(.guess(t: 2_000, "zzzz"))
         apply(.guess(t: 5_000, state.puzzle!.answer))
-        for _ in 0..<4 {
+        for _ in 0..<2 {
             apply(.timeout(t: state.deadlineMs!))
         }
-        apply(.lockTick(t: t + 1_500))
-        apply(.lockGuess(t: t + 2_000, state.lock!.answer))
+        apply(.timeout(t: state.deadlineMs!))
         apply(.continue(t: t + 3_000))
 
         let wrong5 = bank.answers(length: 5).first { $0 != state.puzzle!.answer }!
         apply(.guess(t: t + 3_000, wrong5))
         apply(.guess(t: t + 4_000, state.puzzle!.answer))
-        for _ in 0..<4 {
+        for _ in 0..<2 {
             apply(.timeout(t: state.deadlineMs!))
         }
         let wrongLock = String(repeating: "a", count: state.lock!.length)

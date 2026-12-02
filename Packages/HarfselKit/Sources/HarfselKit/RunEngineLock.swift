@@ -20,13 +20,43 @@ extension RunEngine {
             finalLevel: state.finalLevel,
             finalScore: state.finalScore,
             usedWords: state.usedWords,
-            deadlineMs: state.deadlineMs,
+            deadlineMs: lockDeadlineMs(refreshed, config: config),
             finalLadderRemainingMs: state.finalLadderRemainingMs,
             lastEventTimeMs: t,
             acceptedEvents: state.acceptedEvents + 1,
             lastFeedback: .none,
             mode: state.mode
         )
+    }
+
+    static func handleLockHold(
+        _ state: RunState,
+        at t: Int,
+        config: GameConfig
+    ) -> RunState {
+        guard case .lock = state.phase, let lock = state.lock else {
+            return ignoring(state)
+        }
+        let refreshed = refreshLock(lock, at: t, config: config)
+        let held = applyHold(refreshed, at: t, config: config)
+        return lockStepState(state, lock: held, at: t, feedback: .none, config: config)
+    }
+
+    static func applyHold(
+        _ lock: LockWordState,
+        at t: Int,
+        config: GameConfig
+    ) -> LockWordState {
+        let remainingCap = config.lockHoldCapMs - lock.pausedMs
+        guard config.lockHoldMs > 0, lock.clockMs >= 0, remainingCap > 0 else {
+            return lock
+        }
+        return lock.with(holdUntilMs: t + min(config.lockHoldMs, remainingCap))
+    }
+
+    static func lockDeadlineMs(_ lock: LockWordState, config: GameConfig) -> Int {
+        let base = max(lock.syncMs, lock.holdUntilMs)
+        return base + lock.length * config.lockRevealIntervalMs - lock.clockMs
     }
 
     static func handleLockGuess(
@@ -40,12 +70,12 @@ extension RunEngine {
         }
         let refreshed = refreshLock(lock, at: t, config: config)
         if let lockoutUntil = refreshed.lockoutUntilMs, t < lockoutUntil {
-            return lockStepState(state, lock: refreshed, at: t, feedback: .lockLockedOut)
+            return lockStepState(state, lock: refreshed, at: t, feedback: .lockLockedOut, config: config)
         }
 
         let normalized = TurkishText.normalize(text)
         guard normalized.count == refreshed.length else {
-            return lockStepState(state, lock: refreshed, at: t, feedback: .invalidWord)
+            return lockStepState(state, lock: refreshed, at: t, feedback: .invalidWord, config: config)
         }
 
         if normalized == refreshed.answer {
@@ -75,16 +105,8 @@ extension RunEngine {
             )
         }
 
-        let lockedOut = LockWordState(
-            answer: refreshed.answer,
-            maxValue: refreshed.maxValue,
-            startTimeMs: refreshed.startTimeMs,
-            revealOrder: refreshed.revealOrder,
-            revealedPositions: refreshed.revealedPositions,
-            currentValue: refreshed.currentValue,
-            lockoutUntilMs: t + config.lockWrongGuessLockoutMs
-        )
-        return lockStepState(state, lock: lockedOut, at: t, feedback: .wrongLock)
+        let lockedOut = refreshed.with(lockoutUntilMs: t + config.lockWrongGuessLockoutMs)
+        return lockStepState(state, lock: lockedOut, at: t, feedback: .wrongLock, config: config)
     }
 
     static func refreshLock(
@@ -92,30 +114,33 @@ extension RunEngine {
         at t: Int,
         config: GameConfig
     ) -> LockWordState {
-        let elapsed = max(0, t - lock.startTimeMs)
-        let revealedCount = min(lock.length, elapsed / config.lockRevealIntervalMs)
+        let advanced = advanceLockClock(lock, to: t)
+        let revealedCount = min(lock.length, max(0, advanced.clockMs) / config.lockRevealIntervalMs)
         let positions = Array(lock.revealOrder.prefix(revealedCount))
         let value = Scoring.lockValue(
             maxValue: lock.maxValue,
             length: lock.length,
             revealed: revealedCount
         )
-        return LockWordState(
-            answer: lock.answer,
-            maxValue: lock.maxValue,
-            startTimeMs: lock.startTimeMs,
-            revealOrder: lock.revealOrder,
-            revealedPositions: positions,
-            currentValue: value,
-            lockoutUntilMs: lock.lockoutUntilMs
+        return advanced.with(revealedPositions: positions, currentValue: value)
+    }
+
+    static func advanceLockClock(_ lock: LockWordState, to t: Int) -> LockWordState {
+        guard t > lock.syncMs else { return lock }
+        let pausedEnd = min(t, max(lock.syncMs, lock.holdUntilMs))
+        return lock.with(
+            clockMs: lock.clockMs + (t - pausedEnd),
+            syncMs: t,
+            pausedMs: lock.pausedMs + (pausedEnd - lock.syncMs)
         )
     }
 
-    private static func lockStepState(
+    static func lockStepState(
         _ state: RunState,
         lock: LockWordState,
         at t: Int,
-        feedback: RunFeedback
+        feedback: RunFeedback,
+        config: GameConfig
     ) -> RunState {
         RunState(
             phase: state.phase,
@@ -129,7 +154,7 @@ extension RunEngine {
             finalLevel: state.finalLevel,
             finalScore: state.finalScore,
             usedWords: state.usedWords,
-            deadlineMs: state.deadlineMs,
+            deadlineMs: lockDeadlineMs(lock, config: config),
             finalLadderRemainingMs: state.finalLadderRemainingMs,
             lastEventTimeMs: t,
             acceptedEvents: state.acceptedEvents + 1,

@@ -10,7 +10,7 @@ from .reducer_flow import (
     handle_super_accept,
     handle_super_decline,
 )
-from .reducer_lock import handle_lock_guess, handle_lock_tick
+from .reducer_lock import handle_lock_guess, handle_lock_hold, handle_lock_tick
 from .reducer_words import (
     advance_after_stage_word,
     handle_word_exhausted,
@@ -257,6 +257,8 @@ def _apply_event(
         return handle_lock_guess(state, event.text, event.t, config)
     if event.kind == "lockTick":
         return handle_lock_tick(state, event.t, config)
+    if event.kind == "lockHold":
+        return handle_lock_hold(state, event.t, config)
     return _ignoring(state)
 
 

@@ -361,14 +361,10 @@ private struct RandomRunsFile: Codable, Equatable {
                        let deadline = probe.deadlineMs,
                        idx > 0 {
                         let prevT = events[idx - 1].t
-                        if i % 5 == 2, deadline - prevT >= 8_000 {
+                        let skipT = i % 5 == 2 ? prevT + 500 : deadline - 700
+                        if skipT > prevT, skipT < deadline - 300 {
                             insertIdx = idx
-                            insertTime = prevT + 1_000
-                            break
-                        }
-                        if i % 5 == 3, deadline - prevT >= 3_000 {
-                            insertIdx = idx
-                            insertTime = deadline - 2_000
+                            insertTime = skipT
                             break
                         }
                     }

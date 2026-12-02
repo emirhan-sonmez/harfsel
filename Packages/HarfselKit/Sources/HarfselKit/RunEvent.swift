@@ -10,6 +10,7 @@ public struct RunEvent: Codable, Sendable, Equatable {
         case superDecline
         case lockGuess(String)
         case lockTick
+        case lockHold
     }
 
     public let t: Int
@@ -60,6 +61,10 @@ public struct RunEvent: Codable, Sendable, Equatable {
         RunEvent(t: t, kind: .lockTick)
     }
 
+    public static func lockHold(t: Int) -> RunEvent {
+        RunEvent(t: t, kind: .lockHold)
+    }
+
     private enum CodingKeys: String, CodingKey {
         case t
         case e
@@ -94,6 +99,8 @@ public struct RunEvent: Codable, Sendable, Equatable {
             kind = .lockGuess(text)
         case "lockTick":
             kind = .lockTick
+        case "lockHold":
+            kind = .lockHold
         default:
             throw DecodingError.dataCorruptedError(
                 forKey: .e,
@@ -131,12 +138,14 @@ public struct RunEvent: Codable, Sendable, Equatable {
             try container.encode(text, forKey: .s)
         case .lockTick:
             try container.encode("lockTick", forKey: .e)
+        case .lockHold:
+            try container.encode("lockHold", forKey: .e)
         }
     }
 }
 
 public struct RunLog: Codable, Sendable, Equatable {
-    public static let currentVersion = 2
+    public static let currentVersion = 3
 
     public let v: Int
     public let lists: String

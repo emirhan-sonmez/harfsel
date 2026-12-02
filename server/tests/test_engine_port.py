@@ -243,7 +243,7 @@ class EnginePortReplayAndIntegrationTests(unittest.TestCase):
         bank = self.pass_vec["bank"]
         bad_logs = [
             "not-a-dict",
-            {"v": 3, "seed": "1", "events": []},
+            {"v": 4, "seed": "1", "events": []},
             {"v": True, "seed": "1", "events": []},
             {"v": 1, "seed": 123, "events": []},
             {"v": 1, "seed": "-1", "events": []},
@@ -313,15 +313,15 @@ class EnginePortReplayAndIntegrationTests(unittest.TestCase):
         early_to = reduce(state, RunEvent(45_499, "timeout"), bank)
         self.assertEqual(early_to.last_feedback, ("ignored",))
 
-        late_state = reduce(state, RunEvent(140_000, "timeout"), bank)
-        self.assertEqual(late_state.word_index, 3)
-        self.assertEqual(late_state.last_event_time_ms, 140_000)
+        late_state = reduce(state, RunEvent(120_000, "timeout"), bank)
+        self.assertEqual(late_state.word_index, 2)
+        self.assertEqual(late_state.last_event_time_ms, 120_000)
 
     def test_lock_stage2_elim_final_and_super_branches(self):
         bank = bank_from_lists(self.pass_vec["bank"])
         state = start(77, bank)
         t = 0
-        for _ in range(5):
+        for _ in range(3):
             t += 3_000
             state = reduce(state, RunEvent(t, "guess", state.puzzle.answer), bank)
         self.assertEqual(state.phase.canonical_name, "lock:1")
@@ -342,16 +342,16 @@ class EnginePortReplayAndIntegrationTests(unittest.TestCase):
         self.assertEqual(s2.phase.canonical_name, "stage:2")
 
         s2_fail = s2
-        for _ in range(5):
+        for _ in range(3):
             s2_fail = reduce(s2_fail, RunEvent(s2_fail.deadline_ms, "timeout"), bank)
         s2_fail = reduce(s2_fail, RunEvent(s2_fail.deadline_ms, "timeout"), bank)
         self.assertEqual(s2_fail.phase.canonical_name, "stageResult:2:false")
         s2_elim = reduce(s2_fail, RunEvent(s2_fail.last_event_time_ms + 500, "continue"), bank)
         self.assertEqual(s2_elim.phase.canonical_name, "finished:eliminated:2")
-        self.assertEqual(s2_elim.final_score, 0)
+        self.assertEqual(s2_elim.final_score, s2_elim.kasa)
         self.assertGreater(s2_elim.kasa, 0)
 
-        for _ in range(5):
+        for _ in range(3):
             t += 3_000
             s2 = reduce(s2, RunEvent(t, "guess", s2.puzzle.answer), bank)
         t += 1_000

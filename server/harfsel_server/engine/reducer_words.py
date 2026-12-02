@@ -2,6 +2,7 @@ from dataclasses import replace
 
 from .bank import WordBank
 from .config import GameConfig
+from .reducer_lock import lock_deadline_ms
 from .rng import SeededRandom
 from .scoring import final_fail_score, final_level_score, stage3_score, super_score, word_score
 from .state import LockWordState, RunPhase, RunState, WordPuzzleState
@@ -95,8 +96,10 @@ def advance_after_stage_word(
         revealed_positions=(),
         current_value=max_value,
         lockout_until_ms=None,
+        clock_ms=-config.lock_clue_ms,
+        sync_ms=t,
     )
-    lock_deadline = lock_start_ms + len(lock_word) * config.lock_reveal_interval_ms
+    lock_deadline = lock_deadline_ms(lock_state, config)
     return replace(
         state,
         phase=RunPhase.lock(stage),

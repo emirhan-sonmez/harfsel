@@ -90,7 +90,7 @@ def _continue_from_stage_result(
             puzzle=None,
             lock=None,
             final_level=0,
-            final_score=0,
+            final_score=state.kasa if config.eliminated_keeps_kasa else 0,
             deadline_ms=None,
             last_event_time_ms=t,
             accepted_events=state.accepted_events + 1,

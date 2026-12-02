@@ -138,12 +138,12 @@
     ]
   },
   "expect" : {
-    "finalScore" : 15132,
-    "kasa" : 3783,
+    "finalScore" : 11172,
+    "kasa" : 2793,
     "phase" : "finished:superWon",
     "stageScores" : [
-      1289,
-      1934,
+      893,
+      1340,
       560
     ]
   },
@@ -169,117 +169,97 @@
         "t" : 10500
       },
       {
-        "e" : "guess",
-        "s" : "taze",
-        "t" : 14000
-      },
-      {
-        "e" : "guess",
-        "s" : "gemi",
-        "t" : 17500
-      },
-      {
         "e" : "lockGuess",
-        "s" : "kütüphane",
-        "t" : 18700
+        "s" : "üniversite",
+        "t" : 11700
       },
       {
         "e" : "continue",
-        "t" : 19200
+        "t" : 12200
       },
       {
         "e" : "guess",
-        "s" : "sabah",
-        "t" : 23700
-      },
-      {
-        "e" : "guess",
-        "s" : "masal",
-        "t" : 28200
+        "s" : "kitap",
+        "t" : 16700
       },
       {
         "e" : "guess",
         "s" : "limon",
-        "t" : 32700
-      },
-      {
-        "e" : "guess",
-        "s" : "anane",
-        "t" : 37200
-      },
-      {
-        "e" : "guess",
-        "s" : "insan",
-        "t" : 41700
-      },
-      {
-        "e" : "lockGuess",
-        "s" : "cumhuriyet",
-        "t" : 43300
-      },
-      {
-        "e" : "continue",
-        "t" : 43800
-      },
-      {
-        "e" : "guess",
-        "s" : "mavi",
-        "t" : 48800
-      },
-      {
-        "e" : "guess",
-        "s" : "çanta",
-        "t" : 53800
-      },
-      {
-        "e" : "guess",
-        "s" : "anne",
-        "t" : 58800
-      },
-      {
-        "e" : "timeout",
-        "t" : 163800
-      },
-      {
-        "e" : "continue",
-        "t" : 164300
-      },
-      {
-        "e" : "guess",
-        "s" : "elma",
-        "t" : 170300
-      },
-      {
-        "e" : "continue",
-        "t" : 171300
+        "t" : 21200
       },
       {
         "e" : "guess",
         "s" : "güneş",
-        "t" : 178300
+        "t" : 25700
+      },
+      {
+        "e" : "lockGuess",
+        "s" : "çalışkanlık",
+        "t" : 27300
       },
       {
         "e" : "continue",
-        "t" : 179300
+        "t" : 27800
+      },
+      {
+        "e" : "guess",
+        "s" : "şaka",
+        "t" : 32800
+      },
+      {
+        "e" : "guess",
+        "s" : "pazar",
+        "t" : 37800
+      },
+      {
+        "e" : "guess",
+        "s" : "para",
+        "t" : 42800
+      },
+      {
+        "e" : "timeout",
+        "t" : 147800
+      },
+      {
+        "e" : "continue",
+        "t" : 148300
+      },
+      {
+        "e" : "guess",
+        "s" : "baba",
+        "t" : 154300
+      },
+      {
+        "e" : "continue",
+        "t" : 155300
+      },
+      {
+        "e" : "guess",
+        "s" : "orman",
+        "t" : 162300
+      },
+      {
+        "e" : "continue",
+        "t" : 163300
       },
       {
         "e" : "guess",
         "s" : "hayvan",
-        "t" : 187300
+        "t" : 171300
       },
       {
         "e" : "superAccept",
-        "t" : 188300
+        "t" : 172300
       },
       {
         "e" : "guess",
-        "s" : "gelecek",
-        "t" : 200300
+        "s" : "pencere",
+        "t" : 184300
       }
     ],
     "lists" : "9b9d7bf307f6",
-    "score" : 15132,
+    "score" : 11172,
     "seed" : "3003",
-    "v" : 2
+    "v" : 3
   }
 }
