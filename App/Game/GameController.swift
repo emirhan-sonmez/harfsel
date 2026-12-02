@@ -92,10 +92,16 @@ final class GameController {
         }
         keyTrigger += 1
         sounds.play(.key)
+        holdLock()
+    }
+
+    private func holdLock() {
+        if case .lock = state.phase { send(.lockHold) }
     }
 
     func delete() {
         guard acceptsInput else { return }
+        holdLock()
         if !typedPositions.contains(cursor) {
             cursor = min(input.count - 1, max(firstEditable, cursor - 1))
         }
