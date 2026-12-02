@@ -9,6 +9,7 @@ struct HomeScreen: View {
             ScrollView {
                 VStack(spacing: 28) {
                     Spacer(minLength: 20)
+                    ProfileChip(store: model.multiplayer)
                     VStack(spacing: 18) {
                         Eyebrow(text: "HER HARF BİR İHTİMAL")
                         HStack(spacing: 7) {
@@ -37,10 +38,12 @@ struct HomeScreen: View {
                         }
                     }
                     VStack(spacing: 12) {
+                        RaceButton(model: model)
                         Button(action: model.play) {
-                            HStack { Text("Oyna"); Image(systemName: "arrow.right") }
+                            HStack { Text("Tek kişilik"); Image(systemName: "arrow.right") }
+                                .frame(maxWidth: .infinity, minHeight: 48)
                         }
-                        .buttonStyle(PrimaryButtonStyle())
+                        .buttonStyle(.bordered)
                         if let error = model.bankError {
                             VStack(spacing: 6) {
                                 Label(error, systemImage: "exclamationmark.circle").font(.subheadline.bold())
@@ -62,7 +65,7 @@ struct HomeScreen: View {
                             }
                         }.buttonStyle(.bordered)
                     }
-                    Text("3 etap · 1 final · Binlerce ihtimal")
+                    Text("Aynı kelimeler · Üç oyuncu · Bir kazanan")
                         .font(.footnote).foregroundStyle(Color.secondary)
                     Spacer(minLength: 12)
                 }
@@ -74,5 +77,6 @@ struct HomeScreen: View {
         }
         .background { AppBackground() }
         .toolbar(.hidden, for: .navigationBar)
+        .task { await model.multiplayer.refreshProfile() }
     }
 }

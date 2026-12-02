@@ -22,6 +22,7 @@ final class LeaderboardStore {
     private(set) var blockedNames: [String] = []
     private(set) var sending = false
     private(set) var deviceID: String?
+    private(set) var coinsEarned: [UUID: Int] = [:]
     let demo: Bool
     private let api: LeaderboardAPI
     private var requestID = UUID()
@@ -83,7 +84,7 @@ final class LeaderboardStore {
 
     func load(_ period: LeaderboardPeriod) async {
         if demo {
-            board = Self.demoBoard
+            board = period == .trophies ? Self.demoTrophies : Self.demoBoard
             return
         }
         reloadIfNeeded()
@@ -178,6 +179,7 @@ final class LeaderboardStore {
             do {
                 let result = try await api.submit(entry)
                 if result.accepted {
+                    if let coins = result.coinsDelta { coinsEarned[entry.id] = coins }
                     if !submittedIDs.contains(entry.id) { submittedIDs.append(entry.id) }
                     let message = result.rank.map { "Puanın onaylandı. Sıralaman: \($0)." } ?? "Puanın onaylandı."
                     setStatus(for: entry.id, message: message)
@@ -266,4 +268,10 @@ final class LeaderboardStore {
         LeaderboardEntry(rank: 5, nickname: "SözcükBahçesi", score: 10840),
         LeaderboardEntry(rank: 6, nickname: "AkşamÇayı", score: 9720)
     ], me: LeaderboardPosition(rank: 3, score: 12480))
+
+    private static let demoTrophies = LeaderboardResponse(entries: [
+        LeaderboardEntry(rank: 1, nickname: "KelimeGezgini", score: 1840),
+        LeaderboardEntry(rank: 2, nickname: "MaviDefter", score: 840),
+        LeaderboardEntry(rank: 3, nickname: "İnceFikir", score: 760)
+    ], me: LeaderboardPosition(rank: 3, score: 760))
 }

@@ -10,7 +10,9 @@ extension GameController {
     func scheduleTimers() {
         deadlineTask?.cancel()
         lockTask?.cancel()
-        guard !demo, !finished, backgroundAt == nil else { return }
+        continueTask?.cancel()
+        guard hasStarted, !demo, !finished, backgroundAt == nil else { return }
+        scheduleContinue()
         if let deadline = state.deadlineMs {
             let instant = origin.advanced(by: .milliseconds(deadline))
             deadlineTask = Task { @MainActor [weak self] in
@@ -62,6 +64,7 @@ extension GameController {
             forfeit()
             return
         }
+        if !hasStarted { startWhenReady(); return }
         nowMs = elapsedMs()
         if let deadline = state.deadlineMs, nowMs >= deadline { apply(.timeout(t: nowMs)) }
         if case .lock = state.phase { send(.lockTick) }
@@ -73,9 +76,13 @@ extension GameController {
         deadlineTask?.cancel()
         lockTask?.cancel()
         pulseTask?.cancel()
+        startTask?.cancel()
+        continueTask?.cancel()
         deadlineTask = nil
         lockTask = nil
         pulseTask = nil
+        startTask = nil
+        continueTask = nil
     }
 
     func stopTasks() {

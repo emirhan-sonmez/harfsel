@@ -25,6 +25,10 @@ struct ResultScreen: View {
                     Text("Oyundan ayrıldığın veya 30 saniyeden uzun süre arka planda kaldığın için bu oyun sona erdi.")
                         .font(.subheadline).foregroundStyle(Color.secondary).multilineTextAlignment(.center)
                 }
+                if let coins = model.leaderboard.coinsEarned[game.id] {
+                    Label("+\(coins) sikke kazandın", systemImage: "circle.circle.fill")
+                        .font(.headline).foregroundStyle(Palette.saffron)
+                }
                 if !game.forfeited, case .wordFailed(let answer) = game.state.lastFeedback {
                     Text("Son kelime: \(TurkishText.display(answer))")
                         .font(.subheadline).foregroundStyle(Color.secondary)
@@ -97,6 +101,7 @@ struct ResultScreen: View {
         submitting = true
         Task { @MainActor in
             await model.leaderboard.submit(id: game.id, nickname: nickname, log: game.log)
+            await model.multiplayer.refreshProfile()
             submitting = false
         }
     }

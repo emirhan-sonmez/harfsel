@@ -3,6 +3,8 @@ import SwiftUI
 @MainActor
 struct NicknameSheet: View {
     var initial = ""
+    var saveTitle = "Kaydet ve puanı gönder"
+    var purpose = "Takma adın ve puanın herkese açık görünür. Oyun kaydı ve anonim cihaz kimliğin puanı doğrulamak için gönderilir."
     let onSave: (String) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var draft = ""
@@ -19,14 +21,14 @@ struct NicknameSheet: View {
                         .focused($focused)
                         .submitLabel(.done)
                         .onSubmit(save)
-                } header: { Text("Liderlikte seni nasıl tanıyalım?") } footer: {
+                } header: { Text("Seni nasıl tanıyalım?") } footer: {
                     Text("3–16 karakter. Harf, rakam, boşluk ve alt çizgi kullanabilirsin. Gerçek adını yazman gerekmez.")
                 }
                 if let error { Section { Text(error).foregroundStyle(Color.red) } }
                 Section {
-                    Text("Takma adın ve puanın herkese açık görünür. Oyun kaydı ve anonim cihaz kimliğin puanı doğrulamak için gönderilir.")
+                    Text(purpose)
                     Link("Gizlilik politikası", destination: AppLinks.privacy)
-                    Button("Kaydet ve puanı gönder", action: save)
+                    Button(saveTitle, action: save)
                 }
             }
             .navigationTitle("Takma ad seç")

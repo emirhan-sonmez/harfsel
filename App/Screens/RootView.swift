@@ -8,7 +8,11 @@ struct RootView: View {
         NavigationStack(path: $model.path) {
             Group {
                 if let game = model.game {
-                    GameScreen(game: game, model: model).id(game.id)
+                    if game.isMatch, !game.hasStarted, !game.finished {
+                        MatchCountdownScreen(game: game, model: model)
+                    } else { GameScreen(game: game, model: model).id(game.id) }
+                } else if model.multiplayer.presented {
+                    LobbyScreen(model: model)
                 } else {
                     HomeScreen(model: model)
                 }
@@ -24,6 +28,9 @@ struct RootView: View {
                 }.toolbar(.visible, for: .navigationBar)
             }
         }
-        .task { await model.leaderboard.retryPending() }
+        .task {
+            model.multiplayer.activate()
+            await model.leaderboard.retryPending()
+        }
     }
 }

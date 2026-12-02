@@ -23,6 +23,8 @@ struct SubmissionResponse: Codable, Sendable {
     let rank: Int?
     let accepted: Bool
     let reason: String?
+    let coinsDelta: Int?
+    let coins: Int?
 }
 
 struct PendingRun: Codable, Sendable, Identifiable {
@@ -33,13 +35,14 @@ struct PendingRun: Codable, Sendable, Identifiable {
 }
 
 enum LeaderboardPeriod: String, CaseIterable, Identifiable, Sendable {
-    case day, week, all
+    case day, week, all, trophies
     var id: String { rawValue }
     var title: String {
         switch self {
         case .day: return "Bugün"
         case .week: return "Bu hafta"
         case .all: return "Tüm zamanlar"
+        case .trophies: return "Kupa"
         }
     }
 }

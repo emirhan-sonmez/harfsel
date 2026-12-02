@@ -12,7 +12,8 @@ struct GameScreen: View {
     var body: some View {
         Group {
             if game.finished && game.completedPuzzle == nil {
-                ResultScreen(game: game, model: model)
+                if game.isMatch { MatchResultScreen(game: game, model: model) }
+                else { ResultScreen(game: game, model: model) }
             } else if let puzzle = game.visiblePuzzle {
                 WordGameView(game: game, puzzle: puzzle)
             } else {
@@ -22,6 +23,11 @@ struct GameScreen: View {
                 case .finalChoice, .superOffer: finalBackdrop
                 default: ProgressView("Oyun hazırlanıyor")
                 }
+            }
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if game.isMatch, !game.finished {
+                OpponentsStrip(store: model.multiplayer, game: game)
             }
         }
         .background { AppBackground() }
@@ -40,7 +46,9 @@ struct GameScreen: View {
         .confirmationDialog("Oyundan ayrılmak istiyor musun?", isPresented: $confirmExit, titleVisibility: .visible) {
             Button("Oyunu bırak", role: .destructive) { model.home() }
             Button("Oynamaya devam et", role: .cancel) {}
-        } message: { Text("Bu oyun sona erer ve puanı liderliğe gönderilmez.") }
+        } message: {
+            Text(game.isMatch ? "Bu yarıştaki puanın 0 olur. Kupa değişimi yarış bittiğinde hesaplanır." : "Bu oyun sona erer ve puanı liderliğe gönderilmez.")
+        }
         .sheet(isPresented: choiceBinding) {
             FinalChoiceView(game: game)
                 .presentationDetents([.height(590), .large])

@@ -69,7 +69,7 @@ extension GameController {
             UIAccessibility.post(notification: .announcement, argument: message)
         }
         if old.phase != state.phase {
-            if case .stageResult(_, let passed) = state.phase { sounds.play(passed ? .stagePass : .fail) }
+            if case .stageResult(_, let passed) = state.phase { sounds.play(passed || isMatch ? .stagePass : .fail) }
             if case .bank = event.kind { sounds.play(.bank) }
             if case .superDecline = event.kind { sounds.play(.bank) }
         }
