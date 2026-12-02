@@ -51,6 +51,11 @@ struct ResultScreen: View {
                         }.buttonStyle(.bordered)
                     }
                     if !game.forfeited {
+                        if submitted {
+                            Label("Liderliğe gönderildi", systemImage: "checkmark.circle").font(.subheadline).foregroundStyle(Color.secondary)
+                        } else if submitting {
+                            ProgressView("Liderliğe gönderiliyor")
+                        } else {
                         Button {
                             if needsNicknameChange || NicknamePolicy().error(for: nickname) != nil { showNickname = true }
                             else { submit() }
@@ -59,7 +64,8 @@ struct ResultScreen: View {
                                 .frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .buttonStyle(.bordered)
-                        .disabled(game.demo || submitting || submitted)
+                        .disabled(game.demo)
+                        }
                         Text("Takma adın ve puanın herkese açık liderlik listesinde görünür.")
                             .font(.caption).foregroundStyle(Color.secondary).multilineTextAlignment(.center)
                         Link("Gizlilik politikası", destination: AppLinks.privacy).font(.caption).padding(4)
@@ -92,8 +98,7 @@ struct ResultScreen: View {
     private var submitButtonTitle: String {
         if submitted { return "Puanın gönderildi" }
         if needsNicknameChange { return "Takma adı değiştir ve gönder" }
-        if submitting { return "Gönderiliyor…" }
-        return "Yeniden gönder"
+        return submissionStatus == nil ? "Liderliğe gönder" : "Yeniden gönder"
     }
     private var title: String {
         if game.forfeited { return "Yeni bir oyunda görüşürüz." }
