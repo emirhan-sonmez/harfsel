@@ -18,10 +18,12 @@ Three players play the **same words at the same time** (same seed, same start in
 - Matchmaking v1: one global queue; if more than one lobby is open, a new player joins the lobby whose average trophies is closest to theirs.
 - A match starts at `startAt = created + 4000 ms` (countdown on clients). The client's run clock `t = 0` is `startAt` (converted with the server clock offset from `serverNow`).
 
-## Live progress
+## Live progress and live boards
 
-- Every 1500 ms each client posts its progress (`stage`, `phase`, `kasa`, `wordsSolved`) and gets everybody's latest progress back. Progress is display only, never trusted for rewards.
-- Bot progress comes from the bot's precomputed timeline at `serverNow - startAt`.
+- Every 600 ms each client posts its progress (`stage`, `phase`, `kasa`, `wordsSolved`, `board`) and gets everybody's latest progress back. Progress is display only, never trusted for rewards.
+- `board` is the player's current word as a mini board: `{"len": 5, "rows": ["ccpaa", "xxxxx"], "typing": 3, "lock": false}`. Each row is one evaluated guess as state letters (`c` correct, `p` present, `a` absent, `x` invalid word); `typing` is how many letters are currently typed in the active row; `lock` is true during a lock word (rows empty, `typing` only). `board` is null between words / in result phases.
+- **Letters of opponents are never sent**, only colours and the typing count: all three players solve the same words, so showing letters would give the answers away. The app animates typing as filling tiles and new rows flipping in colour, which gives the live feel without leaking answers.
+- Bot progress and board come from the bot's precomputed timeline at `serverNow - startAt`; bot typing is simulated: during the 2400 ms before each bot guess, `typing` grows by one letter every 400 ms up to `len`.
 
 ## Finish, results and rewards
 
@@ -48,14 +50,14 @@ Three players play the **same words at the same time** (same seed, same start in
 
 `POST /v1/runs` (solo) responses additionally carry `coinsDelta` and `coins`.
 
-Rate limits: join 30/h per device, progress 1 per second per device, finish 10/h per device.
+Rate limits: join 30/h per device, progress 3 per second per device, finish 10/h per device.
 
 ## App
 
 - Home: new primary button "Yarış" next to "Tek kişilik"; header chip with trophies + league badge and coin balance.
 - Lobby screen: three seats filling in, countdown to bot fill ("15 sn içinde rakip bulunmazsa botlar katılır"), cancel button.
 - Countdown 3‑2‑1 synced to `startAt`.
-- During the match: the normal game screens plus a compact strip with the three players (nickname, stage, kasa, live rank), updated from progress.
+- During the match: the normal game screens plus a compact strip with the two opponents: nickname, kasa, live rank and their live mini board (small coloured tiles, ~10 pt each, 5 rows max, shows the latest rows only if space is short). The strip must stay compact on iPhone (one line of two cards, max ~90 pt high); on iPad there is room for larger boards. Your own card is not repeated (you see your board already).
 - Results: podium with ranks, scores, trophy and coin changes, league progress bar, "Yeniden yarış".
 - Leaderboard: new "Kupa" tab.
 - A match cannot be paused: backgrounding for more than 30 s forfeits (score 0) as in solo.

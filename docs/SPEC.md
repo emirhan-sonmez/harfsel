@@ -16,7 +16,7 @@ UI language: Turkish. Code identifiers: English. No code comments anywhere (proj
 
 - `Evaluator.evaluate(guess:answer:) -> [LetterState]`, `LetterState = .correct | .present | .absent`.
 - Standard two-pass algorithm with duplicate handling: first mark exact matches, then mark `present` only while unmatched counts of that letter remain.
-- A guess is valid when its length equals the answer length and it is in the valid list for that length (answers are always valid). An invalid guess does not consume an attempt; the UI shakes the row and says "Sözlükte yok".
+- A guess is valid when its length equals the answer length and it is in the valid list for that length (answers are always valid). A full-length guess that is not in the valid list **consumes an attempt**: it is added as a row whose letters are all `LetterState.invalid` (shown red), gives no letter information (keyboard colours and hint row unchanged) and earns nothing. If it was the last attempt the word fails. A guess of the wrong length is ignored (UI prevents it).
 - The first letter of the answer is always shown. After every guess, all letters known in their correct position are shown pre-filled as hints on the next row (the player may overwrite them).
 
 ## Run structure
@@ -44,6 +44,7 @@ All numbers live in one `GameConfig` value so they can be tuned; the values abov
 
 ### Lock word (kilit kelime)
 
+- Starts with a **clue phase** of `lockClueMs = 3000`: the app shows a short Turkish clue (from `App/Resources/lock-clues.tsv`, `word<TAB>clue`) over empty boxes, the value stays at maxValue and guesses are allowed. The reveal clock starts after the clue phase (`lock.startTimeMs = entry t + 3000`).
 - Shown as a row of empty boxes of the word length. Every 1500 ms one more letter is revealed at its real position, in a seeded random order. The first letter is never revealed first; reveal order is a seeded permutation of positions.
 - Value at time t: `round(maxValue * hiddenCount / length)`, where hiddenCount = letters not yet revealed. maxValue: lock 1 = 300, lock 2 = 450.
 - The player can submit any number of full-length guesses. Wrong guess: 2000 ms input lockout, no point penalty. Correct guess: earns current value.
