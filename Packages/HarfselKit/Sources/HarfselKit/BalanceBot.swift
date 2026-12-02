@@ -146,7 +146,7 @@ public enum BalanceBot {
         let speedScale = 1.65 - 0.95 * botConfig.skill
         let jitter = 0.65 + 0.70 * randomUnit(&botRng)
         let thinkMs = max(700, Int(Double(botConfig.baseThinkTimeMs) * speedScale * jitter))
-        let candidateT = baseNow + thinkMs
+        let candidateT = max(baseNow, puzzle.wordStartMs) + thinkMs
 
         if let deadline = state.deadlineMs, candidateT >= deadline {
             return RunEvent.timeout(t: deadline)

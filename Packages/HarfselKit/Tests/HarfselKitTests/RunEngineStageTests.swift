@@ -88,6 +88,20 @@ import Testing
         #expect(state.puzzle?.attemptsLeft == 5)
     }
 
+    @Test func wordGapDelaysNextWordAndIgnoresEarlyGuesses() {
+        let bank = TestFixtures.makeBank()
+        let initial = RunEngine.reduce(RunEngine.start(seed: 31, bank: bank), .start(t: 0), bank: bank)
+        let solved = RunEngine.reduce(initial, .guess(t: 3_000, initial.puzzle!.answer), bank: bank)
+        #expect(solved.puzzle!.wordStartMs == 4_800)
+        #expect(solved.deadlineMs == 4_800 + 45_000)
+        let early = RunEngine.reduce(solved, .guess(t: 4_000, solved.puzzle!.answer), bank: bank)
+        #expect(early.lastFeedback == .ignored)
+        #expect(early.wordIndex == 1)
+        let onTime = RunEngine.reduce(solved, .guess(t: 4_800, solved.puzzle!.answer), bank: bank)
+        #expect(onTime.wordIndex == 2)
+        #expect(onTime.stageScores[0] - solved.stageScores[0] == Scoring.wordScore(length: 4, attempt: 1, remainingMs: 45_000, wordTimeMs: 45_000))
+    }
+
     @Test func lateEventAppliesTimeoutFirstThenEvent() {
         let bank = TestFixtures.makeBank()
         let initial = RunEngine.start(seed: 22, bank: bank)
@@ -106,7 +120,7 @@ import Testing
         let expectedPoints = Scoring.wordScore(
             length: 4,
             attempt: 1,
-            remainingMs: 40_000,
+            remainingMs: 41_800,
             wordTimeMs: 45_000
         )
         #expect(viaLateGuess.stageScores[0] == expectedPoints)

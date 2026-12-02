@@ -117,6 +117,7 @@ extension RunEngine {
     ) -> RunState {
         switch event.kind {
         case .guess(let text):
+            if let puzzle = state.puzzle, event.t < puzzle.wordStartMs { return ignoring(state) }
             return handleGuess(state, text: text, at: event.t, bank: bank, config: config)
         case .skip:
             return handleSkip(state, at: event.t, bank: bank, config: config)

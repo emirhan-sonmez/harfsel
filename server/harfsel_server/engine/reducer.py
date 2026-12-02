@@ -194,6 +194,8 @@ def _handle_guess(
         return _ignoring(state)
 
     puzzle = state.puzzle
+    if t < puzzle.word_start_ms:
+        return _ignoring(state)
     normalized = normalize(text)
     if len(normalized) != puzzle.length:
         return _ignoring(state)

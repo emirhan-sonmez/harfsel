@@ -51,6 +51,7 @@ def timeline_entry(t: int, state: RunState, words_solved: int) -> dict:
         "kasa": state.kasa,
         "wordsSolved": words_solved,
         "board": board_from_state(state),
+        "wordStart": state.puzzle.word_start_ms if state.puzzle else t,
     }
 
 
@@ -93,10 +94,11 @@ def board_at(bot_result: dict, elapsed_ms: int) -> dict | None:
             break
 
     typing = 0
-    if next_t is not None and next_t - TYPING_WINDOW_MS <= elapsed_ms < next_t:
+    typing_from = max(next_t - TYPING_WINDOW_MS, timeline[index].get("wordStart", 0)) if next_t is not None else 0
+    if next_t is not None and typing_from <= elapsed_ms < next_t:
         typing = min(
             base_board["len"],
-            (elapsed_ms - (next_t - TYPING_WINDOW_MS)) // TYPING_STEP_MS + 1,
+            (elapsed_ms - typing_from) // TYPING_STEP_MS + 1,
         )
 
     return {

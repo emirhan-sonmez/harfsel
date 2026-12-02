@@ -66,11 +66,12 @@ extension RunEngine {
             let word = pickWord(from: bank.answers(length: length), usedWords: used, rng: &rng)
             used.append(word)
             let wordTime = config.stageWordTimeMs(stage: stage)
-            let deadline = t + wordTime
+            let start = t + config.wordGapMs
+            let deadline = start + wordTime
             let puzzle = WordPuzzleState(
                 answer: word,
                 attemptsLeft: config.maxAttempts,
-                wordStartMs: t,
+                wordStartMs: start,
                 wordTimeMs: wordTime,
                 wordDeadlineMs: deadline
             )

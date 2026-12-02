@@ -88,7 +88,7 @@ def _next_word_event(
     u_jitter, rng = _random_unit(rng)
     mean_think = 9_000.0 - 6_000.0 * skill
     think_ms = max(MIN_GUESS_GAP_MS, int(mean_think * (0.70 + 0.60 * u_jitter)))
-    candidate_t = base_now + think_ms
+    candidate_t = max(base_now, state.puzzle.word_start_ms if state.puzzle else 0) + think_ms
     if last_guess_t is not None and candidate_t < last_guess_t + MIN_GUESS_GAP_MS:
         candidate_t = last_guess_t + MIN_GUESS_GAP_MS
 

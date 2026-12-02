@@ -343,7 +343,7 @@ private struct RandomRunsFile: Codable, Equatable {
                         let prevT = events[idx - 1].t
                         let nextT = events[idx].t
                         if nextT - prevT >= 1_000 {
-                            events.insert(.guess(t: prevT + 500, bad), at: idx)
+                            events.insert(.guess(t: nextT - 500, bad), at: idx)
                             break
                         }
                     }

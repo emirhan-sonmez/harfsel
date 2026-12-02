@@ -56,11 +56,12 @@ def advance_after_stage_word(
         word, rng = pick_word(bank.answers(length), used, rng)
         used = used + (word,)
         word_time = config.stage_word_time_ms(stage)
-        deadline = t + word_time
+        start = t + config.word_gap_ms
+        deadline = start + word_time
         puzzle = WordPuzzleState.create(
             answer=word,
             attempts_left=config.max_attempts,
-            word_start_ms=t,
+            word_start_ms=start,
             word_time_ms=word_time,
             word_deadline_ms=deadline,
         )
