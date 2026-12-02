@@ -195,25 +195,29 @@ def _handle_guess(
 
     puzzle = state.puzzle
     normalized = normalize(text)
-    if not bank.is_valid_guess(normalized, puzzle.length):
-        return replace(
-            state,
-            last_event_time_ms=t,
-            accepted_events=state.accepted_events + 1,
-            last_feedback=("invalidWord",),
-        )
+    if len(normalized) != puzzle.length:
+        return _ignoring(state)
 
-    evaluation = evaluate(normalized, puzzle.answer)
-    row = GuessRow(normalized, evaluation)
-    updated_hints = _merge_hints(puzzle.hint_row, normalized, evaluation)
     attempt_number = len(puzzle.rows) + 1
     remaining_attempts = puzzle.attempts_left - 1
+    is_valid = bank.is_valid_guess(normalized, puzzle.length)
 
-    if normalized == puzzle.answer:
+    if is_valid and normalized == puzzle.answer:
         return handle_word_solved(state, puzzle, attempt_number, t, bank, config)
     if remaining_attempts <= 0:
         return handle_word_exhausted(state, puzzle, t, bank, config)
 
+    states = (
+        evaluate(normalized, puzzle.answer)
+        if is_valid
+        else (LetterState.INVALID,) * puzzle.length
+    )
+    row = GuessRow(normalized, states)
+    updated_hints = (
+        _merge_hints(puzzle.hint_row, normalized, states)
+        if is_valid
+        else puzzle.hint_row
+    )
     updated_puzzle = replace(
         puzzle,
         rows=puzzle.rows + (row,),
@@ -225,7 +229,7 @@ def _handle_guess(
         puzzle=updated_puzzle,
         last_event_time_ms=t,
         accepted_events=state.accepted_events + 1,
-        last_feedback=("guessEvaluated",),
+        last_feedback=("guessEvaluated",) if is_valid else ("invalidWord",),
     )
 
 

@@ -85,16 +85,17 @@ def advance_after_stage_word(
     used = used + (lock_word,)
     reveal_order, rng = make_lock_reveal_order(len(lock_word), rng)
     max_value = config.lock_max_value(stage)
+    lock_start_ms = t + config.lock_clue_ms
     lock_state = LockWordState.create(
         answer=lock_word,
         max_value=max_value,
-        start_time_ms=t,
+        start_time_ms=lock_start_ms,
         reveal_order=reveal_order,
         revealed_positions=(),
         current_value=max_value,
         lockout_until_ms=None,
     )
-    lock_deadline = t + len(lock_word) * config.lock_reveal_interval_ms
+    lock_deadline = lock_start_ms + len(lock_word) * config.lock_reveal_interval_ms
     return replace(
         state,
         phase=RunPhase.lock(stage),

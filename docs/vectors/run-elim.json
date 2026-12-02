@@ -139,10 +139,10 @@
   },
   "expect" : {
     "finalScore" : 0,
-    "kasa" : 195,
+    "kasa" : 180,
     "phase" : "finished:eliminated:1",
     "stageScores" : [
-      195,
+      180,
       0,
       0
     ]
@@ -211,11 +211,11 @@
       },
       {
         "e" : "timeout",
-        "t" : 166000
+        "t" : 169000
       },
       {
         "e" : "continue",
-        "t" : 166500
+        "t" : 169500
       }
     ],
     "lists" : "9b9d7bf307f6",

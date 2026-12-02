@@ -23,19 +23,52 @@ import Testing
         #expect(state.puzzle?.attemptsLeft == 3)
     }
 
-    @Test func invalidGuessDoesNotConsumeAttempt() {
+    @Test func invalidWordConsumesAttemptAndWrongLengthIsIgnored() {
         let bank = TestFixtures.makeBank()
         var state = RunEngine.start(seed: 7, bank: bank)
-        let beforeAttempts = state.puzzle?.attemptsLeft
+        let answer = state.puzzle!.answer
+        let initialHint = state.puzzle!.hintRow
+
+        state = RunEngine.reduce(state, .guess(t: 500, "kal"), bank: bank)
+        #expect(state.lastFeedback == .ignored)
+        #expect(state.puzzle?.attemptsLeft == 5)
+        #expect(state.puzzle?.rows.isEmpty == true)
+
+        state = RunEngine.reduce(state, .guess(t: 700, "kalem"), bank: bank)
+        #expect(state.lastFeedback == .ignored)
+        #expect(state.puzzle?.attemptsLeft == 5)
+        #expect(state.puzzle?.rows.isEmpty == true)
 
         state = RunEngine.reduce(state, .guess(t: 1_000, "zzzz"), bank: bank)
         #expect(state.lastFeedback == .invalidWord)
-        #expect(state.puzzle?.attemptsLeft == beforeAttempts)
-        #expect(state.puzzle?.rows.isEmpty == true)
+        #expect(state.puzzle?.attemptsLeft == 4)
+        #expect(state.puzzle?.rows.count == 1)
+        #expect(state.puzzle?.rows.first == GuessRow(word: "zzzz", states: [.invalid, .invalid, .invalid, .invalid]))
+        #expect(state.puzzle?.hintRow == initialHint)
+        #expect(Evaluator.keyboardStates(rows: state.puzzle!.rows).isEmpty)
 
-        state = RunEngine.reduce(state, .guess(t: 2_000, "kal"), bank: bank)
-        #expect(state.lastFeedback == .invalidWord)
-        #expect(state.puzzle?.attemptsLeft == beforeAttempts)
+        let solved = RunEngine.reduce(state, .guess(t: 5_000, answer), bank: bank)
+        let expected = Scoring.wordScore(length: 4, attempt: 2, remainingMs: 40_000, wordTimeMs: 45_000)
+        #expect(solved.lastFeedback == .wordSolved(expected))
+        #expect(solved.stageScores[0] == expected)
+    }
+
+    @Test func lastAttemptInvalidWordFailsWord() {
+        let bank = TestFixtures.makeBank()
+        var state = RunEngine.start(seed: 11, bank: bank)
+        let firstAnswer = state.puzzle!.answer
+        let wrongGuess = bank.answers(length: 4).first { $0 != firstAnswer }!
+
+        for i in 1...4 {
+            state = RunEngine.reduce(state, .guess(t: i * 1_000, wrongGuess), bank: bank)
+        }
+        #expect(state.puzzle?.attemptsLeft == 1)
+
+        state = RunEngine.reduce(state, .guess(t: 5_000, "zzzz"), bank: bank)
+        #expect(state.lastFeedback == .wordFailed(firstAnswer))
+        #expect(state.wordIndex == 1)
+        #expect(state.stageScores[0] == 0)
+        #expect(state.puzzle?.attemptsLeft == 5)
     }
 
     @Test func attemptExhaustionFailsWordAndAdvances() {
@@ -124,32 +157,43 @@ import Testing
             .lock(10): ["bilgisayar"]
         ])
 
-        var (state, startT) = TestFixtures.advanceToLock1(seed: 55, solveCount: 5, bank: bank)
+        var (state, entryT) = TestFixtures.advanceToLock1(seed: 55, solveCount: 5, bank: bank)
+        let revealStartT = entryT + GameConfig.standard.lockClueMs
         #expect(state.phase == .lock(1))
         #expect(state.lock?.length == 10)
+        #expect(state.lock?.startTimeMs == revealStartT)
+        #expect(state.deadlineMs == revealStartT + 15_000)
         #expect(state.lock?.revealOrder.first != 0)
         #expect(state.lock?.currentValue == 300)
         #expect(state.lock?.revealedPositions.isEmpty == true)
 
-        state = RunEngine.reduce(state, .lockTick(t: startT + 1_499), bank: bank)
+        let solvedDuringClue = RunEngine.reduce(state, .lockGuess(t: entryT + 1_000, "bilgisayar"), bank: bank)
+        #expect(solvedDuringClue.phase == .stageResult(1, true))
+        #expect(solvedDuringClue.lastFeedback == .lockSolved(300))
+
+        state = RunEngine.reduce(state, .lockTick(t: entryT + 2_999), bank: bank)
         #expect(state.lock?.revealedPositions.count == 0)
         #expect(state.lock?.currentValue == 300)
 
-        state = RunEngine.reduce(state, .lockTick(t: startT + 1_500), bank: bank)
+        state = RunEngine.reduce(state, .lockTick(t: revealStartT + 1_499), bank: bank)
+        #expect(state.lock?.revealedPositions.count == 0)
+        #expect(state.lock?.currentValue == 300)
+
+        state = RunEngine.reduce(state, .lockTick(t: revealStartT + 1_500), bank: bank)
         #expect(state.lock?.revealedPositions.count == 1)
         #expect(state.lock?.currentValue == 270)
 
-        state = RunEngine.reduce(state, .lockTick(t: startT + 3_000), bank: bank)
+        state = RunEngine.reduce(state, .lockTick(t: revealStartT + 3_000), bank: bank)
         #expect(state.lock?.revealedPositions.count == 2)
         #expect(state.lock?.currentValue == 240)
 
-        state = RunEngine.reduce(state, .lockGuess(t: startT + 3_100, "cumhuriyet"), bank: bank)
+        state = RunEngine.reduce(state, .lockGuess(t: revealStartT + 3_100, "cumhuriyet"), bank: bank)
         #expect(state.lastFeedback == .wrongLock)
-        #expect(state.lock?.lockoutUntilMs == startT + 5_100)
+        #expect(state.lock?.lockoutUntilMs == revealStartT + 5_100)
 
         let duringLockout = RunEngine.reduce(
             state,
-            .lockGuess(t: startT + 4_500, "bilgisayar"),
+            .lockGuess(t: revealStartT + 4_500, "bilgisayar"),
             bank: bank
         )
         #expect(duringLockout.lastFeedback == .lockLockedOut)
@@ -157,13 +201,13 @@ import Testing
 
         let solvedAfterLockout = RunEngine.reduce(
             duringLockout,
-            .lockGuess(t: startT + 5_100, "BİLGİSAYAR"),
+            .lockGuess(t: revealStartT + 5_100, "BİLGİSAYAR"),
             bank: bank
         )
         #expect(solvedAfterLockout.phase == .stageResult(1, true))
         #expect(solvedAfterLockout.lastFeedback == .lockSolved(210))
 
-        let expired = RunEngine.reduce(state, .timeout(t: startT + 15_000), bank: bank)
+        let expired = RunEngine.reduce(state, .timeout(t: revealStartT + 15_000), bank: bank)
         #expect(expired.phase == .stageResult(1, true))
         #expect(expired.lastFeedback == .lockFailed("bilgisayar"))
         #expect(expired.stageScores[0] == state.stageScores[0])
@@ -197,9 +241,23 @@ import Testing
 
         t += 4_000
         let fiveAnswer = state.puzzle!.answer
+        state = RunEngine.reduce(state, .guess(t: t, "zzzzz"), bank: bank)
+        #expect(state.lastFeedback == .invalidWord)
+        #expect(state.puzzle?.rows.count == 1)
+        #expect(state.puzzle?.rows.first?.states == [.invalid, .invalid, .invalid, .invalid, .invalid])
+        t += 2_000
         state = RunEngine.reduce(state, .guess(t: t, fiveAnswer), bank: bank)
-        #expect(state.stageScores[2] == Scoring.stage3Score(length: 5, attempt: 1))
+        #expect(state.stageScores[2] == Scoring.stage3Score(length: 5, attempt: 2))
         #expect(state.puzzle?.length == 4)
+
+        var exhaustedS3 = state
+        let failedS3Answer = exhaustedS3.puzzle!.answer
+        for i in 1...5 {
+            exhaustedS3 = RunEngine.reduce(exhaustedS3, .guess(t: t + i * 1_000, "zzzz"), bank: bank)
+        }
+        #expect(exhaustedS3.lastFeedback == .wordFailed(failedS3Answer))
+        #expect(exhaustedS3.puzzle?.length == 5)
+        #expect(exhaustedS3.stageScores[2] == state.stageScores[2])
 
         let expired = RunEngine.reduce(state, .timeout(t: state.deadlineMs!), bank: bank)
         #expect(expired.phase == .stageResult(3, true))

@@ -138,12 +138,12 @@
     ]
   },
   "expect" : {
-    "finalScore" : 14920,
-    "kasa" : 3730,
+    "finalScore" : 15100,
+    "kasa" : 3775,
     "phase" : "finished:superWon",
     "stageScores" : [
       1285,
-      1885,
+      1930,
       560
     ]
   },
@@ -278,7 +278,7 @@
       }
     ],
     "lists" : "9b9d7bf307f6",
-    "score" : 14920,
+    "score" : 15100,
     "seed" : "3003",
     "v" : 1
   }

@@ -155,35 +155,15 @@ extension RunEngine {
         }
 
         let normalized = TurkishText.normalize(text)
-        guard bank.isValidGuess(normalized, length: puzzle.length) else {
-            return RunState(
-                phase: state.phase,
-                seed: state.seed,
-                rng: state.rng,
-                wordIndex: state.wordIndex,
-                puzzle: puzzle,
-                lock: state.lock,
-                stageScores: state.stageScores,
-                kasa: state.kasa,
-                finalLevel: state.finalLevel,
-                finalScore: state.finalScore,
-                usedWords: state.usedWords,
-                deadlineMs: state.deadlineMs,
-                finalLadderRemainingMs: state.finalLadderRemainingMs,
-                lastEventTimeMs: t,
-                acceptedEvents: state.acceptedEvents + 1,
-                lastFeedback: .invalidWord,
-                mode: state.mode
-            )
+        guard normalized.count == puzzle.length else {
+            return ignoring(state)
         }
 
-        let evaluation = Evaluator.evaluate(guess: normalized, answer: puzzle.answer)
-        let row = GuessRow(word: normalized, states: evaluation)
-        let updatedHints = mergeHints(puzzle.hintRow, guess: normalized, states: evaluation)
         let attemptNumber = puzzle.rows.count + 1
         let remainingAttempts = puzzle.attemptsLeft - 1
+        let isValid = bank.isValidGuess(normalized, length: puzzle.length)
 
-        if normalized == puzzle.answer {
+        if isValid && normalized == puzzle.answer {
             return handleWordSolved(
                 state,
                 puzzle: puzzle,
@@ -204,6 +184,13 @@ extension RunEngine {
             )
         }
 
+        let states = isValid
+            ? Evaluator.evaluate(guess: normalized, answer: puzzle.answer)
+            : Array(repeating: LetterState.invalid, count: puzzle.length)
+        let row = GuessRow(word: normalized, states: states)
+        let updatedHints = isValid
+            ? mergeHints(puzzle.hintRow, guess: normalized, states: states)
+            : puzzle.hintRow
         let updatedPuzzle = WordPuzzleState(
             answer: puzzle.answer,
             rows: puzzle.rows + [row],
@@ -229,7 +216,7 @@ extension RunEngine {
             finalLadderRemainingMs: state.finalLadderRemainingMs,
             lastEventTimeMs: t,
             acceptedEvents: state.acceptedEvents + 1,
-            lastFeedback: .guessEvaluated,
+            lastFeedback: isValid ? .guessEvaluated : .invalidWord,
             mode: state.mode
         )
     }
