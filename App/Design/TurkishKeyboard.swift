@@ -23,18 +23,14 @@ struct TurkishKeyboard: View {
                 letterRow(rows[0], unit: unit)
                 letterRow(rows[1], unit: unit)
                 HStack(spacing: gap) {
-                    Color.clear.frame(width: sideWidth(unit: unit), height: keyHeight)
+                    actionKey("return", label: "Tahmini gönder", width: sideWidth(unit: unit), action: submit)
                     letterRow(rows[2], unit: unit)
                     actionKey("delete.left", label: "Son harfi sil", width: sideWidth(unit: unit), action: delete)
-                }
-                HStack(spacing: gap) {
-                    Spacer(minLength: 0)
-                    actionKey("return", label: "Tahmini gönder", width: unit * 3 + gap * 2, action: submit)
                 }
             }
             .frame(width: geometry.size.width)
         }
-        .frame(height: keyHeight * 4 + rowGap * 3)
+        .frame(height: keyHeight * 3 + rowGap * 2)
         .disabled(!enabled)
         .accessibilityLabel("Türkçe klavye")
     }
