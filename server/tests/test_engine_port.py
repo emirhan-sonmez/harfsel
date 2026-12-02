@@ -233,11 +233,17 @@ class EnginePortReplayAndIntegrationTests(unittest.TestCase):
         self.assertEqual(result["phase"], "stage:1")
         self.assertEqual(result["finalScore"], 0)
 
+    def test_version_one_logs_replay_without_word_gap(self):
+        from harfsel_server.engine.replay import config_for_version
+        from harfsel_server.engine.config import STANDARD
+        self.assertEqual(config_for_version(1, STANDARD).word_gap_ms, 0)
+        self.assertEqual(config_for_version(2, STANDARD).word_gap_ms, 1800)
+
     def test_replay_raises_value_error_on_bad_version_or_events(self):
         bank = self.pass_vec["bank"]
         bad_logs = [
             "not-a-dict",
-            {"v": 2, "seed": "1", "events": []},
+            {"v": 3, "seed": "1", "events": []},
             {"v": True, "seed": "1", "events": []},
             {"v": 1, "seed": 123, "events": []},
             {"v": 1, "seed": "-1", "events": []},

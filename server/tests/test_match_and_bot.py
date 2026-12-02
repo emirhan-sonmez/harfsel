@@ -137,7 +137,7 @@ class BotTests(unittest.TestCase):
                         last_guess = ev["t"]
 
                 log = {
-                    "v": 1,
+                    "v": 2,
                     "lists": digest,
                     "seed": str(seed),
                     "events": events,
@@ -168,7 +168,7 @@ class BotTests(unittest.TestCase):
         self.assertEqual(c, d)
 
         log = {
-            "v": 1,
+            "v": 2,
             "lists": bank.lists_hash,
             "seed": "777",
             "events": c["events"],

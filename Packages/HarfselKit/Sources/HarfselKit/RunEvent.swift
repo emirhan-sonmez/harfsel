@@ -136,7 +136,7 @@ public struct RunEvent: Codable, Sendable, Equatable {
 }
 
 public struct RunLog: Codable, Sendable, Equatable {
-    public static let currentVersion = 1
+    public static let currentVersion = 2
 
     public let v: Int
     public let lists: String

@@ -190,7 +190,7 @@ import Testing
         #expect(replay1.finalScore == botRun.log.score)
 
         let badHashLog = RunLog(
-            v: 1,
+            v: RunLog.currentVersion,
             lists: "deadbeefcafe",
             seed: botRun.log.seed,
             events: botRun.log.events,

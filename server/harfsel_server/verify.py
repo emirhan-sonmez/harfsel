@@ -8,7 +8,7 @@ class Rejected(Exception):
 
 
 def check_shape(log):
-    if not isinstance(log, dict) or log.get("v") != 1:
+    if not isinstance(log, dict) or log.get("v") not in (1, 2):
         raise Rejected("version")
     events = log.get("events")
     if not isinstance(events, list) or not 0 < len(events) <= MAX_EVENTS:

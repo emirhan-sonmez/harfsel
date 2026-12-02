@@ -1,9 +1,11 @@
+from dataclasses import replace
 from .bank import WordBank, bank_from_lists, bundled_bank
 from .config import STANDARD, GameConfig
 from .reducer import reduce, start
 from .state import VALID_MODES, RunEvent, RunState
 
-CURRENT_VERSION = 1
+CURRENT_VERSION = 2
+SUPPORTED_VERSIONS = (1, 2)
 SIMPLE_EVENTS = frozenset(
     {
         "start",
@@ -58,7 +60,7 @@ def parse_log(log: object) -> tuple[int, tuple[RunEvent, ...]]:
     if not isinstance(log, dict):
         raise ValueError("log must be a dict")
     version = log.get("v")
-    if not _is_int(version) or version != CURRENT_VERSION:
+    if not _is_int(version) or version not in SUPPORTED_VERSIONS:
         raise ValueError(f"unsupported version: {version}")
     parse_mode(log)
     seed_raw = log.get("seed")
@@ -72,6 +74,12 @@ def parse_log(log: object) -> tuple[int, tuple[RunEvent, ...]]:
         raise ValueError("events must be a list")
     events = tuple(parse_event(item) for item in raw_events)
     return seed, events
+
+
+def config_for_version(version: int, config: GameConfig) -> GameConfig:
+    if version == 1 and config is STANDARD:
+        return replace(config, word_gap_ms=0)
+    return config
 
 
 def state_summary(state: RunState) -> dict:
@@ -92,6 +100,7 @@ def replay_state(
 ) -> RunState:
     seed, events = parse_log(log)
     mode = parse_mode(log)
+    config = config_for_version(log.get("v"), config)
     state = start(seed, bank, config, mode=mode)
     for event in events:
         state = reduce(state, event, bank, config)

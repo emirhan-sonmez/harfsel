@@ -172,7 +172,7 @@ class BotBoardAndInvalidWordTests(unittest.TestCase):
         for i in range(15):
             seed = 30_000 + i * 313
             low = play_bot(seed=seed, skill=0.1, mode="match")
-            log = {"v": 1, "lists": digest, "seed": str(seed), "events": low["events"], "score": low["score"], "m": "match"}
+            log = {"v": 2, "lists": digest, "seed": str(seed), "events": low["events"], "score": low["score"], "m": "match"}
             check_shape(log)
             self.assertEqual(replay(log)["finalScore"], low["score"])
             for entry in low["timeline"]:
