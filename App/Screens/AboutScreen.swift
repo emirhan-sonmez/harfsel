@@ -50,6 +50,7 @@ struct AboutScreen: View {
         .scrollContentBackground(.hidden)
         .background { AppBackground() }
         .navigationTitle("Hakkında")
+        .onAppear { store.reloadIfNeeded() }
     }
 
     private var version: String {

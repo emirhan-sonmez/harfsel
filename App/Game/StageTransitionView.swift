@@ -32,16 +32,21 @@ struct StageTransitionView: View {
                         HStack { Text("Toplam kasa").bold(); Spacer(); ScoreCounter(value: game.state.kasa) }
                     }
                 }
-                if case .lockFailed(let answer) = game.state.lastFeedback {
-                    Text("Kilit kelime: \(TurkishText.display(answer))").font(.subheadline).foregroundStyle(Color.secondary)
-                }
-                if case .wordFailed(let answer) = game.state.lastFeedback {
-                    Text("Son kelime: \(TurkishText.display(answer))").font(.subheadline).foregroundStyle(Color.secondary)
+                if let revealedAnswer {
+                    Text(revealedAnswer).font(.subheadline).foregroundStyle(Color.secondary)
                 }
                 Button(passed ? (stage == 3 ? "Finale geç" : "Devam et") : "Sonucu gör") { game.send(.continue) }
                     .buttonStyle(PrimaryButtonStyle()).disabled(game.demo)
                 Spacer(minLength: 24)
             }.padding(24).frame(maxWidth: 560).frame(maxWidth: .infinity)
+        }
+    }
+
+    private var revealedAnswer: String? {
+        switch game.state.lastFeedback {
+        case .lockFailed(let answer): return "Kilit kelime: \(TurkishText.display(answer))"
+        case .wordFailed(let answer), .wordSkipped(let answer): return "Son kelime: \(TurkishText.display(answer))"
+        default: return nil
         }
     }
 

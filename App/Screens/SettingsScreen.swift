@@ -62,7 +62,7 @@ struct SettingsScreen: View {
     }
 
     private func saveNickname() {
-        let value = draft.trimmingCharacters(in: .whitespacesAndNewlines).precomposedStringWithCanonicalMapping
+        let value = NicknamePolicy.clean(draft)
         if let error = NicknamePolicy().error(for: value) { nicknameMessage = error; return }
         nickname = value
         draft = value

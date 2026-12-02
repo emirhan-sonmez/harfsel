@@ -2,6 +2,7 @@ import SwiftUI
 
 @MainActor
 struct NicknameSheet: View {
+    var initial = ""
     let onSave: (String) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var draft = ""
@@ -31,12 +32,15 @@ struct NicknameSheet: View {
             .navigationTitle("Takma ad seç")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Vazgeç") { dismiss() } } }
-            .onAppear { focused = true }
+            .onAppear {
+                if draft.isEmpty { draft = initial }
+                focused = true
+            }
         }
     }
 
     private func save() {
-        let value = draft.trimmingCharacters(in: .whitespacesAndNewlines).precomposedStringWithCanonicalMapping
+        let value = NicknamePolicy.clean(draft)
         if let message = NicknamePolicy().error(for: value) { error = message; return }
         onSave(value)
     }

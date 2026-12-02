@@ -34,6 +34,7 @@ final class GameController {
     @ObservationIgnored var lockTask: Task<Void, Never>?
     @ObservationIgnored var pulseTask: Task<Void, Never>?
     @ObservationIgnored var revealTask: Task<Void, Never>?
+    @ObservationIgnored var lastGuessTimeMs: Int?
     @ObservationIgnored let sounds = SoundPlayer()
     @ObservationIgnored var recordedResult = false
     @ObservationIgnored var onFinish: (@MainActor (GameController) -> Void)?
@@ -56,7 +57,7 @@ final class GameController {
     var log: RunLog { recorder.buildLog(score: state.finalScore) }
     var remainingMs: Int { max(0, (state.deadlineMs ?? nowMs) - nowMs) }
     var lockedOut: Bool { (state.lock?.lockoutUntilMs ?? 0) > nowMs }
-    var acceptsInput: Bool { !demo && !finished && !isRevealing && !lockedOut && backgroundAt == nil }
+    var acceptsInput: Bool { !demo && !finished && !isRevealing && !lockedOut && backgroundAt == nil && !input.isEmpty }
 
     func start() {
         guard !demo else { return }
@@ -66,19 +67,26 @@ final class GameController {
     }
 
     func type(_ text: String) {
-        guard acceptsInput, !input.isEmpty else { return }
+        guard acceptsInput else { return }
+        var wrote = false
         for letter in TurkishText.normalize(text) where cursor < input.count {
             input[cursor] = letter
             cursor += 1
+            wrote = true
         }
+        guard wrote else { return }
         keyTrigger += 1
         sounds.play(.key)
     }
 
     func delete() {
-        guard acceptsInput, !input.isEmpty else { return }
-        cursor = max(0, cursor - 1)
-        input[min(cursor, input.count - 1)] = nil
+        guard acceptsInput else { return }
+        if cursor < input.count, input[cursor] != nil {
+            input[cursor] = nil
+        } else {
+            cursor = min(input.count - 1, max(0, cursor - 1))
+            input[cursor] = nil
+        }
         keyTrigger += 1
         sounds.play(.key)
     }
@@ -90,13 +98,19 @@ final class GameController {
 
     func submit() {
         guard acceptsInput else { return }
-        guard !input.isEmpty, input.allSatisfy({ $0 != nil }) else {
+        guard input.allSatisfy({ $0 != nil }) else {
             message = "Tüm harfleri tamamla."
             invalidTrigger += 1
             sounds.play(.wrong)
             return
         }
-        let text = String(input.compactMap { $0 })
+        let text = TurkishText.normalize(String(input.compactMap { $0 }))
+        if state.lock == nil, let puzzle = state.puzzle, !bank.isValidGuess(text, length: puzzle.length) {
+            rejectInvalidWord()
+            return
+        }
+        let time = elapsedMs()
+        if let last = lastGuessTimeMs, time - last < 500 { return }
         send(state.lock == nil ? .guess(text) : .lockGuess(text))
     }
 
@@ -114,6 +128,10 @@ final class GameController {
         let old = state
         state = RunEngine.reduce(old, event, bank: bank)
         recorder = recorder.appending(event)
+        switch event.kind {
+        case .guess, .lockGuess: lastGuessTimeMs = event.t
+        default: break
+        }
         nowMs = max(nowMs, event.t)
         let previousStages = passedStages
         let previouslyReachedFinal = reachedFinal

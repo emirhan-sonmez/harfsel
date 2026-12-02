@@ -82,6 +82,8 @@ final class AppModel {
         guard !demo else { return }
         if phase == .background { game?.enterBackground() }
         if phase == .active {
+            stats.reloadIfNeeded()
+            leaderboard.reloadIfNeeded()
             game?.enterForeground()
             Task { await leaderboard.retryPending() }
         }
