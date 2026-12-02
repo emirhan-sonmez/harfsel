@@ -23,14 +23,14 @@ UI language: Turkish. Code identifiers: English. No code comments anywhere (proj
 
 | Phase | Content | Timer | Pass rule |
 |---|---|---|---|
-| Stage 1 | 5 words, 4 letters, 5 attempts each | 45 s per word | stage score ≥ 550 |
+| Stage 1 | 3 words, 4 letters, 5 attempts each | 45 s per word | stage score ≥ 330 |
 | Lock word 1 | 1 word, 9–10 letters | reveal clock | adds to stage 1 score |
-| Stage 2 | 5 words, 5 letters, 5 attempts each | 60 s per word | stage score ≥ 950 |
+| Stage 2 | 3 words, 5 letters, 5 attempts each | 60 s per word | stage score ≥ 570 |
 | Lock word 2 | 1 word, 10–11 letters | reveal clock | adds to stage 2 score |
 | Stage 3 (Zamana karşı) | 4 and 5 letter words alternating, 5 attempts each, unlimited count | 120 s total | none |
 | Final | ladder 4 → 5 → 6 letters, optional 7-letter super word | 90 s total for the ladder, 60 s for super | — |
 
-Failing a stage threshold ends the run ("Elendin"). Total score (kasa) = sum of stage 1, 2, 3 scores.
+Failing a stage threshold ends the run ("Elendin"); the run then scores its kasa (`finalScore = kasa`, it counts for the leaderboard). Total score (kasa) = sum of stage 1, 2, 3 scores.
 
 All numbers live in one `GameConfig` value so they can be tuned; the values above are the defaults.
 
@@ -50,6 +50,7 @@ All numbers live in one `GameConfig` value so they can be tuned; the values abov
 - Value at time t: `round(maxValue * hiddenCount / length)`, where hiddenCount = letters not yet revealed. maxValue: lock 1 = 300, lock 2 = 450.
 - The player can submit any number of full-length guesses. Wrong guess: 2000 ms input lockout, no point penalty. Correct guess: earns current value.
 - When the last letter would be revealed, the lock word ends with 0.
+- **Typing hold**: the app sends `lockHold` (event `{"t", "e": "lockHold"}`) on every key press in a lock word. Each hold pauses the reveal clock (reveals and value decay) for `lockHoldMs = 800` from its `t` (a new hold restarts the 800 ms window, pauses never stack). Total paused time per lock word is capped at `lockHoldCapMs = 10000`. Holds during the clue phase are ignored. The lock deadline (last reveal) moves later by the paused time. Model: the lock keeps an effective reveal clock that starts at `-lockClueMs` at entry and advances with event time except inside hold windows; revealed count = `max(0, clock) / lockRevealIntervalMs`.
 - Lock words do not have to be in the valid list check (they are taken from the lock list, guesses are compared directly after normalization).
 
 ### Stage 3 (Zamana karşı)
@@ -67,6 +68,18 @@ All numbers live in one `GameConfig` value so they can be tuned; the values abov
 - Failing a ladder word (attempts exhausted or timer end): final score = half of the last secured level; failing the very first word gives K/4.
 - After the 6-letter word the player may take the super word (7 letters, 5 attempts, its own 60 s timer): found → score doubles, not found → score halves. Or bank.
 - Final score = leaderboard score.
+
+## Rule versions
+
+`RunLog.v` selects the rule set the run was played with; the server replays each version with its own config so older app builds keep working:
+
+| v | rules |
+|---|---|
+| 1 | 5 words per stage 1–2, thresholds 550/950, no word gap, no typing hold, eliminated runs score 0 |
+| 2 | v1 + 1800 ms word gap |
+| 3 | current: 3 words per stage 1–2, thresholds 330/570, word gap, typing hold, eliminated runs score their kasa |
+
+All version differences are fields of `GameConfig` (`stage1WordCount`, `stage2WordCount`, thresholds, `wordGapMs`, `lockHoldMs` (0 = holds ignored), `lockHoldCapMs`, `eliminatedKeepsKasa`).
 
 ## Determinism and replay (anti-cheat)
 
