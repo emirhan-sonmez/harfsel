@@ -42,7 +42,9 @@ This document records implementation choices for any areas left open in `docs/SP
 - **Stage word progression**: Solving or failing a word in Stages 1–2 immediately advances to the next word (or to `.lock(stage)` after the 5th word), setting `lastFeedback` (`.wordSolved(points)` / `.wordFailed(answer)`) for UI animation.
 - **Stage 3 transition**: When Stage 3's 120 s global timer ends (or a `.skip` 5 s penalty drops `deadlineMs <= t`), the run enters `.stageResult(3, true)` with `deadlineMs = nil`. Sending `.continue` starts `.finalLadder(0)` with its 90 s timer anchored at that `t`.
 - **Final ladder timer pause**: The 90 s shared ladder timer pauses during `.finalChoice(step)` (remaining time is stored in `finalLadderRemainingMs` and `deadlineMs` is `nil`) and resumes on `.continue`.
+- **Invalid word guesses**: In all word-puzzle phases (`.stage`, `.stage3`, `.finalLadder`, `.superWord`), wrong-length normalized guesses are ignored (`.ignored`, no attempt consumed). Full-length guesses not in the valid list append a `GuessRow` with all `LetterState.invalid`, consume an attempt, leave `hintRow` and `Evaluator.keyboardStates` unchanged, and count toward attempt-based scoring. Feedback is `.invalidWord` unless it was the final attempt, in which case normal word-exhaustion rules apply with `.wordFailed(answer)`.
 - **Lock word**:
+  - Entering a lock word at `t` sets `startTimeMs = t + lockClueMs` (default `3000` ms). During the clue phase (`t < startTimeMs`), `revealedCount = 0`, value stays at `maxValue`, and guesses are allowed.
   - `revealedCount = min(length, max(0, t - startTimeMs) / 1500)`.
   - Deadline is `startTimeMs + length * 1500`; at `t >= deadline`, the lock word ends with 0 points.
   - Lock guesses are normalized with `TurkishText.normalize(_:)` and checked for exact length before comparison. Wrong-length guesses return `.invalidWord` without triggering lockout. Full-length wrong guesses set `lockoutUntilMs = t + 2000` and return `.wrongLock`. Guesses while `t < lockoutUntilMs` return `.lockLockedOut`.
@@ -51,9 +53,9 @@ This document records implementation choices for any areas left open in `docs/SP
 ## Golden Vectors (`docs/vectors/`)
 
 Three golden test vectors are stored in `docs/vectors/`:
-- `run-pass.json` (seed `1001`): passes Stages 1 & 2 (with lock words), plays Stage 3 (with skip + timer expiry), solves 4- and 5-letter ladder words, banks at step 1 (`finished:banked:1`, `kasa = 3245`, `finalScore = 3245`).
-- `run-elim.json` (seed `2002`): exercises invalid word, attempt exhaustion, word timeouts, wrong lock guess + lockout, lock timeout, eliminated at Stage 1 (`finished:eliminated:1`, `kasa = 195`, `finalScore = 0`).
-- `run-final-super.json` (seed `3003`): clears all stages, solves all 3 ladder words, accepts and solves the 7-letter super word (`finished:superWon`, `kasa = 3730`, `finalScore = 14920`).
+- `run-pass.json` (seed `1001`): passes Stages 1 & 2 (with lock words), plays Stage 3 (with skip + timer expiry), solves 4- and 5-letter ladder words, banks at step 1 (`finished:banked:1`, `kasa = 3394`, `finalScore = 3394`).
+- `run-elim.json` (seed `2002`): exercises invalid word attempt cost, attempt exhaustion, word timeouts, clue-phase wrong lock guess + lockout, lock timeout, eliminated at Stage 1 (`finished:eliminated:1`, `kasa = 180`, `finalScore = 0`).
+- `run-final-super.json` (seed `3003`): clears all stages, solves all 3 ladder words, accepts and solves the 7-letter super word (`finished:superWon`, `kasa = 3775`, `finalScore = 15100`).
 
 Each file has `{ "bank": { "<filename>": [...] }, "log": <RunLog>, "expect": { "phase": "...", "kasa": ..., "finalScore": ..., "stageScores": [s1, s2, s3] } }`.
 `GoldenVectorTests` verifies them on normal `./scripts/swift-test.sh` runs and regenerates them only when `HARFSEL_WRITE_VECTORS=1` is set.

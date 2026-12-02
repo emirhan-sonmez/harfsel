@@ -125,6 +125,7 @@ public enum BalanceBot {
                 return false
             }
             for row in puzzle.rows {
+                if row.states.contains(.invalid) { continue }
                 if Evaluator.evaluate(guess: row.word, answer: candidate) != row.states {
                     return false
                 }

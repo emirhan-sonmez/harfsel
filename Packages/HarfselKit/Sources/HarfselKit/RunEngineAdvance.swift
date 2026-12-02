@@ -100,16 +100,17 @@ extension RunEngine {
         used.append(lockWord)
         let revealOrder = makeLockRevealOrder(length: lockWord.count, rng: &rng)
         let maxValue = config.lockMaxValue(stage: stage)
+        let lockStartMs = t + config.lockClueMs
         let lockState = LockWordState(
             answer: lockWord,
             maxValue: maxValue,
-            startTimeMs: t,
+            startTimeMs: lockStartMs,
             revealOrder: revealOrder,
             revealedPositions: [],
             currentValue: maxValue,
             lockoutUntilMs: nil
         )
-        let lockDeadline = t + lockWord.count * config.lockRevealIntervalMs
+        let lockDeadline = lockStartMs + lockWord.count * config.lockRevealIntervalMs
         return RunState(
             phase: .lock(stage),
             seed: state.seed,

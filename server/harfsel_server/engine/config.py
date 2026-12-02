@@ -32,6 +32,7 @@ class GameConfig:
     speed_bonus_max_percent: int = 40
     lock_reveal_interval_ms: int = 1_500
     lock_wrong_guess_lockout_ms: int = 2_000
+    lock_clue_ms: int = 3_000
 
     def stage_word_count(self, stage: int) -> int:
         return self.stage1_word_count if stage == 1 else self.stage2_word_count

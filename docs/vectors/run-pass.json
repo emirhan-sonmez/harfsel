@@ -138,12 +138,12 @@
     ]
   },
   "expect" : {
-    "finalScore" : 3245,
-    "kasa" : 3245,
+    "finalScore" : 3394,
+    "kasa" : 3394,
     "phase" : "finished:banked:1",
     "stageScores" : [
-      1196,
-      1729,
+      1263,
+      1811,
       320
     ]
   },
@@ -281,7 +281,7 @@
       }
     ],
     "lists" : "9b9d7bf307f6",
-    "score" : 3245,
+    "score" : 3394,
     "seed" : "1001",
     "v" : 1
   }

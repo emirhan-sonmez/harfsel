@@ -7,7 +7,7 @@ from .bank import (
     lists_hash,
     load_bank_from_directory,
 )
-from .bot import play_bot, skill_for_trophies
+from .bot import board_at, play_bot, skill_for_trophies
 from .config import STANDARD, GameConfig
 from .evaluator import GuessRow, LetterState, evaluate, keyboard_states
 from .reducer import reduce, start
@@ -52,6 +52,7 @@ __all__ = [
     "WordBankError",
     "WordPuzzleState",
     "bank_from_lists",
+    "board_at",
     "bundled_bank",
     "default_words_dir",
     "display",

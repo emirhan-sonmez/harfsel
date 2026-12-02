@@ -28,6 +28,7 @@ public struct GameConfig: Codable, Sendable, Equatable {
     public let speedBonusMaxPercent: Int
     public let lockRevealIntervalMs: Int
     public let lockWrongGuessLockoutMs: Int
+    public let lockClueMs: Int
 
     public static let standard = GameConfig()
 
@@ -56,7 +57,8 @@ public struct GameConfig: Codable, Sendable, Equatable {
         attemptBonusPercent: [Int] = [60, 45, 30, 15, 0],
         speedBonusMaxPercent: Int = 40,
         lockRevealIntervalMs: Int = 1_500,
-        lockWrongGuessLockoutMs: Int = 2_000
+        lockWrongGuessLockoutMs: Int = 2_000,
+        lockClueMs: Int = 3_000
     ) {
         self.stage1WordCount = stage1WordCount
         self.stage1WordLength = stage1WordLength
@@ -83,6 +85,7 @@ public struct GameConfig: Codable, Sendable, Equatable {
         self.speedBonusMaxPercent = speedBonusMaxPercent
         self.lockRevealIntervalMs = lockRevealIntervalMs
         self.lockWrongGuessLockoutMs = lockWrongGuessLockoutMs
+        self.lockClueMs = lockClueMs
     }
 
     public func stageWordCount(stage: Int) -> Int {

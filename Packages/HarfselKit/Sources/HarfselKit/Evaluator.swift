@@ -2,9 +2,11 @@ public enum LetterState: String, Codable, Sendable, Equatable, Hashable {
     case correct
     case present
     case absent
+    case invalid
 
     var rank: Int {
         switch self {
+        case .invalid: return 0
         case .absent: return 1
         case .present: return 2
         case .correct: return 3
@@ -67,6 +69,7 @@ public enum Evaluator {
         var best: [Character: LetterState] = [:]
         for row in rows {
             for (ch, state) in zip(row.word, row.states) {
+                if state == .invalid { continue }
                 if let existing = best[ch], existing.rank >= state.rank {
                     continue
                 }

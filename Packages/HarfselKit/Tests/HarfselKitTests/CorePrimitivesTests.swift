@@ -56,10 +56,12 @@ import Testing
         )
     }
 
-    @Test func keyboardStatesKeepBestPrecedence() {
+    @Test func keyboardStatesKeepBestPrecedenceAndIgnoreInvalid() {
         let rows = [
+            GuessRow(word: "zzzzz", states: [.invalid, .invalid, .invalid, .invalid, .invalid]),
             GuessRow(word: "kekek", states: [.correct, .present, .absent, .absent, .absent]),
-            GuessRow(word: "kader", states: [.correct, .absent, .absent, .correct, .absent])
+            GuessRow(word: "kader", states: [.correct, .absent, .absent, .correct, .absent]),
+            GuessRow(word: "kaqwx", states: [.invalid, .invalid, .invalid, .invalid, .invalid])
         ]
         let kb = Evaluator.keyboardStates(rows: rows)
         #expect(kb["k"] == .correct)
@@ -67,6 +69,10 @@ import Testing
         #expect(kb["a"] == .absent)
         #expect(kb["d"] == .absent)
         #expect(kb["r"] == .absent)
+        #expect(kb["z"] == nil)
+        #expect(kb["q"] == nil)
+        #expect(kb["w"] == nil)
+        #expect(kb["x"] == nil)
     }
 
     @Test func seededRandomIsDeterministicAndPermutes() {

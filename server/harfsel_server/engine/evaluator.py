@@ -6,9 +6,12 @@ class LetterState(StrEnum):
     CORRECT = "correct"
     PRESENT = "present"
     ABSENT = "absent"
+    INVALID = "invalid"
 
     @property
     def rank(self) -> int:
+        if self is LetterState.INVALID:
+            return 0
         if self is LetterState.ABSENT:
             return 1
         if self is LetterState.PRESENT:
@@ -53,6 +56,8 @@ def keyboard_states(rows: tuple[GuessRow, ...]) -> dict[str, LetterState]:
     best: dict[str, LetterState] = {}
     for row in rows:
         for ch, state in zip(row.word, row.states):
+            if state is LetterState.INVALID:
+                continue
             existing = best.get(ch)
             if existing is not None and existing.rank >= state.rank:
                 continue

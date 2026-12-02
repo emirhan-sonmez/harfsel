@@ -89,6 +89,30 @@ import Testing
         )
         #expect(superLost.phase == .finished(.superLost))
         #expect(superLost.finalScore == kasa)
+
+        var invalidFailFinal = finalStart
+        for i in 1...5 {
+            invalidFailFinal = RunEngine.reduce(
+                invalidFailFinal,
+                .guess(t: startT + i * 1_000, "zzzz"),
+                bank: bank
+            )
+        }
+        #expect(invalidFailFinal.phase == .finished(.finalFailed(step: 0)))
+        #expect(invalidFailFinal.lastFeedback == .wordFailed(finalStart.puzzle!.answer))
+        #expect(invalidFailFinal.finalScore == Scoring.finalFailScore(kasa: kasa, failedStep: 0))
+
+        var invalidFailSuper = superStart
+        for i in 1...5 {
+            invalidFailSuper = RunEngine.reduce(
+                invalidFailSuper,
+                .guess(t: startT + 41_000 + i * 1_000, "zzzzzzz"),
+                bank: bank
+            )
+        }
+        #expect(invalidFailSuper.phase == .finished(.superLost))
+        #expect(invalidFailSuper.lastFeedback == .wordFailed(superStart.puzzle!.answer))
+        #expect(invalidFailSuper.finalScore == kasa)
     }
 
     @Test func monotonicTimestampsAndInvalidPhaseEventsIgnored() {

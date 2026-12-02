@@ -1,11 +1,13 @@
 import math
 
 from .bank import WordBank, bank_from_lists, bundled_bank
+from .bot_board import board_at, serialize_event, timeline_entry
 from .config import STANDARD, GameConfig
-from .evaluator import evaluate
+from .evaluator import LetterState, evaluate
 from .reducer import reduce, start
 from .rng import MASK64, SeededRandom
-from .state import LockWordState, RunEvent, RunPhase, RunState, WordPuzzleState
+from .state import LockWordState, RunEvent, RunState, WordPuzzleState
+from .text import ALPHABET
 
 MIN_GUESS_GAP_MS = 800
 STAGE_RESULT_WAIT_MS = 3_000
@@ -39,34 +41,25 @@ def _random_unit(rng: SeededRandom) -> tuple[float, SeededRandom]:
     return (val >> 11) / float(1 << 53), rng
 
 
-def _stage_of(phase: RunPhase) -> int:
-    if phase.kind in ("stage", "lock", "stageResult") and isinstance(phase.value, int):
-        return phase.value
-    if phase.kind == "stage3":
-        return 3
-    if phase.kind == "finished":
-        if phase.value == "matchComplete":
-            return 3
-        if phase.value == "eliminated" and isinstance(phase.detail, int):
-            return phase.detail
-        return 4
-    return 4
-
-
-def _serialize_event(event: RunEvent) -> dict:
-    if event.text is not None:
-        return {"t": event.t, "e": event.kind, "s": event.text}
-    return {"t": event.t, "e": event.kind}
-
-
-def _timeline_entry(t: int, state: RunState, words_solved: int) -> dict:
-    return {
-        "t": t,
-        "stage": _stage_of(state.phase),
-        "phase": state.phase.canonical_name,
-        "kasa": state.kasa,
-        "wordsSolved": words_solved,
-    }
+def _make_invalid_guess(
+    first_letter: str,
+    length: int,
+    bank: WordBank,
+    rng: SeededRandom,
+) -> tuple[str | None, SeededRandom]:
+    n = len(ALPHABET)
+    for _ in range(8):
+        chars = [first_letter]
+        for _ in range(length - 1):
+            idx, rng = rng.pick(n)
+            chars.append(ALPHABET[idx])
+        word = "".join(chars)
+        if not bank.is_valid_guess(word, length):
+            return word, rng
+    fallback = first_letter + "ğ" * (length - 1)
+    if not bank.is_valid_guess(fallback, length):
+        return fallback, rng
+    return None, rng
 
 
 def _index_bank(bank: WordBank) -> dict[tuple[int, str], tuple[str, ...]]:
@@ -85,7 +78,7 @@ def _next_word_event(
     puzzle: WordPuzzleState,
     candidates: list[str],
     same_first: tuple[str, ...],
-    all_words: tuple[str, ...],
+    bank: WordBank,
     now: int,
     last_guess_t: int | None,
     skill: float,
@@ -107,6 +100,13 @@ def _next_word_event(
         if u_skip > skill:
             return RunEvent(candidate_t, "skip"), rng
 
+    if skill < 0.50:
+        u_inv, rng = _random_unit(rng)
+        if u_inv < (0.50 - skill) * 0.16:
+            invalid_word, rng = _make_invalid_guess(puzzle.first_letter, puzzle.length, bank, rng)
+            if invalid_word is not None:
+                return RunEvent(candidate_t, "guess", invalid_word), rng
+
     follow_prob = 0.20 + 0.80 * skill
     u_follow, rng = _random_unit(rng)
     if candidates and u_follow < follow_prob:
@@ -122,6 +122,7 @@ def _next_word_event(
             idx, rng = rng.pick(len(candidates))
             guess = candidates[idx]
         else:
+            all_words = bank.answers(puzzle.length)
             idx, rng = rng.pick(len(all_words))
             guess = all_words[idx]
     return RunEvent(candidate_t, "guess", guess), rng
@@ -204,14 +205,14 @@ def play_bot(
 
     def apply(event: RunEvent) -> None:
         nonlocal state, words_solved, now, last_guess_t
-        events.append(_serialize_event(event))
+        events.append(serialize_event(event))
         state = reduce(state, event, bank, config)
         now = event.t
         if event.kind in ("guess", "lockGuess"):
             last_guess_t = event.t
         if state.last_feedback and state.last_feedback[0] in ("wordSolved", "lockSolved"):
             words_solved += 1
-        timeline.append(_timeline_entry(event.t, state, words_solved))
+        timeline.append(timeline_entry(event.t, state, words_solved))
 
     apply(RunEvent(0, "start"))
 
@@ -239,14 +240,15 @@ def play_bot(
                 filtered_rows = 0
             while filtered_rows < len(puzzle.rows):
                 row = puzzle.rows[filtered_rows]
-                candidates = [c for c in candidates if evaluate(row.word, c) == row.states]
+                if LetterState.INVALID not in row.states:
+                    candidates = [c for c in candidates if evaluate(row.word, c) == row.states]
                 filtered_rows += 1
             event, rng = _next_word_event(
                 state,
                 puzzle,
                 candidates,
                 same_first,
-                bank.answers(puzzle.length),
+                bank,
                 now,
                 last_guess_t,
                 clamped_skill,
