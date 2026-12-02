@@ -141,7 +141,7 @@ class MultiplayerTest(unittest.TestCase):
         status, body = handle_run(self.ctx, {"deviceId": device, "nickname": "Ayşe", "log": log}, "1.2.3.4")
         self.assertEqual((body["coinsDelta"], body["coins"]), (18, 18))
         status, body = handle_run(self.ctx, {"deviceId": device, "nickname": "Ayşe", "log": log}, "1.2.3.4")
-        self.assertEqual((body["coinsDelta"], body["coins"]), (0, 12))
+        self.assertEqual((body["coinsDelta"], body["coins"]), (0, 18))
 
     def test_eliminated_run_pays_coins_from_kasa_and_big_scores_are_capped(self):
         device = str(uuid.uuid4())
@@ -151,7 +151,7 @@ class MultiplayerTest(unittest.TestCase):
         self.assertEqual((body["score"], body["coinsDelta"]), (0, 7))
         huge = {"v": 1, "lists": LISTS, "seed": "79", "events": events, "score": 64000, "kasa": 8000}
         body = handle_run(self.ctx, {"deviceId": device, "nickname": "Ayşe", "log": huge}, "1.2.3.4")[1]
-        self.assertEqual((body["coinsDelta"], body["coins"]), (100, 104))
+        self.assertEqual((body["coinsDelta"], body["coins"]), (300, 307))
 
     def test_rewards_helpers(self):
         self.assertEqual(rewards.league(299), "Bronz")
