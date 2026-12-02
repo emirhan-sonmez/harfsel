@@ -35,7 +35,7 @@ def verify(log, replay, lists_hash, mode=None, seed=None, max_t=None):
     check_shape(log)
     if log.get("lists") != lists_hash:
         raise Rejected("lists")
-    if (log.get("m") or None) != mode:
+    if ({"solo": None}.get(log.get("m"), log.get("m")) or None) != mode:
         raise Rejected("mode")
     if seed is not None and int(log["seed"]) != seed:
         raise Rejected("seed")
