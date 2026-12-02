@@ -77,15 +77,12 @@ final class GameController {
 
     func type(_ text: String) {
         guard acceptsInput else { return }
-        var wrote = false
         for letter in TurkishText.normalize(text) where cursor < input.count {
             if cursor == firstEditable, firstEditable > 0, typedPositions.isEmpty, letter == input[0] { continue }
             input[cursor] = letter
             typedPositions.insert(cursor)
             cursor += 1
-            wrote = true
         }
-        guard wrote else { return }
         keyTrigger += 1
         sounds.play(.key)
     }
@@ -95,11 +92,11 @@ final class GameController {
         if !typedPositions.contains(cursor) {
             cursor = min(input.count - 1, max(firstEditable, cursor - 1))
         }
+        keyTrigger += 1
+        sounds.play(.key)
         guard cursor >= firstEditable else { return }
         input[cursor] = hintLetters.indices.contains(cursor) ? hintLetters[cursor] : nil
         typedPositions.remove(cursor)
-        keyTrigger += 1
-        sounds.play(.key)
     }
 
     func select(_ index: Int) {

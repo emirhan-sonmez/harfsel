@@ -104,9 +104,9 @@ struct MatchCountdownScreen: View {
         }
         .background { AppBackground() }
         .toolbar(.hidden, for: .navigationBar)
-        .confirmationDialog("Yarıştan ayrılmak istiyor musun?", isPresented: $confirmExit, titleVisibility: .visible) {
-            Button("Yarışı bırak", role: .destructive, action: model.home)
-            Button("Devam et", role: .cancel) {}
+        .alert("Yarıştan çıkmak istediğine emin misin?", isPresented: $confirmExit) {
+            Button("Kal", role: .cancel) {}
+            Button("Çık", role: .destructive, action: model.home)
         } message: { Text("Bu yarıştaki puanın 0 olur.") }
     }
 }

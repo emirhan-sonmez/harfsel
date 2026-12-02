@@ -43,9 +43,9 @@ struct GameScreen: View {
                 .accessibilityLabel("Ana sayfaya dön")
             }
         }
-        .confirmationDialog("Oyundan ayrılmak istiyor musun?", isPresented: $confirmExit, titleVisibility: .visible) {
-            Button("Oyunu bırak", role: .destructive) { model.home() }
-            Button("Oynamaya devam et", role: .cancel) {}
+        .alert("Oyundan çıkmak istediğine emin misin?", isPresented: $confirmExit) {
+            Button("Kal", role: .cancel) {}
+            Button("Çık", role: .destructive) { model.home() }
         } message: {
             Text(game.isMatch ? "Bu yarıştaki puanın 0 olur. Kupa değişimi yarış bittiğinde hesaplanır." : "Bu oyun sona erer ve puanı liderliğe gönderilmez.")
         }
