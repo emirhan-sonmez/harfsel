@@ -23,6 +23,9 @@ extension GameController {
         } else if old.phase != state.phase {
             clearReveal()
         }
+        if old.lock == nil, state.lock != nil {
+            message = "Harfler açıldıkça değer azalır. Erken bil, çok kazan."
+        }
         switch state.lastFeedback {
         case .invalidWord:
             message = "Sözlükte yok"
