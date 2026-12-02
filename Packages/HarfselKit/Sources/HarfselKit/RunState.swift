@@ -1,3 +1,8 @@
+public enum GameMode: String, Codable, Sendable {
+    case solo
+    case match
+}
+
 public enum FinishReason: Codable, Sendable, Equatable, Hashable {
     case eliminated(stage: Int)
     case banked(step: Int)
@@ -5,6 +10,7 @@ public enum FinishReason: Codable, Sendable, Equatable, Hashable {
     case superDeclined
     case superWon
     case superLost
+    case matchComplete
 
     public var canonicalName: String {
         switch self {
@@ -14,6 +20,7 @@ public enum FinishReason: Codable, Sendable, Equatable, Hashable {
         case .superDeclined: return "superDeclined"
         case .superWon: return "superWon"
         case .superLost: return "superLost"
+        case .matchComplete: return "matchComplete"
         }
     }
 }
@@ -202,6 +209,7 @@ public struct RunState: Codable, Sendable, Equatable {
     public let lastEventTimeMs: Int
     public let acceptedEvents: Int
     public let lastFeedback: RunFeedback
+    public let mode: GameMode
 
     public init(
         phase: RunPhase,
@@ -219,7 +227,8 @@ public struct RunState: Codable, Sendable, Equatable {
         finalLadderRemainingMs: Int,
         lastEventTimeMs: Int,
         acceptedEvents: Int,
-        lastFeedback: RunFeedback
+        lastFeedback: RunFeedback,
+        mode: GameMode = .solo
     ) {
         self.phase = phase
         self.seed = seed
@@ -237,5 +246,6 @@ public struct RunState: Codable, Sendable, Equatable {
         self.lastEventTimeMs = lastEventTimeMs
         self.acceptedEvents = acceptedEvents
         self.lastFeedback = lastFeedback
+        self.mode = mode
     }
 }

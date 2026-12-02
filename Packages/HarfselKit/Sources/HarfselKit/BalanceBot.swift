@@ -27,11 +27,12 @@ public enum BalanceBot {
         botSeed: UInt64,
         bank: WordBank,
         config: GameConfig = .standard,
-        botConfig: BalanceBotConfig = BalanceBotConfig()
+        botConfig: BalanceBotConfig = BalanceBotConfig(),
+        mode: GameMode = .solo
     ) -> BalanceBotResult {
         var botRng = SeededRandom(seed: botSeed)
-        var state = RunEngine.start(seed: seed, bank: bank, config: config)
-        var recorder = RunRecorder(seed: seed, listsHash: bank.listsHash, startTimeMs: 0)
+        var state = RunEngine.start(seed: seed, bank: bank, config: config, mode: mode)
+        var recorder = RunRecorder(seed: seed, listsHash: bank.listsHash, startTimeMs: 0, mode: mode)
         state = RunEngine.reduce(state, .start(t: 0), bank: bank, config: config)
 
         var now = 0

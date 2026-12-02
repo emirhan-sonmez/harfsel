@@ -143,19 +143,22 @@ public struct RunLog: Codable, Sendable, Equatable {
     public let seed: UInt64
     public let events: [RunEvent]
     public let score: Int
+    public let mode: GameMode
 
     public init(
         v: Int = RunLog.currentVersion,
         lists: String,
         seed: UInt64,
         events: [RunEvent],
-        score: Int
+        score: Int,
+        mode: GameMode = .solo
     ) {
         self.v = v
         self.lists = lists
         self.seed = seed
         self.events = events
         self.score = score
+        self.mode = mode
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -164,6 +167,7 @@ public struct RunLog: Codable, Sendable, Equatable {
         case seed
         case events
         case score
+        case m
     }
 
     public init(from decoder: Decoder) throws {
@@ -181,6 +185,7 @@ public struct RunLog: Codable, Sendable, Equatable {
         self.seed = parsedSeed
         self.events = try container.decode([RunEvent].self, forKey: .events)
         self.score = try container.decode(Int.self, forKey: .score)
+        self.mode = try container.decodeIfPresent(GameMode.self, forKey: .m) ?? .solo
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -190,5 +195,8 @@ public struct RunLog: Codable, Sendable, Equatable {
         try container.encode(String(seed), forKey: .seed)
         try container.encode(events, forKey: .events)
         try container.encode(score, forKey: .score)
+        if mode != .solo {
+            try container.encode(mode, forKey: .m)
+        }
     }
 }

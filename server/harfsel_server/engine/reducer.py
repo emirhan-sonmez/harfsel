@@ -19,11 +19,18 @@ from .reducer_words import (
 )
 from .rng import MASK64, SeededRandom
 from .scoring import final_fail_score, super_score
-from .state import RunEvent, RunPhase, RunState, WordPuzzleState
+from .state import VALID_MODES, RunEvent, RunPhase, RunState, WordPuzzleState
 from .text import normalize
 
 
-def start(seed: int, bank: WordBank, config: GameConfig = STANDARD) -> RunState:
+def start(
+    seed: int,
+    bank: WordBank,
+    config: GameConfig = STANDARD,
+    mode: str = "solo",
+) -> RunState:
+    if mode not in VALID_MODES:
+        raise ValueError(f"unknown mode: {mode}")
     masked_seed = seed & MASK64
     rng = SeededRandom(masked_seed)
     pool = bank.answers(config.stage1_word_length)
@@ -53,6 +60,7 @@ def start(seed: int, bank: WordBank, config: GameConfig = STANDARD) -> RunState:
         last_event_time_ms=0,
         accepted_events=0,
         last_feedback=("none",),
+        mode=mode,
     )
 
 
@@ -99,7 +107,10 @@ def _apply_timeout(
     if kind == "lock" and isinstance(state.phase.value, int):
         stage_index = state.phase.value
         answer = state.lock.answer if state.lock is not None else ""
-        passed = state.stage_scores[stage_index - 1] >= config.stage_threshold(stage_index)
+        passed = (
+            state.mode == "match"
+            or state.stage_scores[stage_index - 1] >= config.stage_threshold(stage_index)
+        )
         return replace(
             state,
             phase=RunPhase.stage_result(stage_index, passed),
