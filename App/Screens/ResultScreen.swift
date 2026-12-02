@@ -60,7 +60,7 @@ struct ResultScreen: View {
                         }
                         .buttonStyle(.bordered)
                         .disabled(game.demo || submitting || submitted)
-                        Text("Gönderdiğinde takma adın ve puanın herkese açık listede görünür.")
+                        Text("Takma adın ve puanın herkese açık liderlik listesinde görünür.")
                             .font(.caption).foregroundStyle(Color.secondary).multilineTextAlignment(.center)
                         Link("Gizlilik politikası", destination: AppLinks.privacy).font(.caption).padding(4)
                     }
@@ -75,6 +75,10 @@ struct ResultScreen: View {
         .sheet(isPresented: $showNickname) {
             NicknameSheet(initial: nickname) { value in nickname = value; showNickname = false; submit() }
         }
+        .task {
+            guard !game.forfeited, !game.demo, !submitted, submissionStatus == nil else { return }
+            if NicknamePolicy().error(for: nickname) != nil { showNickname = true } else { submit() }
+        }
         .task(id: cosmetics) {
             let renderer = ImageRenderer(content: ShareCard(score: game.score).environment(\.cosmetics, cosmetics))
             renderer.scale = 2
@@ -88,7 +92,8 @@ struct ResultScreen: View {
     private var submitButtonTitle: String {
         if submitted { return "Puanın gönderildi" }
         if needsNicknameChange { return "Takma adı değiştir ve gönder" }
-        return "Liderliğe gönder"
+        if submitting { return "Gönderiliyor…" }
+        return "Yeniden gönder"
     }
     private var title: String {
         if game.forfeited { return "Yeni bir oyunda görüşürüz." }

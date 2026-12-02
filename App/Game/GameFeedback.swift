@@ -56,6 +56,7 @@ extension GameController {
             invalidTrigger += 1
             sounds.play(.fail)
             retainGuess(old: old, event: event)
+            showMissed(answer, at: event.t)
         case .lockFailed(let answer):
             message = "Kelime: \(TurkishText.display(answer))"
             invalidTrigger += 1
@@ -82,22 +83,44 @@ extension GameController {
         }
     }
 
+    private func showMissed(_ answer: String, at t: Int) {
+        missedAnswer = answer
+        missedTask?.cancel()
+        let duration = max(2000, gapEnd(after: t) - t)
+        missedTask = Task { @MainActor [weak self] in
+            do { try await Task.sleep(for: .milliseconds(duration)) } catch { return }
+            guard let self, !Task.isCancelled else { return }
+            self.missedAnswer = nil
+        }
+    }
+
+    private func gapEnd(after t: Int) -> Int {
+        guard case .stage = state.phase, let puzzle = state.puzzle else { return t }
+        return puzzle.wordStartMs
+    }
+
     private func retainGuess(old: RunState, event: RunEvent) {
-        guard let puzzle = old.puzzle, case .guess(let text) = event.kind,
-              text.count == puzzle.length,
-              event.t < (old.deadlineMs ?? Int.max) else { return }
-        let states: [LetterState] = bank.isValidGuess(text, length: puzzle.length)
-            ? Evaluator.evaluate(guess: text, answer: puzzle.answer)
-            : Array(repeating: .invalid, count: puzzle.length)
-        let row = GuessRow(word: text, states: states)
-        let snapshot = WordPuzzleState(answer: puzzle.answer, rows: puzzle.rows + [row],
+        guard let puzzle = old.puzzle else { return }
+        var rows = puzzle.rows
+        if case .guess(let text) = event.kind {
+            guard text.count == puzzle.length, event.t < (old.deadlineMs ?? Int.max) else { return }
+            let states: [LetterState] = bank.isValidGuess(text, length: puzzle.length)
+                ? Evaluator.evaluate(guess: text, answer: puzzle.answer)
+                : Array(repeating: .invalid, count: puzzle.length)
+            rows.append(GuessRow(word: text, states: states))
+        } else if case .timeout = event.kind {
+            guard gapEnd(after: event.t) > event.t else { return }
+        } else {
+            return
+        }
+        let snapshot = WordPuzzleState(answer: puzzle.answer, rows: rows,
                                        hintRow: puzzle.hintRow, attemptsLeft: max(0, puzzle.attemptsLeft - 1),
                                        wordStartMs: puzzle.wordStartMs, wordTimeMs: puzzle.wordTimeMs,
                                        wordDeadlineMs: puzzle.wordDeadlineMs)
         completedPuzzle = CompletedPuzzle(state: old, puzzle: snapshot)
         isRevealing = true
         revealTask?.cancel()
-        let duration = max(550, puzzle.length * 85 + 280)
+        let duration = max(max(550, puzzle.length * 85 + 280), gapEnd(after: event.t) - event.t)
         revealTask = Task { @MainActor [weak self] in
             do { try await Task.sleep(for: .milliseconds(duration)) } catch { return }
             guard let self, !Task.isCancelled else { return }

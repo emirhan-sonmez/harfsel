@@ -56,6 +56,10 @@ struct WordGameView: View {
 
     private var grid: some View {
         PuzzleGrid(game: game, puzzle: puzzle).id(puzzle.wordStartMs)
+            .overlay {
+                if let answer = game.missedAnswer { MissedAnswerBanner(answer: answer) }
+            }
+            .animation(.spring(duration: 0.3), value: game.missedAnswer)
     }
 
     private var feedback: some View {

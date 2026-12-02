@@ -8,6 +8,7 @@ struct LeaderboardScreen: View {
     @State private var showReport = false
     @State private var reportMessage: String?
     @State private var reporting = false
+    @AppStorage("lastMode") private var lastMode = "solo"
 
     var body: some View {
         ScrollView {
@@ -16,9 +17,18 @@ struct LeaderboardScreen: View {
                     Eyebrow(text: "KELİMELERLE ZİRVEYE")
                     Text("İyi kelimeler,\ngüzel rekabet.").font(.largeTitle.bold())
                 }.frame(maxWidth: .infinity, alignment: .leading)
+                Picker("Liderlik türü", selection: Binding(
+                    get: { period == .trophies },
+                    set: { period = $0 ? .trophies : .day }
+                )) {
+                    Text("Tek kişilik").tag(false)
+                    Text("Yarış").tag(true)
+                }
+                .pickerStyle(.segmented)
+                if period != .trophies {
                 ScrollView(.horizontal) {
                     HStack(spacing: 8) {
-                        ForEach(LeaderboardPeriod.allCases) { value in
+                        ForEach([LeaderboardPeriod.day, .week, .all]) { value in
                             Button { period = value } label: {
                                 Text(value.title).font(.subheadline.bold()).padding(.horizontal, 14)
                                     .frame(minHeight: 44)
@@ -28,6 +38,7 @@ struct LeaderboardScreen: View {
                         }
                     }
                 }.scrollIndicators(.hidden).accessibilityLabel("Liderlik dönemi")
+                }
                 if let position = store.board?.me {
                     Surface {
                         HStack {
@@ -64,6 +75,7 @@ struct LeaderboardScreen: View {
         .background { AppBackground() }
         .navigationTitle("Liderlik")
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear { if lastMode == "match" && period != .trophies { period = .trophies } }
         .task(id: period) { await store.load(period) }
         .refreshable { await store.load(period) }
         .confirmationDialog("Bu takma adı bildirmek istiyor musun?", isPresented: $showReport,

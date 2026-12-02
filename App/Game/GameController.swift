@@ -26,6 +26,7 @@ final class GameController {
     var largeCelebration = false
     var keyTrigger = 0
     var completedPuzzle: CompletedPuzzle?
+    var missedAnswer: String?
     var isRevealing = false
     var forfeited = false
     var passedStages: Set<Int> = []
@@ -40,6 +41,7 @@ final class GameController {
     @ObservationIgnored var lockTask: Task<Void, Never>?
     @ObservationIgnored var pulseTask: Task<Void, Never>?
     @ObservationIgnored var revealTask: Task<Void, Never>?
+    @ObservationIgnored var missedTask: Task<Void, Never>?
     @ObservationIgnored var startTask: Task<Void, Never>?
     @ObservationIgnored var continueTask: Task<Void, Never>?
     @ObservationIgnored var lastGuessTimeMs: Int?
@@ -66,7 +68,11 @@ final class GameController {
     var score: Int { forfeited ? 0 : state.finalScore }
     var log: RunLog { recorder.buildLog(score: score) }
     var isMatch: Bool { state.mode == .match }
-    var remainingMs: Int { max(0, (state.deadlineMs ?? nowMs) - nowMs) }
+    var remainingMs: Int {
+        let remaining = max(0, (state.deadlineMs ?? nowMs) - nowMs)
+        guard let puzzle = state.puzzle, case .stage = state.phase else { return remaining }
+        return min(remaining, puzzle.wordTimeMs)
+    }
     var lockedOut: Bool { (state.lock?.lockoutUntilMs ?? 0) > nowMs }
     var acceptsInput: Bool { hasStarted && !demo && !finished && !isRevealing && !lockedOut && backgroundAt == nil && !input.isEmpty }
 

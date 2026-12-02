@@ -14,6 +14,7 @@ struct LockWordView: View {
                     let wide = geometry.size.width > 600
                     VStack(spacing: wide ? 24 : 12) {
                         GameHeader(game: game)
+                        if let answer = game.missedAnswer { MissedAnswerBanner(answer: answer) }
                         VStack(spacing: 5) {
                             Eyebrow(text: "İpucu")
                             Text(LockClues.clue(for: lock.answer, demo: game.demo))

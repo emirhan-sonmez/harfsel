@@ -28,7 +28,13 @@ struct SettingsScreen: View {
                 Toggle(isOn: model.demo ? .constant(false) : $colourBlind) { Label("Renk körlüğü paleti", systemImage: "eye") }
                 Text("Hareketi Azalt ayarın otomatik olarak uygulanır.").font(.footnote).foregroundStyle(Color.secondary)
             }
-            Section("İstatistiklerin") {
+            Section("Yarış") {
+                LabeledContent("Oynanan yarış", value: "\(model.multiplayer.profile?.matches ?? 0)")
+                LabeledContent("Kazanılan yarış", value: "\(model.multiplayer.profile?.wins ?? 0)")
+                LabeledContent("Kupa", value: "\(model.multiplayer.profile?.trophies ?? 0) · \(model.multiplayer.profile?.league ?? "Bronz")")
+                LabeledContent("Sikke", value: (model.multiplayer.profile?.coins ?? 0).trFormatted)
+            }
+            Section("Tek kişilik") {
                 LabeledContent("Oynanan oyun", value: "\(model.stats.value.runs)")
                 LabeledContent("Geçilen 1. etap", value: "\(model.stats.value.stage1Passes)")
                 LabeledContent("Geçilen 2. etap", value: "\(model.stats.value.stage2Passes)")
@@ -57,6 +63,7 @@ struct SettingsScreen: View {
         .scrollContentBackground(.hidden)
         .background { AppBackground() }
         .navigationTitle("Ayarlar")
+        .task { await model.multiplayer.refreshProfile() }
         .onAppear { draft = model.demo ? "İnceFikir" : nickname }
         .onChange(of: sound) { _, enabled in if !enabled { model.game?.sounds.stop() } }
     }

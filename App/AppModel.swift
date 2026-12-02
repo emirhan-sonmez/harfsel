@@ -87,6 +87,7 @@ final class AppModel {
         game?.stopTasks()
         game?.sounds.stop()
         stats.startRun()
+        UserDefaults.standard.set("solo", forKey: "lastMode")
         game = next
         next.start()
     }
@@ -110,6 +111,7 @@ final class AppModel {
     }
 
     private func startMatch(_ match: MatchInfo, origin: ContinuousClock.Instant) {
+        UserDefaults.standard.set("match", forKey: "lastMode")
         guard let bank else { return }
         let next = GameController(bank: bank, seed: match.seed, mode: .match)
         next.sounds.cosmetics = market.cosmetics
