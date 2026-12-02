@@ -80,14 +80,14 @@ class NewEngineRuleTests(unittest.TestCase):
 
         t = 10_000
         s = start(77, self.bank)
-        for _ in range(5):
+        for _ in range(3):
             t += 2_000
             s = reduce(s, RunEvent(t, "guess", s.puzzle.answer), self.bank)
         t += 1_000
         s = reduce(s, RunEvent(t, "lockGuess", s.lock.answer), self.bank)
         t += 500
         s = reduce(s, RunEvent(t, "continue"), self.bank)
-        for _ in range(5):
+        for _ in range(3):
             t += 2_000
             s = reduce(s, RunEvent(t, "guess", s.puzzle.answer), self.bank)
         t += 1_000
@@ -134,7 +134,7 @@ class NewEngineRuleTests(unittest.TestCase):
     def test_lock_clue_phase_delay_and_full_value(self):
         state = start(55, self.bank)
         t = 0
-        for _ in range(5):
+        for _ in range(3):
             t += 2_000
             state = reduce(state, RunEvent(t, "guess", state.puzzle.answer), self.bank)
         self.assertEqual(state.phase.canonical_name, "lock:1")
@@ -172,7 +172,7 @@ class BotBoardAndInvalidWordTests(unittest.TestCase):
         for i in range(15):
             seed = 30_000 + i * 313
             low = play_bot(seed=seed, skill=0.1, mode="match")
-            log = {"v": 2, "lists": digest, "seed": str(seed), "events": low["events"], "score": low["score"], "m": "match"}
+            log = {"v": 3, "lists": digest, "seed": str(seed), "events": low["events"], "score": low["score"], "m": "match"}
             check_shape(log)
             self.assertEqual(replay(log)["finalScore"], low["score"])
             for entry in low["timeline"]:

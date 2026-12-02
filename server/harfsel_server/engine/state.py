@@ -140,6 +140,10 @@ class LockWordState:
     revealed_positions: tuple[int, ...]
     current_value: int
     lockout_until_ms: int | None = None
+    clock_ms: int = 0
+    sync_ms: int = 0
+    hold_until_ms: int = 0
+    paused_ms: int = 0
 
     @staticmethod
     def create(
@@ -150,6 +154,10 @@ class LockWordState:
         revealed_positions: tuple[int, ...] = (),
         current_value: int = 0,
         lockout_until_ms: int | None = None,
+        clock_ms: int = 0,
+        sync_ms: int | None = None,
+        hold_until_ms: int = 0,
+        paused_ms: int = 0,
     ) -> "LockWordState":
         return LockWordState(
             answer=answer,
@@ -160,6 +168,10 @@ class LockWordState:
             revealed_positions=revealed_positions,
             current_value=current_value,
             lockout_until_ms=lockout_until_ms,
+            clock_ms=clock_ms,
+            sync_ms=start_time_ms if sync_ms is None else sync_ms,
+            hold_until_ms=hold_until_ms,
+            paused_ms=paused_ms,
         )
 
 

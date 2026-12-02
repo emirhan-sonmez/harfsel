@@ -109,9 +109,11 @@ extension RunEngine {
             revealOrder: revealOrder,
             revealedPositions: [],
             currentValue: maxValue,
-            lockoutUntilMs: nil
+            lockoutUntilMs: nil,
+            clockMs: -config.lockClueMs,
+            syncMs: t
         )
-        let lockDeadline = lockStartMs + lockWord.count * config.lockRevealIntervalMs
+        let lockDeadline = lockDeadlineMs(lockState, config: config)
         return RunState(
             phase: .lock(stage),
             seed: state.seed,

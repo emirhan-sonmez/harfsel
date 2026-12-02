@@ -155,7 +155,7 @@ extension RunEngine {
                 stageScores: state.stageScores,
                 kasa: state.kasa,
                 finalLevel: 0,
-                finalScore: 0,
+                finalScore: config.eliminatedKeepsKasa ? state.kasa : 0,
                 usedWords: state.usedWords,
                 deadlineMs: nil,
                 finalLadderRemainingMs: state.finalLadderRemainingMs,

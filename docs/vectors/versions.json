@@ -1,0 +1,35 @@
+[
+  {
+    "eliminatedKeepsKasa" : 0,
+    "lockHoldCapMs" : 10000,
+    "lockHoldMs" : 0,
+    "stage1Threshold" : 550,
+    "stage1WordCount" : 5,
+    "stage2Threshold" : 950,
+    "stage2WordCount" : 5,
+    "v" : 1,
+    "wordGapMs" : 0
+  },
+  {
+    "eliminatedKeepsKasa" : 0,
+    "lockHoldCapMs" : 10000,
+    "lockHoldMs" : 0,
+    "stage1Threshold" : 550,
+    "stage1WordCount" : 5,
+    "stage2Threshold" : 950,
+    "stage2WordCount" : 5,
+    "v" : 2,
+    "wordGapMs" : 1800
+  },
+  {
+    "eliminatedKeepsKasa" : 1,
+    "lockHoldCapMs" : 10000,
+    "lockHoldMs" : 800,
+    "stage1Threshold" : 330,
+    "stage1WordCount" : 3,
+    "stage2Threshold" : 570,
+    "stage2WordCount" : 3,
+    "v" : 3,
+    "wordGapMs" : 1800
+  }
+]

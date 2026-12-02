@@ -104,7 +104,7 @@ private struct GoldenVector: Codable, Equatable {
             t = event.t
         }
 
-        for i in 0..<5 {
+        for i in 0..<3 {
             let answer = state.puzzle!.answer
             if i == 0 {
                 let wrong = bank.answers(length: 4).first { $0 != answer }!
@@ -116,7 +116,7 @@ private struct GoldenVector: Codable, Equatable {
         apply(.lockGuess(t: t + 2_000, state.lock!.answer))
         apply(.continue(t: t + 500))
 
-        for i in 0..<5 {
+        for i in 0..<3 {
             let answer = state.puzzle!.answer
             if i == 1 {
                 let wrong = bank.answers(length: 5).first { $0 != answer }!
@@ -171,8 +171,6 @@ private struct GoldenVector: Codable, Equatable {
         for _ in 0..<5 {
             apply(.guess(t: t + 2_000, wrong4))
         }
-        apply(.timeout(t: state.deadlineMs!))
-        apply(.timeout(t: state.deadlineMs!))
 
         let wrongLock = String(repeating: "a", count: state.lock!.length)
         apply(.lockGuess(t: t + 1_000, wrongLock))
@@ -205,13 +203,13 @@ private struct GoldenVector: Codable, Equatable {
             t = event.t
         }
 
-        for _ in 0..<5 {
+        for _ in 0..<3 {
             apply(.guess(t: t + 3_500, state.puzzle!.answer))
         }
         apply(.lockGuess(t: t + 1_200, state.lock!.answer))
         apply(.continue(t: t + 500))
 
-        for _ in 0..<5 {
+        for _ in 0..<3 {
             apply(.guess(t: t + 4_500, state.puzzle!.answer))
         }
         apply(.lockGuess(t: t + 1_600, state.lock!.answer))

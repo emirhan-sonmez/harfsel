@@ -162,6 +162,10 @@ public struct LockWordState: Codable, Sendable, Equatable {
     public let revealedPositions: [Int]
     public let currentValue: Int
     public let lockoutUntilMs: Int?
+    public let clockMs: Int
+    public let syncMs: Int
+    public let holdUntilMs: Int
+    public let pausedMs: Int
 
     public var revealedLetters: [Character?] {
         let chars = Array(answer)
@@ -179,7 +183,11 @@ public struct LockWordState: Codable, Sendable, Equatable {
         revealOrder: [Int],
         revealedPositions: [Int] = [],
         currentValue: Int,
-        lockoutUntilMs: Int? = nil
+        lockoutUntilMs: Int? = nil,
+        clockMs: Int = 0,
+        syncMs: Int? = nil,
+        holdUntilMs: Int = 0,
+        pausedMs: Int = 0
     ) {
         self.answer = answer
         self.length = answer.count
@@ -189,6 +197,34 @@ public struct LockWordState: Codable, Sendable, Equatable {
         self.revealedPositions = revealedPositions
         self.currentValue = currentValue
         self.lockoutUntilMs = lockoutUntilMs
+        self.clockMs = clockMs
+        self.syncMs = syncMs ?? startTimeMs
+        self.holdUntilMs = holdUntilMs
+        self.pausedMs = pausedMs
+    }
+
+    public func with(
+        revealedPositions: [Int]? = nil,
+        currentValue: Int? = nil,
+        lockoutUntilMs: Int? = nil,
+        clockMs: Int? = nil,
+        syncMs: Int? = nil,
+        holdUntilMs: Int? = nil,
+        pausedMs: Int? = nil
+    ) -> LockWordState {
+        LockWordState(
+            answer: answer,
+            maxValue: maxValue,
+            startTimeMs: startTimeMs,
+            revealOrder: revealOrder,
+            revealedPositions: revealedPositions ?? self.revealedPositions,
+            currentValue: currentValue ?? self.currentValue,
+            lockoutUntilMs: lockoutUntilMs ?? self.lockoutUntilMs,
+            clockMs: clockMs ?? self.clockMs,
+            syncMs: syncMs ?? self.syncMs,
+            holdUntilMs: holdUntilMs ?? self.holdUntilMs,
+            pausedMs: pausedMs ?? self.pausedMs
+        )
     }
 }
 

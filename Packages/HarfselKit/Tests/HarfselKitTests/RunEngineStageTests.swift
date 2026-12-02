@@ -130,7 +130,7 @@ import Testing
     @Test func stageThresholdPassAndFail() {
         let bank = TestFixtures.makeBank()
 
-        var (passState, t1) = TestFixtures.advanceToLock1(seed: 33, solveCount: 4, bank: bank)
+        var (passState, t1) = TestFixtures.advanceToLock1(seed: 33, solveCount: 3, bank: bank)
         let lock1Answer = passState.lock!.answer
         t1 += 1_500
         passState = RunEngine.reduce(passState, .lockGuess(t: t1, lock1Answer), bank: bank)
@@ -145,11 +145,11 @@ import Testing
         #expect(failState.phase == .stageResult(1, false))
         failState = RunEngine.reduce(failState, .continue(t: failDeadline + 500), bank: bank)
         #expect(failState.phase == .finished(.eliminated(stage: 1)))
-        #expect(failState.finalScore == 0)
+        #expect(failState.finalScore == failState.kasa)
         #expect(failState.kasa == failState.stageScores[0])
 
         var stage2Fail = passState
-        for _ in 0..<5 {
+        for _ in 0..<3 {
             stage2Fail = RunEngine.reduce(stage2Fail, .timeout(t: stage2Fail.deadlineMs!), bank: bank)
         }
         #expect(stage2Fail.phase == .lock(2))
@@ -161,7 +161,7 @@ import Testing
             bank: bank
         )
         #expect(stage2Fail.phase == .finished(.eliminated(stage: 2)))
-        #expect(stage2Fail.finalScore == 0)
+        #expect(stage2Fail.finalScore == stage2Fail.kasa)
     }
 
     @Test func lockWordRevealTimingLockoutAndEndsAtZero() {

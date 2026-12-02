@@ -133,6 +133,8 @@ extension RunEngine {
             return handleLockGuess(state, text: text, at: event.t, config: config)
         case .lockTick:
             return handleLockTick(state, at: event.t, config: config)
+        case .lockHold:
+            return handleLockHold(state, at: event.t, config: config)
         case .start, .timeout:
             return ignoring(state)
         }

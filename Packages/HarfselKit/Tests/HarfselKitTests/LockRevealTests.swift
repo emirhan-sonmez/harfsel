@@ -7,7 +7,7 @@ import Testing
         var state = RunEngine.start(seed: 77, bank: bank)
         state = RunEngine.reduce(state, .start(t: 0), bank: bank)
         var t = 0
-        for _ in 0..<5 {
+        for _ in 0..<3 {
             t += 3_000
             state = RunEngine.reduce(state, .guess(t: t, state.puzzle!.answer), bank: bank)
         }

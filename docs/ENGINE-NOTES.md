@@ -31,7 +31,8 @@ This document records implementation choices for any areas left open in `docs/SP
 - All integer rounding uses exact integer round-half-up: `(numerator * 2 + denominator) / (denominator * 2)`.
 - **Attempt bonus and speed bonus**: Rounded separately to integers (`attemptBonus = roundHalfUp(base * percent, 100)`, `speedBonus = roundHalfUp(40 * base * clampedRemainingMs, 100 * wordTimeMs)`), keeping Stage 1–2 word score strictly equal to `stage3Score + speedBonus`.
   - For 5-letter words (base 150), attempt bonuses are: attempt 1 = 90, attempt 2 = 68 (from 67.5), attempt 3 = 45, attempt 4 = 23 (from 22.5), attempt 5 = 0.
-- **Elimination final score**: Being eliminated in Stage 1 or Stage 2 sets `finalScore = 0` while preserving `kasa = stageScores[0] + stageScores[1] + stageScores[2]` for display (so elimination never outscores failing the first Final ladder word at `K/4`).
+- **Elimination final score**: Being eliminated in Stage 1 or Stage 2 sets `finalScore = kasa` when `eliminatedKeepsKasa` (rule v3), otherwise `0` (v1, v2); `kasa = stageScores[0] + stageScores[1] + stageScores[2]` in both cases.
+- **Lock hold clock**: `LockWordState` carries `clockMs` (effective reveal clock, starts at `-lockClueMs`), `syncMs` (event time the clock was last advanced to), `holdUntilMs` and `pausedMs` (paused time counted against `lockHoldCapMs`). The deadline is `max(syncMs, holdUntilMs) + length * lockRevealIntervalMs - clockMs` and is recomputed after every lock event.
 - **Final ladder fail score**: Failing step 0 gives `roundHalfUp(kasa, 4)`; failing step 1 gives `roundHalfUp(finalLevelScore(kasa, 1), 2)`; failing step 2 gives `roundHalfUp(finalLevelScore(kasa, 2), 2)`.
 
 ### 5. Event Timestamps, Timeouts, and Phase Transitions (`RunEngine`)

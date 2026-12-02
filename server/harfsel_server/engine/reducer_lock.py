@@ -6,16 +6,45 @@ from .state import LockWordState, RunPhase, RunState
 from .text import normalize
 
 
-def refresh_lock(lock: LockWordState, t: int, config: GameConfig) -> LockWordState:
-    elapsed = max(0, t - lock.start_time_ms)
-    revealed_count = min(lock.length, elapsed // config.lock_reveal_interval_ms)
-    positions = lock.reveal_order[:revealed_count]
-    value = lock_value(lock.max_value, lock.length, revealed_count)
+def advance_lock_clock(lock: LockWordState, t: int) -> LockWordState:
+    if t <= lock.sync_ms:
+        return lock
+    paused_end = min(t, max(lock.sync_ms, lock.hold_until_ms))
     return replace(
         lock,
-        revealed_positions=positions,
-        current_value=value,
+        clock_ms=lock.clock_ms + (t - paused_end),
+        sync_ms=t,
+        paused_ms=lock.paused_ms + (paused_end - lock.sync_ms),
     )
+
+
+def refresh_lock(lock: LockWordState, t: int, config: GameConfig) -> LockWordState:
+    advanced = advance_lock_clock(lock, t)
+    revealed_count = min(
+        lock.length, max(0, advanced.clock_ms) // config.lock_reveal_interval_ms
+    )
+    positions = lock.reveal_order[:revealed_count]
+    value = lock_value(lock.max_value, lock.length, revealed_count)
+    return replace(advanced, revealed_positions=positions, current_value=value)
+
+
+def lock_deadline_ms(lock: LockWordState, config: GameConfig) -> int:
+    base = max(lock.sync_ms, lock.hold_until_ms)
+    return base + lock.length * config.lock_reveal_interval_ms - lock.clock_ms
+
+
+def apply_hold(lock: LockWordState, t: int, config: GameConfig) -> LockWordState:
+    remaining_cap = config.lock_hold_cap_ms - lock.paused_ms
+    if config.lock_hold_ms <= 0 or lock.clock_ms < 0 or remaining_cap <= 0:
+        return lock
+    return replace(lock, hold_until_ms=t + min(config.lock_hold_ms, remaining_cap))
+
+
+def handle_lock_hold(state: RunState, t: int, config: GameConfig) -> RunState:
+    if state.phase.kind != "lock" or state.lock is None:
+        return replace(state, last_feedback=("ignored",))
+    held = apply_hold(refresh_lock(state.lock, t, config), t, config)
+    return _lock_step_state(state, held, t, ("none",), config)
 
 
 def _lock_step_state(
@@ -23,11 +52,13 @@ def _lock_step_state(
     lock: LockWordState,
     t: int,
     feedback: tuple[object, ...],
+    config: GameConfig,
 ) -> RunState:
     return replace(
         state,
         puzzle=None,
         lock=lock,
+        deadline_ms=lock_deadline_ms(lock, config),
         last_event_time_ms=t,
         accepted_events=state.accepted_events + 1,
         last_feedback=feedback,
@@ -42,6 +73,7 @@ def handle_lock_tick(state: RunState, t: int, config: GameConfig) -> RunState:
         state,
         puzzle=None,
         lock=refreshed,
+        deadline_ms=lock_deadline_ms(refreshed, config),
         last_event_time_ms=t,
         accepted_events=state.accepted_events + 1,
         last_feedback=("none",),
@@ -59,11 +91,11 @@ def handle_lock_guess(
     stage_index = state.phase.value
     refreshed = refresh_lock(state.lock, t, config)
     if refreshed.lockout_until_ms is not None and t < refreshed.lockout_until_ms:
-        return _lock_step_state(state, refreshed, t, ("lockLockedOut",))
+        return _lock_step_state(state, refreshed, t, ("lockLockedOut",), config)
 
     normalized = normalize(text)
     if len(normalized) != refreshed.length:
-        return _lock_step_state(state, refreshed, t, ("invalidWord",))
+        return _lock_step_state(state, refreshed, t, ("invalidWord",), config)
 
     if normalized == refreshed.answer:
         points = refreshed.current_value
@@ -92,4 +124,4 @@ def handle_lock_guess(
         refreshed,
         lockout_until_ms=t + config.lock_wrong_guess_lockout_ms,
     )
-    return _lock_step_state(state, locked_out, t, ("wrongLock",))
+    return _lock_step_state(state, locked_out, t, ("wrongLock",), config)

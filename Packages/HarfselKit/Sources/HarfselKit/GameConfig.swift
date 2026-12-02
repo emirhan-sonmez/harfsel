@@ -30,20 +30,23 @@ public struct GameConfig: Codable, Sendable, Equatable {
     public let lockWrongGuessLockoutMs: Int
     public let lockClueMs: Int
     public let wordGapMs: Int
+    public let lockHoldMs: Int
+    public let lockHoldCapMs: Int
+    public let eliminatedKeepsKasa: Bool
 
     public static let standard = GameConfig()
 
     public init(
-        stage1WordCount: Int = 5,
+        stage1WordCount: Int = 3,
         stage1WordLength: Int = 4,
         stage1WordTimeMs: Int = 45_000,
-        stage1Threshold: Int = 550,
+        stage1Threshold: Int = 330,
         lock1Lengths: [Int] = [9, 10],
         lock1MaxValue: Int = 300,
-        stage2WordCount: Int = 5,
+        stage2WordCount: Int = 3,
         stage2WordLength: Int = 5,
         stage2WordTimeMs: Int = 60_000,
-        stage2Threshold: Int = 950,
+        stage2Threshold: Int = 570,
         lock2Lengths: [Int] = [10, 11],
         lock2MaxValue: Int = 450,
         stage3TotalTimeMs: Int = 120_000,
@@ -60,7 +63,10 @@ public struct GameConfig: Codable, Sendable, Equatable {
         lockRevealIntervalMs: Int = 1_500,
         lockWrongGuessLockoutMs: Int = 2_000,
         lockClueMs: Int = 3_000,
-        wordGapMs: Int = 1_800
+        wordGapMs: Int = 1_800,
+        lockHoldMs: Int = 800,
+        lockHoldCapMs: Int = 10_000,
+        eliminatedKeepsKasa: Bool = true
     ) {
         self.stage1WordCount = stage1WordCount
         self.stage1WordLength = stage1WordLength
@@ -89,6 +95,35 @@ public struct GameConfig: Codable, Sendable, Equatable {
         self.lockWrongGuessLockoutMs = lockWrongGuessLockoutMs
         self.lockClueMs = lockClueMs
         self.wordGapMs = wordGapMs
+        self.lockHoldMs = lockHoldMs
+        self.lockHoldCapMs = lockHoldCapMs
+        self.eliminatedKeepsKasa = eliminatedKeepsKasa
+    }
+
+    public static func forVersion(_ v: Int) -> GameConfig {
+        switch v {
+        case 1:
+            return GameConfig(
+                stage1WordCount: 5,
+                stage1Threshold: 550,
+                stage2WordCount: 5,
+                stage2Threshold: 950,
+                wordGapMs: 0,
+                lockHoldMs: 0,
+                eliminatedKeepsKasa: false
+            )
+        case 2:
+            return GameConfig(
+                stage1WordCount: 5,
+                stage1Threshold: 550,
+                stage2WordCount: 5,
+                stage2Threshold: 950,
+                lockHoldMs: 0,
+                eliminatedKeepsKasa: false
+            )
+        default:
+            return .standard
+        }
     }
 
     public func stageWordCount(stage: Int) -> Int {

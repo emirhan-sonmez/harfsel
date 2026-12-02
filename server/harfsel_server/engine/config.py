@@ -3,17 +3,17 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class GameConfig:
-    stage1_word_count: int = 5
+    stage1_word_count: int = 3
     stage1_word_length: int = 4
     stage1_word_time_ms: int = 45_000
-    stage1_threshold: int = 550
+    stage1_threshold: int = 330
     lock1_lengths: tuple[int, ...] = (9, 10)
     lock1_max_value: int = 300
 
-    stage2_word_count: int = 5
+    stage2_word_count: int = 3
     stage2_word_length: int = 5
     stage2_word_time_ms: int = 60_000
-    stage2_threshold: int = 950
+    stage2_threshold: int = 570
     lock2_lengths: tuple[int, ...] = (10, 11)
     lock2_max_value: int = 450
 
@@ -34,6 +34,9 @@ class GameConfig:
     lock_wrong_guess_lockout_ms: int = 2_000
     lock_clue_ms: int = 3_000
     word_gap_ms: int = 1_800
+    lock_hold_ms: int = 800
+    lock_hold_cap_ms: int = 10_000
+    eliminated_keeps_kasa: bool = True
 
     def stage_word_count(self, stage: int) -> int:
         return self.stage1_word_count if stage == 1 else self.stage2_word_count

@@ -66,7 +66,7 @@ class MatchModePortTests(unittest.TestCase):
         bank = bank_from_lists(pass_vec["bank"])
         state = start(123, bank, mode="match")
         for stage in (1, 2):
-            for _ in range(5):
+            for _ in range(3):
                 state = reduce(state, RunEvent(state.deadline_ms, "timeout"), bank)
             self.assertEqual(state.phase.canonical_name, f"lock:{stage}")
             state = reduce(state, RunEvent(state.deadline_ms, "timeout"), bank)
@@ -137,7 +137,7 @@ class BotTests(unittest.TestCase):
                         last_guess = ev["t"]
 
                 log = {
-                    "v": 2,
+                    "v": 3,
                     "lists": digest,
                     "seed": str(seed),
                     "events": events,
@@ -168,7 +168,7 @@ class BotTests(unittest.TestCase):
         self.assertEqual(c, d)
 
         log = {
-            "v": 2,
+            "v": 3,
             "lists": bank.lists_hash,
             "seed": "777",
             "events": c["events"],

@@ -138,7 +138,7 @@
     ]
   },
   "expect" : {
-    "finalScore" : 0,
+    "finalScore" : 180,
     "kasa" : 180,
     "phase" : "finished:eliminated:1",
     "stageScores" : [
@@ -193,34 +193,26 @@
         "t" : 62800
       },
       {
-        "e" : "timeout",
-        "t" : 109600
-      },
-      {
-        "e" : "timeout",
-        "t" : 156400
-      },
-      {
         "e" : "lockGuess",
-        "s" : "aaaaaaaaaa",
-        "t" : 157400
+        "s" : "aaaaaaaaa",
+        "t" : 63800
       },
       {
         "e" : "lockTick",
-        "t" : 159900
+        "t" : 66300
       },
       {
         "e" : "timeout",
-        "t" : 174400
+        "t" : 79300
       },
       {
         "e" : "continue",
-        "t" : 174900
+        "t" : 79800
       }
     ],
     "lists" : "9b9d7bf307f6",
-    "score" : 0,
+    "score" : 180,
     "seed" : "2002",
-    "v" : 2
+    "v" : 3
   }
 }

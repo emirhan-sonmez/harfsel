@@ -4,8 +4,8 @@ from .config import STANDARD, GameConfig
 from .reducer import reduce, start
 from .state import VALID_MODES, RunEvent, RunState
 
-CURRENT_VERSION = 2
-SUPPORTED_VERSIONS = (1, 2)
+CURRENT_VERSION = 3
+SUPPORTED_VERSIONS = (1, 2, 3)
 SIMPLE_EVENTS = frozenset(
     {
         "start",
@@ -16,6 +16,7 @@ SIMPLE_EVENTS = frozenset(
         "superAccept",
         "superDecline",
         "lockTick",
+        "lockHold",
     }
 )
 TEXT_EVENTS = frozenset({"guess", "lockGuess"})
@@ -77,9 +78,20 @@ def parse_log(log: object) -> tuple[int, tuple[RunEvent, ...]]:
 
 
 def config_for_version(version: int, config: GameConfig) -> GameConfig:
-    if version == 1 and config is STANDARD:
-        return replace(config, word_gap_ms=0)
-    return config
+    if config is not STANDARD or version not in (1, 2):
+        return config
+    legacy = replace(
+        config,
+        stage1_word_count=5,
+        stage2_word_count=5,
+        stage1_threshold=550,
+        stage2_threshold=950,
+        lock_hold_ms=0,
+        eliminated_keeps_kasa=False,
+    )
+    if version == 1:
+        return replace(legacy, word_gap_ms=0)
+    return legacy
 
 
 def state_summary(state: RunState) -> dict:
