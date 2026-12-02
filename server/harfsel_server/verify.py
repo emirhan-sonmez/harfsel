@@ -32,6 +32,10 @@ def check_shape(log):
 
 
 def verify(log, replay, lists_hash, mode=None, seed=None, max_t=None):
+    return verify_run(log, replay, lists_hash, mode, seed, max_t)[0]
+
+
+def verify_run(log, replay, lists_hash, mode=None, seed=None, max_t=None):
     check_shape(log)
     if log.get("lists") != lists_hash:
         raise Rejected("lists")
@@ -44,4 +48,4 @@ def verify(log, replay, lists_hash, mode=None, seed=None, max_t=None):
     state = replay(log)
     if not state.get("finished"):
         raise Rejected("unfinished")
-    return int(state.get("finalScore") or 0)
+    return int(state.get("finalScore") or 0), int(state.get("kasa") or 0)

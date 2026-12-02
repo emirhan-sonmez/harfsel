@@ -1,7 +1,7 @@
 import Foundation
 
 enum MultiplayerDemo {
-    static let profile = PlayerProfile(trophies: 760, coins: 1240, league: "Gümüş", matches: 28, wins: 12, bestSolo: 12480)
+    static let profile = PlayerProfile(trophies: 760, coins: 340, league: "Gümüş", matches: 28, wins: 12, bestSolo: 12480)
     static let players = [
         MatchPlayer(slot: 0, nickname: "İnceFikir", trophies: 760, league: "Gümüş", bot: false),
         MatchPlayer(slot: 1, nickname: "MaviDefter", trophies: 840, league: "Altın", bot: false),
@@ -12,7 +12,7 @@ enum MultiplayerDemo {
         MatchStanding(slot: 0, nickname: "İnceFikir", score: 4120, rank: 1, bot: false),
         MatchStanding(slot: 1, nickname: "MaviDefter", score: 3680, rank: 2, bot: false),
         MatchStanding(slot: 2, nickname: "KelimeGezgini", score: 3240, rank: 3, bot: true)
-    ], you: MatchReward(rank: 1, trophiesDelta: 30, coinsDelta: 122, trophies: 790, coins: 1362, league: "Gümüş"))
+    ], you: MatchReward(rank: 1, trophiesDelta: 30, coinsDelta: 41, trophies: 790, coins: 381, league: "Gümüş"))
 }
 
 extension MatchmakingStore {

@@ -1,18 +1,23 @@
 LEAGUES = (("Elmas", 1500), ("Altın", 800), ("Gümüş", 300), ("Bronz", 0))
 TROPHY_DELTA = {1: 30, 2: 10, 3: -12}
-PLACEMENT_COINS = {1: 40, 2: 20, 3: 10}
+COIN_POINTS = 100
+COIN_CAP = 100
 
 
 def league(trophies):
     return next(name for name, floor in LEAGUES if trophies >= floor)
 
 
+def coins_for(points):
+    return min(COIN_CAP, max(0, points) // COIN_POINTS)
+
+
 def match_coins(score, rank):
-    return max(0, score) // 50 + PLACEMENT_COINS.get(rank, 0)
+    return coins_for(score)
 
 
-def solo_coins(score):
-    return max(0, score) // 100
+def solo_coins(final_score, kasa):
+    return coins_for(final_score if final_score > 0 else kasa)
 
 
 def trophy_change(current, rank):

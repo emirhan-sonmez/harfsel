@@ -17,7 +17,7 @@ from .mp import Matchmaker
 from .profiles import Profiles
 from .ratelimit import RateLimiter
 from .store import Store
-from .verify import Rejected, verify
+from .verify import Rejected, verify_run
 
 MAX_BODY = 256 * 1024
 PAGES = Path(__file__).parent / "pages"
@@ -67,14 +67,14 @@ def handle_run(ctx, body, ip):
         return 422, {"accepted": False, "reason": "nickname"}
     log = body.get("log")
     try:
-        score = verify(log, ctx.replay, ctx.lists_hash)
+        score, kasa = verify_run(log, ctx.replay, ctx.lists_hash)
     except Rejected as exc:
         return 422, {"accepted": False, "reason": str(exc), "score": 0}
     except Exception:
         return 422, {"accepted": False, "reason": "replay", "score": 0}
     ctx.store.upsert_device(device, name)
     score, inserted = ctx.store.add_run(device, score, log)
-    coins = rewards.solo_coins(score) if inserted else 0
+    coins = rewards.solo_coins(score, kasa) if inserted else 0
     profile = ctx.profiles.add_solo(device, score, coins) if inserted else ctx.profiles.get(device)
     return 200, {"accepted": True, "score": score, "rank": ctx.store.rank_of(device, "all"), "coinsDelta": coins, "coins": profile["coins"]}
 

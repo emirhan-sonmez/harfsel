@@ -20,7 +20,7 @@ class Clock:
 
 
 def fake_replay(log):
-    return {"finished": True, "finalScore": int(log.get("score", 0))}
+    return {"finished": True, "finalScore": int(log.get("score", 0)), "kasa": int(log.get("kasa", 0))}
 
 
 def fake_bot(seed, skill, mode, bot_seed):
@@ -102,7 +102,7 @@ class MultiplayerTest(unittest.TestCase):
         self.assertEqual(result["state"], "final")
         self.assertEqual(result["you"]["rank"], 1)
         self.assertEqual(result["you"]["trophiesDelta"], 30)
-        self.assertEqual(result["you"]["coinsDelta"], 2500 // 50 + 40)
+        self.assertEqual(result["you"]["coinsDelta"], 25)
         again = self.get("/v1/mp/result", {"matchId": match["matchId"], "deviceId": device})[1]
         self.assertEqual(again["you"]["trophies"], 30)
         profile = self.get("/v1/profile", {"deviceId": device})[1]
@@ -138,6 +138,16 @@ class MultiplayerTest(unittest.TestCase):
         self.assertEqual((body["coinsDelta"], body["coins"]), (12, 12))
         status, body = handle_run(self.ctx, {"deviceId": device, "nickname": "Ayşe", "log": log}, "1.2.3.4")
         self.assertEqual((body["coinsDelta"], body["coins"]), (0, 12))
+
+    def test_eliminated_run_pays_coins_from_kasa_and_big_scores_are_capped(self):
+        device = str(uuid.uuid4())
+        events = [{"t": 0, "e": "start"}, {"t": 1000, "e": "guess", "s": "kale"}]
+        eliminated = {"v": 1, "lists": LISTS, "seed": "78", "events": events, "score": 0, "kasa": 480}
+        body = handle_run(self.ctx, {"deviceId": device, "nickname": "Ayşe", "log": eliminated}, "1.2.3.4")[1]
+        self.assertEqual((body["score"], body["coinsDelta"]), (0, 4))
+        huge = {"v": 1, "lists": LISTS, "seed": "79", "events": events, "score": 64000, "kasa": 8000}
+        body = handle_run(self.ctx, {"deviceId": device, "nickname": "Ayşe", "log": huge}, "1.2.3.4")[1]
+        self.assertEqual((body["coinsDelta"], body["coins"]), (100, 104))
 
     def test_rewards_helpers(self):
         self.assertEqual(rewards.league(299), "Bronz")
