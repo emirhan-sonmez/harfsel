@@ -2,7 +2,6 @@ adaletsizlik
 ambalajlamak
 ameliyathane
 ansiklopedik
-aslanpençesi
 astrofizikçi
 ağırbaşlılık
 bayramlaşmak
@@ -42,14 +41,12 @@ gençleştirme
 gerçekleşmek
 girişimcilik
 görüntülemek
-gündüzsefası
 güvenilirlik
 güçlendirmek
 hakkaniyetli
 hareketlilik
 havalandırma
 hediyeleşmek
-hemşirecilik
 hissettirmek
 hoşnutsuzluk
 hızlandırmak
@@ -75,7 +72,6 @@ kaybettirmek
 kaynaştırmak
 kayınbirader
 kerestecilik
-kilometrelik
 koleksiyoncu
 komplikasyon
 koordinasyon
@@ -91,8 +87,6 @@ matematiksel
 medeniyetsiz
 mektuplaşmak
 meteorolojik
-metrekarelik
-milimetrelik
 minnettarlık
 motosikletçi
 multivitamin
@@ -117,7 +111,6 @@ rastlantısal
 refakatçilik
 renklendirme
 resepsiyoncu
-röntgenlemek
 sabahyıldızı
 saflaştırmak
 sallandırmak
@@ -164,7 +157,6 @@ yüzleştirmek
 zenginleşmek
 zincirlenmek
 zımparalamak
-çamaşırcılık
 çarpıştırmak
 çılgınlaşmak
 üniversiteli
