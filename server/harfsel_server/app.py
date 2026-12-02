@@ -75,8 +75,10 @@ def handle_run(ctx, body, ip):
     try:
         score, kasa = verify_run(log, ctx.replay, ctx.lists_hash)
     except Rejected as exc:
+        sys.stderr.write("run rejected: %s\n" % exc)
         return 422, {"accepted": False, "reason": str(exc), "score": 0}
-    except Exception:
+    except Exception as exc:
+        sys.stderr.write("run replay error: %r\n" % exc)
         return 422, {"accepted": False, "reason": "replay", "score": 0}
     ctx.store.upsert_device(device, name)
     score, inserted = ctx.store.add_run(device, score, log)

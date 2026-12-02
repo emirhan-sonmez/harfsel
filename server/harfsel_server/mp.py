@@ -1,3 +1,4 @@
+import sys
 import secrets
 import threading
 
@@ -187,6 +188,7 @@ class Matchmaker:
             reason = None
         except Exception as exc:
             score, reason = 0, str(exc) or "replay"
+            sys.stderr.write("match finish rejected: %s\n" % reason)
         with self.lock:
             if player.score is None:
                 player.score = score
