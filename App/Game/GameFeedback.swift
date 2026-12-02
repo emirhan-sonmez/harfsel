@@ -32,6 +32,7 @@ extension GameController {
             message = "Bu değil. 2 saniye sonra yeniden dene."
             invalidTrigger += 1
             sounds.play(.wrong)
+            resetInput()
         case .lockLockedOut:
             message = "Biraz bekle, sonra yeniden dene."
         case .wordSolved(let points):

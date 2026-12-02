@@ -98,6 +98,10 @@ final class GameController {
 
     func submit() {
         guard acceptsInput else { return }
+        if let lock = state.lock {
+            let revealed = lock.revealedLetters
+            input = input.enumerated().map { index, letter in letter ?? (revealed.indices.contains(index) ? revealed[index] : nil) }
+        }
         guard input.allSatisfy({ $0 != nil }) else {
             message = "Tüm harfleri tamamla."
             invalidTrigger += 1
