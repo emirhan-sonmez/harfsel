@@ -1,0 +1,265 @@
+{
+  "bank" : {
+    "answer-4.txt" : [
+      "ağaç",
+      "anne",
+      "baba",
+      "çatı",
+      "elma",
+      "gemi",
+      "hava",
+      "ışık",
+      "iğne",
+      "kale",
+      "kedi",
+      "masa",
+      "mavi",
+      "okul",
+      "para",
+      "saat",
+      "şaka",
+      "taze"
+    ],
+    "answer-5.txt" : [
+      "anane",
+      "bahçe",
+      "çanta",
+      "deniz",
+      "ekmek",
+      "fırın",
+      "güneş",
+      "haber",
+      "ırmak",
+      "insan",
+      "kalem",
+      "kitap",
+      "limon",
+      "masal",
+      "nehir",
+      "orman",
+      "pazar",
+      "sabah"
+    ],
+    "answer-6.txt" : [
+      "bardak",
+      "defter",
+      "fındık",
+      "gözlük",
+      "hayvan",
+      "makine"
+    ],
+    "answer-7.txt" : [
+      "arkadaş",
+      "bilgili",
+      "çalışma",
+      "düşünce",
+      "gelecek",
+      "merhaba",
+      "öğrenci",
+      "pencere"
+    ],
+    "lock-10.txt" : [
+      "bilgisayar",
+      "cumhuriyet",
+      "üniversite"
+    ],
+    "lock-11.txt" : [
+      "çalışkanlık",
+      "haberleşmek",
+      "kütüphaneci",
+      "öğretmenlik"
+    ],
+    "lock-9.txt" : [
+      "başlangıç",
+      "karadeniz",
+      "kütüphane"
+    ],
+    "valid-4.txt" : [
+      "ağaç",
+      "anne",
+      "baba",
+      "çatı",
+      "elma",
+      "gemi",
+      "hava",
+      "ışık",
+      "iğne",
+      "kale",
+      "kasa",
+      "kedi",
+      "masa",
+      "mavi",
+      "okul",
+      "para",
+      "saat",
+      "şaka",
+      "taze"
+    ],
+    "valid-5.txt" : [
+      "anane",
+      "bahçe",
+      "bilet",
+      "çanta",
+      "deniz",
+      "ekmek",
+      "fırın",
+      "güneş",
+      "haber",
+      "ırmak",
+      "insan",
+      "kader",
+      "kalem",
+      "kekek",
+      "kitap",
+      "limon",
+      "masal",
+      "nehir",
+      "orman",
+      "pazar",
+      "sabah"
+    ],
+    "valid-6.txt" : [
+      "bardak",
+      "defter",
+      "fındık",
+      "gözlük",
+      "hayvan",
+      "makine"
+    ],
+    "valid-7.txt" : [
+      "arkadaş",
+      "bilgili",
+      "çalışma",
+      "düşünce",
+      "gelecek",
+      "merhaba",
+      "öğrenci",
+      "pencere"
+    ]
+  },
+  "expect" : {
+    "finalScore" : 11172,
+    "kasa" : 2793,
+    "phase" : "finished:superWon",
+    "stageScores" : [
+      893,
+      1340,
+      560
+    ]
+  },
+  "log" : {
+    "events" : [
+      {
+        "e" : "start",
+        "t" : 0
+      },
+      {
+        "e" : "guess",
+        "s" : "ağaç",
+        "t" : 3500
+      },
+      {
+        "e" : "guess",
+        "s" : "okul",
+        "t" : 7000
+      },
+      {
+        "e" : "guess",
+        "s" : "hava",
+        "t" : 10500
+      },
+      {
+        "e" : "lockGuess",
+        "s" : "üniversite",
+        "t" : 11700
+      },
+      {
+        "e" : "continue",
+        "t" : 12200
+      },
+      {
+        "e" : "guess",
+        "s" : "kitap",
+        "t" : 16700
+      },
+      {
+        "e" : "guess",
+        "s" : "limon",
+        "t" : 21200
+      },
+      {
+        "e" : "guess",
+        "s" : "güneş",
+        "t" : 25700
+      },
+      {
+        "e" : "lockGuess",
+        "s" : "çalışkanlık",
+        "t" : 27300
+      },
+      {
+        "e" : "continue",
+        "t" : 27800
+      },
+      {
+        "e" : "guess",
+        "s" : "şaka",
+        "t" : 32800
+      },
+      {
+        "e" : "guess",
+        "s" : "pazar",
+        "t" : 37800
+      },
+      {
+        "e" : "guess",
+        "s" : "para",
+        "t" : 42800
+      },
+      {
+        "e" : "timeout",
+        "t" : 147800
+      },
+      {
+        "e" : "continue",
+        "t" : 148300
+      },
+      {
+        "e" : "guess",
+        "s" : "baba",
+        "t" : 154300
+      },
+      {
+        "e" : "continue",
+        "t" : 155300
+      },
+      {
+        "e" : "guess",
+        "s" : "orman",
+        "t" : 162300
+      },
+      {
+        "e" : "continue",
+        "t" : 163300
+      },
+      {
+        "e" : "guess",
+        "s" : "hayvan",
+        "t" : 171300
+      },
+      {
+        "e" : "superAccept",
+        "t" : 172300
+      },
+      {
+        "e" : "guess",
+        "s" : "pencere",
+        "t" : 184300
+      }
+    ],
+    "lists" : "9b9d7bf307f6",
+    "score" : 11172,
+    "seed" : "3003",
+    "v" : 3
+  }
+}

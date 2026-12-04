@@ -12,6 +12,10 @@ let package = Package(
             name: "HarfselKit",
             resources: [.copy("Resources/words")]
         ),
+        .executableTarget(
+            name: "BalanceSim",
+            dependencies: ["HarfselKit"]
+        ),
         .testTarget(
             name: "HarfselKitTests",
             dependencies: ["HarfselKit"]

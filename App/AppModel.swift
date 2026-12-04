@@ -1,0 +1,146 @@
+import SwiftUI
+import Observation
+import HarfselKit
+
+enum AppRoute: Hashable {
+    case howto, leaderboard, settings, about, market
+}
+
+@MainActor
+@Observable
+final class AppModel {
+    let demo: Bool
+    let demoScreen: String
+    let stats: StatsStore
+    let leaderboard: LeaderboardStore
+    let multiplayer: MatchmakingStore
+    let market: MarketStore
+    var game: GameController?
+    var path: [AppRoute] = []
+    var bankError: String?
+    private var bank: WordBank?
+    @ObservationIgnored private var backgroundAt: ContinuousClock.Instant?
+
+    init() {
+        let arguments = ProcessInfo.processInfo.arguments
+        demo = arguments.contains("-demo")
+        if let index = arguments.firstIndex(of: "-screen"), arguments.indices.contains(index + 1) {
+            demoScreen = arguments[index + 1]
+        } else { demoScreen = "home" }
+        stats = StatsStore(demo: demo)
+        leaderboard = LeaderboardStore(demo: demo)
+        multiplayer = MatchmakingStore(demo: demo)
+        market = MarketStore(demo: demo)
+        if demo, let index = arguments.firstIndex(of: "-theme"), arguments.indices.contains(index + 1) {
+            market.demoTheme(arguments[index + 1])
+        }
+        if demo {
+            bank = DemoRun.bank
+            switch demoScreen {
+            case "home": break
+            case "market", "market-frames": path = [.market]
+            case "howto": path = [.howto]
+            case "leaderboard": path = [.leaderboard]
+            case "settings": path = [.settings]
+            case "about": path = [.about]
+            case "lobby", "countdown", "match", "match-result":
+                multiplayer.configureDemo(screen: demoScreen)
+                if demoScreen != "lobby" {
+                    game = GameController(bank: DemoRun.bank, demo: DemoRun.make(screen: demoScreen))
+                    if demoScreen == "countdown" { game?.hasStarted = false }
+                }
+            default: game = GameController(bank: DemoRun.bank, demo: DemoRun.make(screen: demoScreen))
+            }
+        } else { loadBank() }
+        game?.sounds.cosmetics = market.cosmetics
+        multiplayer.onProfile = { [weak self] profile in await self?.market.profileUpdated(profile) }
+        multiplayer.onMatch = { [weak self] match, origin in self?.startMatch(match, origin: origin) }
+    }
+
+    func loadBank() {
+        do {
+            let loaded = try WordBank.bundled()
+            guard loaded.supportsStandardRun else { throw WordBankError.noWordListsFound }
+            bank = loaded
+            bankError = nil
+        } catch {
+            bank = nil
+            bankError = "Kelime listeleri yüklenemedi"
+        }
+    }
+
+    func play() {
+        if demo {
+            game = GameController(bank: DemoRun.bank, demo: DemoRun.make(screen: "stage1"))
+            game?.sounds.cosmetics = market.cosmetics
+            return
+        }
+        guard let bank else { loadBank(); return }
+        let next = GameController(bank: bank)
+        next.sounds.cosmetics = market.cosmetics
+        next.onFinish = { [weak self] finished in
+            self?.stats.record(score: finished.score)
+        }
+        next.onMilestone = { [weak self] stages, reachedFinal in
+            self?.stats.recordMilestones(stages: stages, reachedFinal: reachedFinal)
+        }
+        game?.stopTasks()
+        game?.sounds.stop()
+        stats.startRun()
+        UserDefaults.standard.set("solo", forKey: "lastMode")
+        game = next
+        next.start()
+    }
+
+    func home() {
+        game?.forfeit()
+        game?.stopTasks()
+        game?.sounds.stop()
+        game = nil
+        multiplayer.dismiss()
+    }
+
+    func race(nickname: String) {
+        guard demo || bank != nil else { loadBank(); return }
+        guard !multiplayer.joining, !multiplayer.leaving else { return }
+        game?.stopTasks()
+        game?.sounds.stop()
+        multiplayer.presented = true
+        game = nil
+        Task { await multiplayer.join(nickname: nickname) }
+    }
+
+    private func startMatch(_ match: MatchInfo, origin: ContinuousClock.Instant) {
+        UserDefaults.standard.set("match", forKey: "lastMode")
+        guard let bank else { return }
+        let next = GameController(bank: bank, seed: match.seed, mode: .match)
+        next.sounds.cosmetics = market.cosmetics
+        next.onFinish = { [weak self] game in self?.multiplayer.finish(game) }
+        game?.stopTasks()
+        game?.sounds.stop()
+        game = next
+        next.start(origin: origin)
+        if let backgroundAt {
+            next.enterBackground()
+            next.backgroundAt = backgroundAt
+        }
+        multiplayer.track(next)
+    }
+
+    func sceneChanged(_ phase: ScenePhase) {
+        guard !demo else { return }
+        if phase == .background {
+            backgroundAt = .now
+            game?.enterBackground()
+        }
+        if phase == .active {
+            backgroundAt = nil
+            stats.reloadIfNeeded()
+            leaderboard.reloadIfNeeded()
+            multiplayer.activate()
+            game?.enterForeground()
+            Task { await leaderboard.retryPending() }
+            Task { await multiplayer.refreshProfile() }
+        }
+    }
+}

@@ -1,0 +1,268 @@
+{
+  "bank" : {
+    "answer-4.txt" : [
+      "ağaç",
+      "anne",
+      "baba",
+      "çatı",
+      "elma",
+      "gemi",
+      "hava",
+      "ışık",
+      "iğne",
+      "kale",
+      "kedi",
+      "masa",
+      "mavi",
+      "okul",
+      "para",
+      "saat",
+      "şaka",
+      "taze"
+    ],
+    "answer-5.txt" : [
+      "anane",
+      "bahçe",
+      "çanta",
+      "deniz",
+      "ekmek",
+      "fırın",
+      "güneş",
+      "haber",
+      "ırmak",
+      "insan",
+      "kalem",
+      "kitap",
+      "limon",
+      "masal",
+      "nehir",
+      "orman",
+      "pazar",
+      "sabah"
+    ],
+    "answer-6.txt" : [
+      "bardak",
+      "defter",
+      "fındık",
+      "gözlük",
+      "hayvan",
+      "makine"
+    ],
+    "answer-7.txt" : [
+      "arkadaş",
+      "bilgili",
+      "çalışma",
+      "düşünce",
+      "gelecek",
+      "merhaba",
+      "öğrenci",
+      "pencere"
+    ],
+    "lock-10.txt" : [
+      "bilgisayar",
+      "cumhuriyet",
+      "üniversite"
+    ],
+    "lock-11.txt" : [
+      "çalışkanlık",
+      "haberleşmek",
+      "kütüphaneci",
+      "öğretmenlik"
+    ],
+    "lock-9.txt" : [
+      "başlangıç",
+      "karadeniz",
+      "kütüphane"
+    ],
+    "valid-4.txt" : [
+      "ağaç",
+      "anne",
+      "baba",
+      "çatı",
+      "elma",
+      "gemi",
+      "hava",
+      "ışık",
+      "iğne",
+      "kale",
+      "kasa",
+      "kedi",
+      "masa",
+      "mavi",
+      "okul",
+      "para",
+      "saat",
+      "şaka",
+      "taze"
+    ],
+    "valid-5.txt" : [
+      "anane",
+      "bahçe",
+      "bilet",
+      "çanta",
+      "deniz",
+      "ekmek",
+      "fırın",
+      "güneş",
+      "haber",
+      "ırmak",
+      "insan",
+      "kader",
+      "kalem",
+      "kekek",
+      "kitap",
+      "limon",
+      "masal",
+      "nehir",
+      "orman",
+      "pazar",
+      "sabah"
+    ],
+    "valid-6.txt" : [
+      "bardak",
+      "defter",
+      "fındık",
+      "gözlük",
+      "hayvan",
+      "makine"
+    ],
+    "valid-7.txt" : [
+      "arkadaş",
+      "bilgili",
+      "çalışma",
+      "düşünce",
+      "gelecek",
+      "merhaba",
+      "öğrenci",
+      "pencere"
+    ]
+  },
+  "expect" : {
+    "finalScore" : 2414,
+    "kasa" : 2414,
+    "phase" : "finished:banked:1",
+    "stageScores" : [
+      875,
+      1219,
+      320
+    ]
+  },
+  "log" : {
+    "events" : [
+      {
+        "e" : "start",
+        "t" : 0
+      },
+      {
+        "e" : "guess",
+        "s" : "ağaç",
+        "t" : 3000
+      },
+      {
+        "e" : "guess",
+        "s" : "şaka",
+        "t" : 7000
+      },
+      {
+        "e" : "guess",
+        "s" : "ışık",
+        "t" : 11000
+      },
+      {
+        "e" : "guess",
+        "s" : "gemi",
+        "t" : 15000
+      },
+      {
+        "e" : "lockTick",
+        "t" : 16500
+      },
+      {
+        "e" : "lockGuess",
+        "s" : "bilgisayar",
+        "t" : 18500
+      },
+      {
+        "e" : "continue",
+        "t" : 19000
+      },
+      {
+        "e" : "guess",
+        "s" : "ırmak",
+        "t" : 25000
+      },
+      {
+        "e" : "guess",
+        "s" : "anane",
+        "t" : 30000
+      },
+      {
+        "e" : "guess",
+        "s" : "kalem",
+        "t" : 36000
+      },
+      {
+        "e" : "guess",
+        "s" : "kitap",
+        "t" : 42000
+      },
+      {
+        "e" : "lockTick",
+        "t" : 45000
+      },
+      {
+        "e" : "lockGuess",
+        "s" : "üniversite",
+        "t" : 48500
+      },
+      {
+        "e" : "continue",
+        "t" : 49000
+      },
+      {
+        "e" : "guess",
+        "s" : "çatı",
+        "t" : 53000
+      },
+      {
+        "e" : "skip",
+        "t" : 56000
+      },
+      {
+        "e" : "guess",
+        "s" : "mavi",
+        "t" : 61000
+      },
+      {
+        "e" : "timeout",
+        "t" : 164000
+      },
+      {
+        "e" : "continue",
+        "t" : 164500
+      },
+      {
+        "e" : "guess",
+        "s" : "taze",
+        "t" : 172500
+      },
+      {
+        "e" : "continue",
+        "t" : 173500
+      },
+      {
+        "e" : "guess",
+        "s" : "orman",
+        "t" : 182500
+      },
+      {
+        "e" : "bank",
+        "t" : 183500
+      }
+    ],
+    "lists" : "9b9d7bf307f6",
+    "score" : 2414,
+    "seed" : "1001",
+    "v" : 3
+  }
+}

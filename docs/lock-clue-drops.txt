@@ -1,0 +1,8 @@
+aslanpençesi	obscure herbal plant name rarely known in everyday speech
+gündüzsefası	obscure flower name rarely known in everyday speech
+hemşirecilik	nonstandard/awkward derivation (standard word for nursing is hemşirelik)
+kilometrelik	productive measurement modifier; base unit kilometre is already in lock-9.txt
+metrekarelik	productive measurement modifier; base unit metrekare is already in lock-9.txt
+milimetrelik	productive measurement modifier; base unit milimetre is already in lock-9.txt
+röntgenlemek	strong colloquial voyeurism connotation; not family friendly
+çamaşırcılık	archaic/rare occupation term; çamaşırhane is already in lock-11.txt

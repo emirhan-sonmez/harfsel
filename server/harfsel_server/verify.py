@@ -8,7 +8,7 @@ class Rejected(Exception):
 
 
 def check_shape(log):
-    if not isinstance(log, dict) or log.get("v") != 1:
+    if not isinstance(log, dict) or log.get("v") not in (1, 2, 3):
         raise Rejected("version")
     events = log.get("events")
     if not isinstance(events, list) or not 0 < len(events) <= MAX_EVENTS:
@@ -31,11 +31,21 @@ def check_shape(log):
             last_guess = event["t"]
 
 
-def verify(log, replay, lists_hash):
+def verify(log, replay, lists_hash, mode=None, seed=None, max_t=None):
+    return verify_run(log, replay, lists_hash, mode, seed, max_t)[0]
+
+
+def verify_run(log, replay, lists_hash, mode=None, seed=None, max_t=None):
     check_shape(log)
     if log.get("lists") != lists_hash:
         raise Rejected("lists")
+    if ({"solo": None}.get(log.get("m"), log.get("m")) or None) != mode:
+        raise Rejected("mode")
+    if seed is not None and int(log["seed"]) != seed:
+        raise Rejected("seed")
+    if max_t is not None and log["events"][-1]["t"] > max_t:
+        raise Rejected("time")
     state = replay(log)
     if not state.get("finished"):
         raise Rejected("unfinished")
-    return int(state.get("finalScore") or 0)
+    return int(state.get("finalScore") or 0), int(state.get("kasa") or 0)

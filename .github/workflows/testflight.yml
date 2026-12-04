@@ -5,12 +5,12 @@ on:
     branches-ignore: [main]
   workflow_dispatch:
 
-concurrency:
-  group: testflight-${{ github.ref }}
-  cancel-in-progress: false
 
 jobs:
   beta:
+    concurrency:
+      group: testflight-${{ github.ref }}
+      cancel-in-progress: false
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[testflight]') }}
     runs-on: ${{ vars.IOS_RUNNER || 'macos-15' }}
     timeout-minutes: 45

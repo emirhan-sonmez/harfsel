@@ -57,7 +57,7 @@ def pick(kind, preferred):
     return ""
 
 iphone = pick("iPhone", "Pro Max")
-ipad = pick("iPad", "Pro")
+ipad = pick("iPad", "13-inch")
 if not iphone or not ipad:
     sys.stderr.write("Could not find available iPhone and iPad simulators.\n")
     sys.exit(1)
@@ -65,7 +65,7 @@ print(iphone, ipad)
 '
 )
 
-SCREENS="${HARFSEL_SCREENS:-home howto stage1 stage1-hints lock stage2 transition stage3 final final-choice result leaderboard settings about}"
+SCREENS="${HARFSEL_SCREENS:-home market market-frames lobby countdown match match-result howto stage1 stage1-hints lock stage2 transition stage3 final final-choice result leaderboard settings about}"
 
 capture_device() {
   local label="$1"
@@ -81,6 +81,9 @@ capture_device() {
       sleep 4
       xcrun simctl io "$udid" screenshot --type=png "$OUT_DIR/${label}-${screen}-${mode}.png" >/dev/null
     done
+    xcrun simctl launch --terminate-running-process "$udid" "$BUNDLE_ID" -demo -screen stage1 -theme tiles.wood >/dev/null
+    sleep 4
+    xcrun simctl io "$udid" screenshot --type=png "$OUT_DIR/${label}-stage1-wood-${mode}.png" >/dev/null
   done
   xcrun simctl shutdown "$udid" >/dev/null 2>&1 || true
 }

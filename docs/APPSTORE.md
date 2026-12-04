@@ -23,18 +23,15 @@
 
 ## App Privacy (Veri gizliliği)
 - "Veri topluyor musunuz?" sorusunun cevabı: Evet
-  - **Tanımlayıcılar > Kullanıcı kimliği**
+  - **Tanımlayıcılar > Kullanıcı kimliği** (rastgele uygulama kimliği + takma ad)
     - Amaç: Uygulama işlevselliği
-    - Kimliğinize bağlı mı: Hayır
+    - Kimliğinize bağlı mı: Evet. Kimlik kalıcı olduğu için Apple'ın tanımına göre bağlı sayılıyor.
     - Takip için mi: Hayır
-  - **Kullanım verileri > Ürün etkileşimi** (oyun hamle kaydı)
+  - **Kullanıcı içeriği > Oyun içeriği** (hamle kaydı ve skor)
     - Amaç: Uygulama işlevselliği
-    - Kimliğinize bağlı mı: Hayır
+    - Kimliğinize bağlı mı: Evet
     - Takip için mi: Hayır
-  - **Diğer veriler > Diğer** (takma ad, skor)
-    - Amaç: Uygulama işlevselliği
-    - Kimliğinize bağlı mı: Hayır
-    - Takip için mi: Hayır
+- Uygulamadaki gizlilik bildirimi (`PrivacyInfo.xcprivacy`) de bu iki türle aynı.
 
 ## Açıklama (TR)
 ```
@@ -67,7 +64,7 @@ Her oyunda kelimeler rastgele seçilir. Ne kadar hızlı ve ne kadar az denemede
 
 ## İnceleme notları (App Review)
 ```
-Harfsel is a Turkish word guessing game. No login is required. The leaderboard uses a random anonymous ID and a user-chosen nickname, filtered with a profanity list. Every leaderboard row has a "Bildir" (Report) button and reported names are hidden automatically. Nicknames can be changed in Settings. No ads, no tracking, no purchases.
+Harfsel is a Turkish word guessing game. No login is required. The leaderboard uses a random anonymous ID and a user-chosen nickname, filtered with a profanity list. Every leaderboard row has a "..." menu with "Uygunsuz adı bildir" (Report) and "Bu adı gizle" (Hide); reported names are hidden automatically after review thresholds. Nicknames can be changed in Settings. No ads, no tracking, no purchases.
 ```
 
 ## Ekran görüntüleri
