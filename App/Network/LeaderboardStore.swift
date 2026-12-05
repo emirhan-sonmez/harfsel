@@ -30,6 +30,7 @@ final class LeaderboardStore {
     private var submittedLoaded = false
     private var blockedLoaded = false
     private var needsRetry = false
+    @ObservationIgnored var onSelfPlayerId: (@MainActor (String) -> Void)?
     @ObservationIgnored private let monitor = NWPathMonitor()
 
     init(demo: Bool) {
@@ -100,6 +101,7 @@ final class LeaderboardStore {
             let response = try await api.leaderboard(period: period, deviceID: queryDeviceID)
             guard requestID == token else { return }
             board = response
+            if let pid = response.selfPlayerId { onSelfPlayerId?(pid) }
             try? LocalFiles.write(response, to: filename)
         } catch {
             guard requestID == token else { return }
@@ -220,25 +222,30 @@ final class LeaderboardStore {
         }
     }
 
-    func report(_ nickname: String) async -> String {
-        guard !demo else { return "Demo listesinde bildirim gönderilmez." }
+    func deleteServerData() async throws {
         reloadIfNeeded()
-        guard let deviceID else { return "Cihaz kimliğine erişilemiyor." }
-        do {
-            try await api.report(nickname: nickname, deviceID: deviceID)
-            block(nickname)
-            return "Bildirimin alındı. Bu takma ad cihazında gizlendi."
-        } catch {
-            return "Bildirim gönderilemedi. Bağlantını kontrol edip yeniden dene."
-        }
+        guard let deviceID else { throw APIError.configuration }
+        try await api.deleteAccount(deviceID: deviceID)
     }
 
-    func block(_ nickname: String) {
-        guard !demo else { return }
-        reloadIfNeeded()
-        guard blockedLoaded, !blockedNames.contains(nickname) else { return }
-        blockedNames.append(nickname)
-        try? LocalFiles.write(blockedNames, to: "blocked-names.json")
+    func reset(deviceID: String?) {
+        requestID = UUID()
+        board = nil
+        loading = false
+        offline = false
+        boardMessage = nil
+        submissionMessage = nil
+        submissionStatuses = [:]
+        pending = []
+        submittedIDs = []
+        blockedNames = []
+        coinsEarned = [:]
+        sending = false
+        needsRetry = false
+        self.deviceID = deviceID
+        pendingLoaded = true
+        submittedLoaded = true
+        blockedLoaded = true
     }
 
     func unblockAll() {
@@ -260,18 +267,18 @@ final class LeaderboardStore {
         pending = updated
     }
 
-    private static let demoBoard = LeaderboardResponse(entries: [
-        LeaderboardEntry(rank: 1, nickname: "KelimeGezgini", score: 14820),
-        LeaderboardEntry(rank: 2, nickname: "MaviDefter", score: 13640),
-        LeaderboardEntry(rank: 3, nickname: "İnceFikir", score: 12480),
-        LeaderboardEntry(rank: 4, nickname: "BirHarfDaha", score: 11260),
-        LeaderboardEntry(rank: 5, nickname: "SözcükBahçesi", score: 10840),
-        LeaderboardEntry(rank: 6, nickname: "AkşamÇayı", score: 9720)
+    private static let demoBoard = LeaderboardResponse(selfPlayerId: "demo-self", entries: [
+        LeaderboardEntry(playerId: "demo-1", rank: 1, nickname: "KelimeGezgini", score: 14820),
+        LeaderboardEntry(playerId: "demo-2", rank: 2, nickname: "MaviDefter", score: 13640),
+        LeaderboardEntry(playerId: "demo-self", rank: 3, nickname: "İnceFikir", score: 12480),
+        LeaderboardEntry(playerId: "demo-4", rank: 4, nickname: "BirHarfDaha", score: 11260),
+        LeaderboardEntry(playerId: "demo-5", rank: 5, nickname: "SözcükBahçesi", score: 10840),
+        LeaderboardEntry(playerId: "demo-6", rank: 6, nickname: "AkşamÇayı", score: 9720)
     ], me: LeaderboardPosition(rank: 3, score: 12480))
 
-    private static let demoTrophies = LeaderboardResponse(entries: [
-        LeaderboardEntry(rank: 1, nickname: "KelimeGezgini", score: 1840),
-        LeaderboardEntry(rank: 2, nickname: "MaviDefter", score: 840),
-        LeaderboardEntry(rank: 3, nickname: "İnceFikir", score: 760)
+    private static let demoTrophies = LeaderboardResponse(selfPlayerId: "demo-self", entries: [
+        LeaderboardEntry(playerId: "demo-1", rank: 1, nickname: "KelimeGezgini", score: 1840),
+        LeaderboardEntry(playerId: "demo-2", rank: 2, nickname: "MaviDefter", score: 840),
+        LeaderboardEntry(playerId: "demo-self", rank: 3, nickname: "İnceFikir", score: 760)
     ], me: LeaderboardPosition(rank: 3, score: 760))
 }

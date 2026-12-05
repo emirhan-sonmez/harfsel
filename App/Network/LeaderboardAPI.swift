@@ -2,6 +2,7 @@ import Foundation
 import HarfselKit
 
 struct LeaderboardEntry: Codable, Sendable, Identifiable {
+    var playerId: String? = nil
     var cosmetics: PublicCosmetics? = nil
     let rank: Int
     let nickname: String
@@ -15,6 +16,7 @@ struct LeaderboardPosition: Codable, Sendable {
 }
 
 struct LeaderboardResponse: Codable, Sendable {
+    var selfPlayerId: String? = nil
     let entries: [LeaderboardEntry]
     let me: LeaderboardPosition?
 }
@@ -87,11 +89,29 @@ actor LeaderboardAPI {
         return try JSONDecoder().decode(SubmissionResponse.self, from: responseData)
     }
 
-    func report(nickname: String, deviceID: String) async throws {
-        struct Body: Encodable { let deviceId: String; let nickname: String }
+    func report(deviceID: String, playerID: String?, nickname: String?, context: String, matchID: String?, reason: String?) async throws {
+        struct Body: Encodable {
+            let deviceId: String
+            let playerId: String?
+            let nickname: String?
+            let context: String
+            let matchId: String?
+            let reason: String?
+        }
         var request = try request(path: "v1/report")
         request.httpMethod = "POST"
-        request.httpBody = try JSONEncoder().encode(Body(deviceId: deviceID, nickname: nickname))
+        request.httpBody = try JSONEncoder().encode(
+            Body(deviceId: deviceID, playerId: playerID, nickname: playerID == nil ? nickname : nil,
+                 context: context, matchId: matchID, reason: reason)
+        )
+        _ = try await data(for: request)
+    }
+
+    func deleteAccount(deviceID: String) async throws {
+        struct Body: Encodable { let deviceId: String }
+        var request = try request(path: "v1/me/delete")
+        request.httpMethod = "POST"
+        request.httpBody = try JSONEncoder().encode(Body(deviceId: deviceID))
         _ = try await data(for: request)
     }
 

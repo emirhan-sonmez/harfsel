@@ -178,6 +178,22 @@ final class NotificationsStore {
         try? await api.markNotificationsRead(deviceID: deviceID, all: true)
     }
 
+    func reset(deviceID: String?) {
+        pollTask?.cancel()
+        pollTask = nil
+        bannerTask?.cancel()
+        bannerTask = nil
+        pollGeneration = UUID()
+        items = []
+        unread = 0
+        banner = nil
+        message = nil
+        awaitingMatches = [:]
+        knownIDs = []
+        hasLoadedOnce = false
+        self.deviceID = deviceID
+    }
+
     func dismissBanner() {
         bannerTask?.cancel()
         bannerTask = nil

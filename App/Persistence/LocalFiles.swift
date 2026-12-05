@@ -48,4 +48,20 @@ enum LocalFiles {
         let data = try JSONEncoder().encode(value)
         try data.write(to: url(filename), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
+
+    static func delete(_ filename: String) {
+        guard let fileURL = try? url(filename) else { return }
+        try? FileManager.default.removeItem(at: fileURL)
+    }
+
+    static func deleteAll() throws {
+        let root = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
+                                               appropriateFor: nil, create: true)
+        let directory = root.appendingPathComponent("Harfsel", isDirectory: true)
+        guard FileManager.default.fileExists(atPath: directory.path) else { return }
+        let contents = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+        for item in contents {
+            try FileManager.default.removeItem(at: item)
+        }
+    }
 }

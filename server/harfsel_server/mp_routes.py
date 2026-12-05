@@ -17,12 +17,12 @@ def mp_join(ctx, body, ip, valid_device):
     if not ctx.mp_join_limit.allow(device):
         return 429, {"status": "rate"}
     name = nick.clean(body.get("nickname"))
-    if name is None or nick.is_blocked(name, ctx.deny):
+    if name is None or nick.is_blocked(name, ctx.deny) or ctx.store.is_nickname_rejected(device, name):
         return 422, {"status": "nickname", "reason": "nickname"}
     ctx.store.upsert_device(device, name)
     prof = ctx.profiles.get(device)
     ticket = ctx.matchmaker.join(device, name, prof["trophies"], prof["cosmetics"])
-    return 200, {"ticket": ticket, "serverNow": ctx.clock()}
+    return 200, {"ticket": ticket, "serverNow": ctx.clock(), "playerId": ctx.store.player_id_for(device)}
 
 
 def mp_leave(ctx, body, ip, valid_device):

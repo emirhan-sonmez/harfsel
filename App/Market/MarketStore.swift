@@ -168,6 +168,24 @@ final class MarketStore {
         applyEquipment(cosmetics.equipped)
     }
 
+    func reset(deviceID: String?) {
+        toastTask?.cancel()
+        toastTask = nil
+        catalog = MarketResponse(coins: 0, items: MarketCatalog.items)
+        cosmetics = Cosmetics()
+        loading = false
+        busy = false
+        message = nil
+        trophies = 0
+        rewardToast = nil
+        storageMessage = nil
+        receivedCatalog = false
+        hasCachedCatalog = false
+        refreshPending = false
+        cacheLoaded = true
+        self.deviceID = deviceID
+    }
+
     private func equip(_ item: MarketItem) async throws {
         var equipped = cosmetics.equipped
         if demo { equipped[item.kind.rawValue] = item.id }

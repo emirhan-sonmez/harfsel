@@ -5,13 +5,17 @@ import Security
 enum DeviceIdentity {
     enum IdentityError: Error { case unavailable }
 
-    static func load() throws -> String {
-        let query: [String: Any] = [
+    private static func baseQuery() -> [String: Any] {
+        [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: "com.emirhansonmez.harfsel.identity",
             kSecAttrAccount as String: "anonymous-device",
             kSecAttrSynchronizable as String: false
         ]
+    }
+
+    static func load() throws -> String {
+        let query = baseQuery()
         var lookup = query
         lookup[kSecReturnData as String] = true
         lookup[kSecMatchLimit as String] = kSecMatchLimitOne
@@ -22,6 +26,17 @@ enum DeviceIdentity {
             return value
         }
         guard status == errSecItemNotFound else { throw IdentityError.unavailable }
+        return try create(query: query)
+    }
+
+    static func reset() throws -> String {
+        let query = baseQuery()
+        let deleted = SecItemDelete(query as CFDictionary)
+        guard deleted == errSecSuccess || deleted == errSecItemNotFound else { throw IdentityError.unavailable }
+        return try create(query: query)
+    }
+
+    private static func create(query: [String: Any]) throws -> String {
         let value = UUID().uuidString.lowercased()
         var insertion = query
         insertion[kSecValueData as String] = Data(value.utf8)

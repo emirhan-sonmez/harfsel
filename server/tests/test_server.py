@@ -1,4 +1,5 @@
 import json
+import re
 import tempfile
 import threading
 import unittest
@@ -6,6 +7,7 @@ import urllib.request
 import urllib.error
 import uuid
 from http.server import ThreadingHTTPServer
+from pathlib import Path
 
 from harfsel_server import nickname as nick
 from harfsel_server.app import Context, make_handler
@@ -24,7 +26,7 @@ def make_log(score, gaps=1000, seed=None):
 class ServerTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        deny = nick.load_deny("harfsel_server/nickname-deny.txt")
+        deny = nick.load_deny(Path(__file__).resolve().parent.parent / "harfsel_server" / "nickname-deny.txt")
         self.ctx = Context(Store(self.tmp.name + "/t.db"), deny, fake_replay, "abc123abc123")
         self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(self.ctx))
         threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
@@ -74,9 +76,14 @@ class ServerTest(unittest.TestCase):
         self.submit(target, "Kötü Ad", 100)
         for _ in range(3):
             self.assertEqual(self.call("/v1/report", {"deviceId": str(uuid.uuid4()), "nickname": "Kötü Ad"})[0], 204)
-        self.assertEqual(self.call("/v1/leaderboard?period=all")[1]["entries"], [])
-        self.submit(target, "Yeni Ad", 100)
-        self.assertEqual(len(self.call("/v1/leaderboard?period=all")[1]["entries"]), 1)
+        entries = self.call("/v1/leaderboard?period=all")[1]["entries"]
+        self.assertEqual(len(entries), 1)
+        self.assertRegex(entries[0]["nickname"], r"^Oyuncu\d{4}$")
+        self.assertEqual(self.submit(target, "Kötü Ad", 100)[0], 422)
+        self.assertEqual(self.submit(target, "Yeni Ad", 100)[0], 200)
+        entries = self.call("/v1/leaderboard?period=all")[1]["entries"]
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(entries[0]["nickname"], "Yeni Ad")
 
     def test_resubmitting_same_run_is_idempotent(self):
         d = str(uuid.uuid4())

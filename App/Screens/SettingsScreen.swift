@@ -9,6 +9,9 @@ struct SettingsScreen: View {
     @AppStorage("colourBlind") private var colourBlind = false
     @State private var draft = ""
     @State private var nicknameMessage: String?
+    @State private var confirmDelete = false
+    @State private var deleting = false
+    @State private var deleteError: String?
 
     var body: some View {
         Form {
@@ -49,6 +52,20 @@ struct SettingsScreen: View {
                     if let message = model.leaderboard.submissionMessage { Text(message).font(.footnote) }
                 }
             }
+            if !model.moderation.blockedPlayers.isEmpty {
+                Section("Engellenen oyuncular") {
+                    ForEach(model.moderation.blockedPlayers) { player in
+                        HStack {
+                            Text(player.label)
+                            Spacer()
+                            Button("Engeli kaldır") {
+                                model.moderation.unblock(playerId: player.playerId)
+                            }
+                            .buttonStyle(.borderless)
+                        }
+                    }
+                }
+            }
             if !model.leaderboard.blockedNames.isEmpty {
                 Section("Gizlenen takma adlar") {
                     Text("\(model.leaderboard.blockedNames.count) takma ad bu cihazda gizli.")
@@ -59,6 +76,23 @@ struct SettingsScreen: View {
                 NavigationLink(value: AppRoute.about) { Label("Hakkında", systemImage: "info.circle") }
                 Link(destination: AppLinks.support) { Label("Destek", systemImage: "bubble.left") }
             }
+            Section {
+                Button(role: .destructive) {
+                    confirmDelete = true
+                } label: {
+                    if deleting {
+                        HStack(spacing: 8) {
+                            ProgressView()
+                            Text("Veriler siliniyor…")
+                        }
+                    } else {
+                        Label("Verilerimi sil", systemImage: "trash")
+                    }
+                }
+                .disabled(model.demo || deleting)
+            } footer: {
+                Text("Sunucudaki tüm kayıtlarını ve bu cihazdaki istatistiklerini kalıcı olarak siler.")
+            }
         }
         .scrollContentBackground(.hidden)
         .background { AppBackground() }
@@ -66,6 +100,31 @@ struct SettingsScreen: View {
         .task { await model.multiplayer.refreshProfile() }
         .onAppear { draft = model.demo ? "İnceFikir" : nickname }
         .onChange(of: sound) { _, enabled in if !enabled { model.game?.sounds.stop() } }
+        .confirmationDialog("Tüm verilerini silmek istiyor musun?", isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button("Verilerimi sil", role: .destructive) {
+                deleting = true
+                Task { @MainActor in
+                    let error = await model.deleteAllData()
+                    deleting = false
+                    if let error {
+                        deleteError = error
+                    } else {
+                        draft = ""
+                    }
+                }
+            }
+            Button("Vazgeç", role: .cancel) {}
+        } message: {
+            Text("Sunucudaki puanların, yarış profilin, kupaların, sikkelerin, çarşı eşyaların ve bu cihazdaki istatistiklerin ile takma adın kalıcı olarak silinir. Bu işlem geri alınamaz.")
+        }
+        .alert(
+            "Veriler silinemedi",
+            isPresented: Binding(get: { deleteError != nil }, set: { if !$0 { deleteError = nil } })
+        ) {
+            Button("Tamam") { deleteError = nil }
+        } message: {
+            Text(deleteError ?? "")
+        }
     }
 
     private func saveNickname() {
