@@ -33,7 +33,10 @@ class Profiles:
         trophies, max_trophies, coins, matches, wins, best = row if row else (0, 0, 0, 0, 0, 0)
         cosmetics.grant_league_unlocked(self.store.db, device_id, max(trophies, max_trophies))
         equipped = cosmetics.equipped_unlocked(self.store.db, device_id)
-        return {
+        drow = self.store.db.execute("SELECT nickname, hidden, player_id FROM devices WHERE id = ?", (device_id,)).fetchone()
+        pid = (drow[2] if drow and drow[2] else None) or self.store.player_id_for(device_id)
+        body = {
+            "playerId": pid,
             "trophies": trophies,
             "coins": coins,
             "league": league(trophies),
@@ -43,6 +46,9 @@ class Profiles:
             "equipped": equipped,
             "cosmetics": cosmetics.public_from_equipped(equipped),
         }
+        if drow is not None:
+            body["nickname"] = self.store.displayed_nickname(drow[0], drow[1], pid)
+        return body
 
     def _ensure(self, device_id):
         self.store.db.execute("INSERT OR IGNORE INTO profiles (device_id, updated) VALUES (?, ?)", (device_id, time.time()))
@@ -56,8 +62,24 @@ class Profiles:
             )
             return self._get(device_id)
 
+    def _attach_player_ids(self, data):
+        payouts = data.get("payouts") or {}
+        rank_to_device = {
+            info["rank"]: dev
+            for dev, info in payouts.items()
+            if isinstance(info, dict) and "rank" in info
+        }
+        for standing in data.get("standings", []):
+            if "playerId" in standing:
+                continue
+            if standing.get("bot"):
+                standing["playerId"] = self.store.bot_player_id(standing["nickname"])
+            elif standing.get("rank") in rank_to_device:
+                standing["playerId"] = self.store.player_id_for(rank_to_device[standing["rank"]])
+
     def apply_match(self, match_id, results, data):
         now = time.time()
+        self._attach_player_ids(data)
         with self.store.lock:
             self.store.db.execute("BEGIN IMMEDIATE")
             try:
@@ -86,16 +108,32 @@ class Profiles:
     def stored_match(self, match_id):
         with self.store.lock:
             row = self.store.db.execute("SELECT data FROM mp_matches WHERE id = ?", (match_id,)).fetchone()
-        return json.loads(row[0]) if row else None
+        if not row:
+            return None
+        data = json.loads(row[0])
+        self._attach_player_ids(data)
+        return data
 
     def trophy_board(self, device_id=None, limit=100):
         with self.store.lock:
             rows = self.store.db.execute(
-                "SELECT p.device_id, d.nickname, p.trophies FROM profiles p JOIN devices d ON d.id = p.device_id "
-                "WHERE d.hidden = 0 AND p.matches > 0 ORDER BY p.trophies DESC, p.updated ASC"
+                "SELECT p.device_id, d.nickname, d.hidden, d.player_id, p.trophies FROM profiles p JOIN devices d ON d.id = p.device_id "
+                "WHERE p.matches > 0 ORDER BY p.trophies DESC, p.updated ASC"
             ).fetchall()
             top = rows[:limit]
             cos_map = cosmetics.cosmetics_many_unlocked(self.store.db, [r[0] for r in top])
-        entries = [{"rank": i + 1, "nickname": r[1], "score": r[2], "cosmetics": cos_map[r[0]]} for i, r in enumerate(top)]
-        me = next(({"rank": i + 1, "score": r[2]} for i, r in enumerate(rows) if r[0] == device_id), None)
-        return {"entries": entries, "me": me}
+        entries = []
+        for i, r in enumerate(top):
+            pid = r[3] or self.store.player_id_for(r[0])
+            entries.append({
+                "rank": i + 1,
+                "playerId": pid,
+                "nickname": self.store.displayed_nickname(r[1], r[2], pid),
+                "score": r[4],
+                "cosmetics": cos_map[r[0]],
+            })
+        me = next(({"rank": i + 1, "score": r[4]} for i, r in enumerate(rows) if r[0] == device_id), None)
+        body = {"entries": entries, "me": me}
+        if device_id is not None:
+            body["selfPlayerId"] = self.store.player_id_for(device_id)
+        return body

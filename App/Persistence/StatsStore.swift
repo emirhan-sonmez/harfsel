@@ -87,6 +87,12 @@ final class StatsStore {
         save()
     }
 
+    func reset() {
+        value = .empty
+        saveError = nil
+        loaded = true
+    }
+
     private func save() {
         guard loaded else {
             saveError = "İstatistikler bu cihazda okunamadı."

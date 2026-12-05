@@ -14,6 +14,8 @@ final class MatchmakingStore {
     var reactionReadyAt: ContinuousClock.Instant = .now
     var seenReactions: Set<String> = []
     @ObservationIgnored var onProfile: (@MainActor (PlayerProfile) async -> Void)?
+    @ObservationIgnored var onSelfPlayerId: (@MainActor (String) -> Void)?
+    @ObservationIgnored var isPlayerBlocked: (@MainActor (String?) -> Bool)?
     var presented = false
     var joining = false
     var leaving = false
@@ -87,6 +89,7 @@ final class MatchmakingStore {
             profileLoaded = true
             profileOffline = false
             if let profile {
+                if let pid = profile.playerId { onSelfPlayerId?(pid) }
                 try? LocalFiles.write(profile, to: "profile.json")
                 await onProfile?(profile)
             }
@@ -126,6 +129,7 @@ final class MatchmakingStore {
         do {
             let response = try await api.join(deviceID: deviceID, nickname: clean)
             synchronize(response, serverNow: response.value.serverNow)
+            if let pid = response.value.playerId { onSelfPlayerId?(pid) }
             ticket = response.value.ticket
             pollLobby()
         } catch {
@@ -170,6 +174,33 @@ final class MatchmakingStore {
         progressTask = nil
         resultTask = nil
         resultPolling = false
+    }
+
+    func reset(deviceID: String?) {
+        stopSession()
+        finishTask?.cancel()
+        finishTask = nil
+        profile = nil
+        profileOffline = false
+        presented = false
+        joining = false
+        leaving = false
+        ticket = nil
+        lobby = nil
+        match = nil
+        players = []
+        result = nil
+        message = nil
+        finishMessage = nil
+        needsNickname = false
+        submitting = false
+        pending = []
+        pendingLoaded = true
+        pendingSaved = true
+        profileLoaded = true
+        self.deviceID = deviceID
+        clockSamples = []
+        serverOffsetMs = 0
     }
 
     func activate() {

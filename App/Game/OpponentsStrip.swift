@@ -7,6 +7,8 @@ struct OpponentsStrip: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.cosmetics) private var cosmetics
     @Environment(\.colorScheme) private var scheme
+    @Environment(ModerationStore.self) private var moderation
+    @State private var reportTarget: ReportTarget?
 
     private var wide: Bool { sizeClass == .regular }
     private var opponents: [MatchPlayer] {
@@ -33,49 +35,78 @@ struct OpponentsStrip: View {
                     .accessibilityLabel(store.message ?? "Rakip bilgileri güncellenemedi")
             }
         }
+        .playerReportDialog(target: $reportTarget)
     }
 
     private func card(_ player: MatchPlayer) -> some View {
         let progress = store.players.first { $0.slot == player.slot }
         let board = progress?.board
+        let blocked = moderation.isBlocked(playerId: player.playerId)
+        let displayName = blocked ? ModerationStore.blockedDisplayName : player.nickname
+        let playerCosmetics = blocked ? nil : (progress?.cosmetics ?? player.cosmetics)
+        let target = ReportTarget(playerId: player.playerId, nickname: player.nickname, context: "match", matchId: store.match?.matchId)
         return VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 4) {
-                PlayerAvatar(nickname: player.nickname, cosmetics: progress?.cosmetics ?? player.cosmetics, size: 14)
-                PlayerName(nickname: player.nickname, cosmetics: progress?.cosmetics ?? player.cosmetics)
-                    .font(.caption.bold()).lineLimit(1)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Text("\(liveRank(player)).")
-                    .font(.caption2.bold()).monospacedDigit()
-                    .padding(.horizontal, 4)
-                    .background(Palette.iris.opacity(0.16), in: Capsule())
+                HStack(spacing: 4) {
+                    PlayerAvatar(nickname: displayName, cosmetics: playerCosmetics, size: 14)
+                    PlayerName(nickname: displayName, cosmetics: playerCosmetics)
+                        .font(.caption.bold()).lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text("\(liveRank(player)).")
+                        .font(.caption2.bold()).monospacedDigit()
+                        .padding(.horizontal, 4)
+                        .background(Palette.iris.opacity(0.16), in: Capsule())
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(accessibilityLabel(player, displayName: displayName, progress: progress))
+                Menu {
+                    PlayerModerationActions(target: target) { reportTarget = $0 }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.caption2)
+                        .foregroundStyle(Color.secondary)
+                        .padding(.horizontal, 4)
+                        .padding(.vertical, 2)
+                        .contentShape(Rectangle())
+                }
+                .disabled(moderation.reporting || game.demo)
+                .accessibilityLabel("\(displayName) için bildir veya engelle")
             }
             Text("\(score(player).trFormatted) kasa")
                 .font(.caption2).monospacedDigit().foregroundStyle(Color.secondary).lineLimit(1)
+                .accessibilityHidden(true)
             if let board {
                 OpponentMiniBoard(board: board, wide: wide, animated: !game.demo)
+                    .accessibilityHidden(true)
             } else {
                 Text(progress?.finished == true ? "Tamamladı" : "Yeni kelime bekleniyor")
                     .font(.caption2).foregroundStyle(Color.secondary).lineLimit(1)
                     .frame(height: wide ? 78 : 32, alignment: .topLeading)
+                    .accessibilityHidden(true)
             }
         }
         .padding(.horizontal, 8).padding(.vertical, 6)
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .background(Palette.surface(scheme), in: RoundedRectangle(cornerRadius: 12))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilityLabel(player, progress: progress))
+        .contextMenu {
+            if !game.demo {
+                PlayerModerationActions(target: target) { reportTarget = $0 }
+            }
+        }
         .overlay(alignment: .top) {
-            ReactionBubbleView(bubble: store.reactions.last { $0.value.slot == player.slot }, nickname: player.nickname)
-                .offset(y: -24)
+            if !blocked {
+                ReactionBubbleView(bubble: store.reactions.last { $0.value.slot == player.slot }, nickname: displayName)
+                    .offset(y: -24)
+            }
         }
     }
 
-    private func accessibilityLabel(_ player: MatchPlayer, progress: PlayerProgress?) -> String {
+    private func accessibilityLabel(_ player: MatchPlayer, displayName: String, progress: PlayerProgress?) -> String {
         let activity: String
         if let board = progress?.board {
             activity = "\(board.lock ? "kilit kelime, " : "")\(board.rows.count) tahmin, \(board.typing > 0 ? "yazıyor" : "düşünüyor")"
         } else { activity = progress?.finished == true ? "tamamladı" : "yeni kelime bekleniyor" }
-        return "\(player.nickname): \(activity), canlı sıra \(liveRank(player)), kasa \(score(player))"
+        return "\(displayName): \(activity), canlı sıra \(liveRank(player)), kasa \(score(player))"
     }
 
     private func score(_ player: MatchPlayer) -> Int {

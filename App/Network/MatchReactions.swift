@@ -44,7 +44,8 @@ extension MatchmakingStore {
         for value in incoming where !seenReactions.contains(value.id) {
             let age = serverNow - value.at
             guard age >= 0, age <= 6000, allowed.contains(value.reaction),
-                  match?.players.contains(where: { $0.slot == value.slot }) == true else { continue }
+                  let sender = match?.players.first(where: { $0.slot == value.slot }),
+                  isPlayerBlocked?(sender.playerId) != true else { continue }
             reactions.removeAll { $0.value.slot == value.slot }
             reactions.append(ReactionBubble(value: value, expires: .now.addingTimeInterval(2)))
         }

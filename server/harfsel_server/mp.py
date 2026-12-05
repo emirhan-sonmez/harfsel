@@ -71,19 +71,29 @@ class Matchmaker:
             if lobby is None:
                 return {"state": "expired", "seats": [], "fillAt": None, "serverNow": now}
             body = {"state": "waiting", "fillAt": lobby.created + LOBBY_FILL_MS, "serverNow": now,
-                    "seats": [{"nickname": s.nickname, "trophies": s.trophies, "bot": False, "cosmetics": s.cosmetics} for s in lobby.seats]}
+                    "you": next((i for i, s in enumerate(lobby.seats) if s.ticket == ticket), None),
+                    "seats": [{"playerId": self._player_id(s.device, s.nickname, False), "nickname": s.nickname,
+                               "trophies": s.trophies, "bot": False, "cosmetics": s.cosmetics} for s in lobby.seats]}
             if lobby.match_id:
                 match = self.matches[lobby.match_id]
                 device = next(s.device for s in lobby.seats if s.ticket == ticket)
+                you = next(p.slot for p in match.players if p.device == device)
                 body["state"] = "matched"
+                body["you"] = you
                 body["seats"] = [self._public_player(p) for p in match.players]
                 body["match"] = {"matchId": match.id, "seed": str(match.seed), "startAt": match.start_at,
-                                 "you": next(p.slot for p in match.players if p.device == device),
+                                 "you": you,
                                  "players": [self._public_player(p) for p in match.players]}
             return body
 
+    def _player_id(self, device, nickname, is_bot):
+        if is_bot:
+            return self.profiles.store.bot_player_id(nickname)
+        return self.profiles.store.player_id_for(device) if device else None
+
     def _public_player(self, player):
-        return {"slot": player.slot, "nickname": player.nickname, "trophies": player.trophies,
+        return {"slot": player.slot, "playerId": self._player_id(player.device, player.nickname, player.bot is not None),
+                "nickname": player.nickname, "trophies": player.trophies,
                 "league": rewards.league(player.trophies), "bot": player.bot is not None,
                 "cosmetics": player.cosmetics}
 
@@ -153,9 +163,10 @@ class Matchmaker:
 
     def _live(self, match, player, now):
         elapsed = now - match.start_at
+        pid = self._player_id(player.device, player.nickname, player.bot is not None)
         if player.bot is not None:
             finished = elapsed >= player.bot["finishT"]
-            entry = dict(bot_progress(player.bot, elapsed), slot=player.slot, nickname=player.nickname, finished=finished,
+            entry = dict(bot_progress(player.bot, elapsed), slot=player.slot, playerId=pid, nickname=player.nickname, finished=finished,
                          board=None if finished else self.board_at(player.bot, elapsed), cosmetics=player.cosmetics)
             if finished:
                 entry["score"] = player.bot["score"]
@@ -164,10 +175,51 @@ class Matchmaker:
         base.update({k: v for k, v in player.progress.items() if v is not None})
         if player.score is not None:
             base["board"] = None
-        entry = dict(base, slot=player.slot, nickname=player.nickname, finished=player.score is not None, cosmetics=player.cosmetics)
+        entry = dict(base, slot=player.slot, playerId=pid, nickname=player.nickname, finished=player.score is not None, cosmetics=player.cosmetics)
         if player.score is not None:
             entry["score"] = player.score
         return entry
+
+    def mask_device(self, device_id, masked_name):
+        with self.lock:
+            for lobby in self.lobbies.values():
+                for seat in lobby.seats:
+                    if seat.device == device_id:
+                        seat.nickname = masked_name
+            for match in self.matches.values():
+                for player in match.players:
+                    if player.device == device_id:
+                        player.nickname = masked_name
+
+    def anonymise_device(self, device_id, player_id):
+        with self.lock:
+            for lobby_id, lobby in list(self.lobbies.items()):
+                if lobby.match_id is not None:
+                    continue
+                removed = [s.ticket for s in lobby.seats if s.device == device_id]
+                if not removed:
+                    continue
+                lobby.seats = [s for s in lobby.seats if s.device != device_id]
+                for ticket in removed:
+                    self.tickets.pop(ticket, None)
+                if not lobby.seats:
+                    self.lobbies.pop(lobby_id, None)
+            for match in self.matches.values():
+                for player in match.players:
+                    if player.device == device_id:
+                        player.nickname = "Silinmiş oyuncu"
+                if match.closed:
+                    payouts = match.closed.get("payouts")
+                    deleted_rank = None
+                    if isinstance(payouts, dict) and device_id in payouts:
+                        info = payouts.pop(device_id)
+                        deleted_rank = info.get("rank") if isinstance(info, dict) else None
+                    for standing in match.closed.get("standings", []):
+                        by_pid = player_id and standing.get("playerId") == player_id
+                        by_rank = deleted_rank is not None and standing.get("rank") == deleted_rank and not standing.get("bot")
+                        if by_pid or by_rank:
+                            standing["nickname"] = "Silinmiş oyuncu"
+                            standing.pop("playerId", None)
 
     def _human(self, match, device):
         if match is None:

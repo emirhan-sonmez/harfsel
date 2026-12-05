@@ -3,6 +3,8 @@ import SwiftUI
 @MainActor
 struct LobbyScreen: View {
     let model: AppModel
+    @Environment(ModerationStore.self) private var moderation
+    @State private var reportTarget: ReportTarget?
     private var store: MatchmakingStore { model.multiplayer }
 
     var body: some View {
@@ -49,31 +51,57 @@ struct LobbyScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden()
         .toolbar(.visible, for: .navigationBar)
+        .playerReportDialog(target: $reportTarget)
     }
 
     private func seat(_ index: Int) -> some View {
         let seats = store.lobby?.seats ?? []
         let player = seats.indices.contains(index) ? seats[index] : nil
+        let isSelf = player != nil && (store.lobby?.you == index || moderation.isSelf(playerId: player?.playerId))
+        let blocked = player != nil && !isSelf && moderation.isBlocked(playerId: player?.playerId)
+        let displayName = player.map { blocked ? ModerationStore.blockedDisplayName : $0.nickname }
+        let cosmetics = blocked ? nil : player?.cosmetics
+        let target = player.map {
+            ReportTarget(playerId: $0.playerId, nickname: $0.nickname, context: "lobby", matchId: store.lobby?.match?.matchId)
+        }
         return Surface {
             HStack(spacing: 16) {
-                if let player {
-                    PlayerAvatar(nickname: player.nickname, cosmetics: player.cosmetics, size: 44)
-                } else {
-                    Image(systemName: "person.crop.circle.badge.plus").font(.largeTitle).foregroundStyle(Color.secondary)
+                HStack(spacing: 16) {
+                    if let displayName {
+                        PlayerAvatar(nickname: displayName, cosmetics: cosmetics, size: 44)
+                    } else {
+                        Image(systemName: "person.crop.circle.badge.plus").font(.largeTitle).foregroundStyle(Color.secondary)
+                    }
+                    VStack(alignment: .leading, spacing: 6) {
+                        PlayerName(nickname: displayName ?? "Oyuncu bekleniyor", cosmetics: cosmetics).font(.headline)
+                        if let player {
+                            Label("\(player.trophies) kupa", systemImage: "trophy.fill")
+                                .font(.subheadline).foregroundStyle(Palette.saffron)
+                        } else { Text("Birazdan burada").font(.subheadline).foregroundStyle(Color.secondary) }
+                    }
                 }
-                VStack(alignment: .leading, spacing: 6) {
-                    PlayerName(nickname: player?.nickname ?? "Oyuncu bekleniyor", cosmetics: player?.cosmetics).font(.headline)
-                    if let player {
-                        Label("\(player.trophies) kupa", systemImage: "trophy.fill")
-                            .font(.subheadline).foregroundStyle(Palette.saffron)
-                    } else { Text("Birazdan burada").font(.subheadline).foregroundStyle(Color.secondary) }
-                }
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(player.map { "\(index + 1). koltuk, \(displayName ?? $0.nickname), \($0.trophies) kupa, hazır" } ?? "\(index + 1). koltuk, oyuncu bekleniyor")
                 Spacer(minLength: 0)
-                if player != nil { Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.mint) }
+                if let target, !isSelf {
+                    Menu {
+                        PlayerModerationActions(target: target) { reportTarget = $0 }
+                    } label: {
+                        Image(systemName: "ellipsis").frame(width: 44, height: 44)
+                    }
+                    .disabled(moderation.reporting || store.demo)
+                    .accessibilityLabel("\(displayName ?? "") için bildir veya engelle")
+                }
+                if player != nil {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.mint).accessibilityHidden(true)
+                }
             }.frame(maxWidth: .infinity, alignment: .leading)
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(player.map { "\(index + 1). koltuk, \($0.nickname), \($0.trophies) kupa, hazır" } ?? "\(index + 1). koltuk, oyuncu bekleniyor")
+        .contextMenu {
+            if let target, !isSelf, !store.demo {
+                PlayerModerationActions(target: target) { reportTarget = $0 }
+            }
+        }
     }
 }
 

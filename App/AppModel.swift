@@ -15,6 +15,7 @@ final class AppModel {
     let leaderboard: LeaderboardStore
     let multiplayer: MatchmakingStore
     let market: MarketStore
+    let moderation: ModerationStore
     var game: GameController?
     var path: [AppRoute] = []
     var bankError: String?
@@ -31,6 +32,7 @@ final class AppModel {
         leaderboard = LeaderboardStore(demo: demo)
         multiplayer = MatchmakingStore(demo: demo)
         market = MarketStore(demo: demo)
+        moderation = ModerationStore(demo: demo)
         if demo, let index = arguments.firstIndex(of: "-theme"), arguments.indices.contains(index + 1) {
             market.demoTheme(arguments[index + 1])
         }
@@ -53,7 +55,14 @@ final class AppModel {
             }
         } else { loadBank() }
         game?.sounds.cosmetics = market.cosmetics
-        multiplayer.onProfile = { [weak self] profile in await self?.market.profileUpdated(profile) }
+        if let pid = multiplayer.profile?.playerId { moderation.selfPlayerId = pid }
+        multiplayer.onProfile = { [weak self] profile in
+            if let pid = profile.playerId { self?.moderation.selfPlayerId = pid }
+            await self?.market.profileUpdated(profile)
+        }
+        multiplayer.onSelfPlayerId = { [weak self] pid in self?.moderation.selfPlayerId = pid }
+        leaderboard.onSelfPlayerId = { [weak self] pid in self?.moderation.selfPlayerId = pid }
+        multiplayer.isPlayerBlocked = { [weak self] pid in self?.moderation.isBlocked(playerId: pid) ?? false }
         multiplayer.onMatch = { [weak self] match, origin in self?.startMatch(match, origin: origin) }
     }
 
@@ -127,6 +136,32 @@ final class AppModel {
         multiplayer.track(next)
     }
 
+    func deleteAllData() async -> String? {
+        guard !demo else { return "Demo modunda veriler silinmez." }
+        do {
+            try await leaderboard.deleteServerData()
+        } catch APIError.response(429) {
+            return "Çok fazla silme isteği gönderildi. Biraz sonra yeniden dene."
+        } catch {
+            return "Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip yeniden dene."
+        }
+        home()
+        do {
+            try LocalFiles.deleteAll()
+        } catch {}
+        for key in ["nickname", "lastMode", "sound", "haptics", "colourBlind"] {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
+        let newID = try? DeviceIdentity.reset()
+        stats.reset()
+        leaderboard.reset(deviceID: newID)
+        multiplayer.reset(deviceID: newID)
+        market.reset(deviceID: newID)
+        moderation.reset(deviceID: newID)
+        path = []
+        return nil
+    }
+
     func sceneChanged(_ phase: ScenePhase) {
         guard !demo else { return }
         if phase == .background {
@@ -137,6 +172,7 @@ final class AppModel {
             backgroundAt = nil
             stats.reloadIfNeeded()
             leaderboard.reloadIfNeeded()
+            moderation.reloadIfNeeded()
             multiplayer.activate()
             game?.enterForeground()
             Task { await leaderboard.retryPending() }

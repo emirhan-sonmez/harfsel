@@ -40,7 +40,7 @@ struct AboutScreen: View {
                     Text("Cihaz kimliğine erişilemiyor. Cihazın kilidini açıp uygulamayı yeniden aç.")
                 }
             } header: { Text("Anonim cihaz kimliği") } footer: {
-                Text("Verilerinin silinmesini istemek için destek talebinde bu kimliği belirt. Bu kimlik liderlik listesinde gösterilmez.")
+                Text("Bu kimlik puanların, yarış profilin ve çarşı eşyaların için sunucuda kullanılır; diğer oyunculara gösterilmez. Tüm verilerini Ayarlar > Verilerimi sil üzerinden anında silebilir veya destek talebinde bu kimliği belirtebilirsin.")
             }
             Section("İletişim ve gizlilik") {
                 Link(destination: AppLinks.privacy) { Label("Gizlilik politikası", systemImage: "hand.raised") }

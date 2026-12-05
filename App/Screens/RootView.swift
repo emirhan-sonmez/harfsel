@@ -31,6 +31,7 @@ struct RootView: View {
         }
         .environment(\.cosmetics, model.market.cosmetics)
         .environment(model.market)
+        .environment(model.moderation)
         .onChange(of: model.market.cosmetics) { _, value in model.game?.sounds.cosmetics = value }
         .overlay(alignment: .top) {
             if let toast = model.market.rewardToast {

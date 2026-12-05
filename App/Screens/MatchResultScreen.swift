@@ -22,7 +22,8 @@ struct MatchResultScreen: View {
                         .font(.subheadline).foregroundStyle(Color.secondary).multilineTextAlignment(.center)
                 }
                 if let result = store.result, !result.standings.isEmpty {
-                    MatchPodium(standings: result.standings, you: store.match?.you, forfeited: game.forfeited)
+                    MatchPodium(standings: result.standings, you: store.match?.you, forfeited: game.forfeited,
+                                matchId: store.match?.matchId, demo: store.demo)
                     if result.state == .pending {
                         Text("Geçici sıralama · Diğer oyuncular bekleniyor")
                             .font(.caption).foregroundStyle(Color.secondary)
@@ -92,7 +93,11 @@ struct MatchPodium: View {
     let standings: [MatchStanding]
     let you: Int?
     let forfeited: Bool
+    var matchId: String? = nil
+    var demo: Bool = false
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(ModerationStore.self) private var moderation
+    @State private var reportTarget: ReportTarget?
 
     private var ordered: [MatchStanding] {
         standings.sorted { left, right in
@@ -112,26 +117,55 @@ struct MatchPodium: View {
                     ForEach(ordered) { player in column(player) }
                 }
             }
-        }.accessibilityElement(children: .contain).accessibilityLabel("Yarış sıralaması")
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Yarış sıralaması")
+        .playerReportDialog(target: $reportTarget)
     }
 
     private func column(_ player: MatchStanding) -> some View {
         let score = forfeited && player.slot == you ? 0 : player.score
+        let isSelf = player.slot == you
+        let canModerate = !isSelf && player.nickname != "Silinmiş oyuncu"
+        let blocked = !isSelf && moderation.isBlocked(playerId: player.playerId)
+        let displayName = blocked ? ModerationStore.blockedDisplayName : player.nickname
+        let cosmetics = blocked ? nil : player.cosmetics
+        let target = ReportTarget(playerId: player.playerId, nickname: player.nickname, context: "match", matchId: matchId)
         return VStack(spacing: 10) {
             Image(systemName: player.rank == 1 ? "crown.fill" : "medal.fill")
                 .font(.title).foregroundStyle(player.rank == 1 ? Palette.saffron : Palette.iris)
-            PlayerAvatar(nickname: player.nickname, cosmetics: player.cosmetics, size: 42)
-            PlayerName(nickname: player.nickname, cosmetics: player.cosmetics).font(.subheadline.bold()).multilineTextAlignment(.center)
+            PlayerAvatar(nickname: displayName, cosmetics: cosmetics, size: 42)
+            PlayerName(nickname: displayName, cosmetics: cosmetics).font(.subheadline.bold()).multilineTextAlignment(.center)
                 .lineLimit(2).fixedSize(horizontal: false, vertical: true)
-            Text(player.slot == you ? "Sen" : " ").font(.caption).foregroundStyle(Palette.iris)
+            Text(isSelf ? "Sen" : " ").font(.caption).foregroundStyle(Palette.iris)
             Text(score.trFormatted).font(.title3.bold()).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
             Text("\(player.rank)")
                 .font(.largeTitle.bold()).foregroundStyle(player.rank == 1 ? Palette.saffron : Palette.iris)
                 .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? 48 : player.rank == 1 ? 110 : player.rank == 2 ? 80 : 60)
-                .background(Palette.iris.opacity(player.slot == you ? 0.18 : 0.08), in: UnevenRoundedRectangle(topLeadingRadius: 18, topTrailingRadius: 18))
+                .background(Palette.iris.opacity(isSelf ? 0.18 : 0.08), in: UnevenRoundedRectangle(topLeadingRadius: 18, topTrailingRadius: 18))
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(player.rank). \(player.nickname)\(player.slot == you ? ", sen" : ""), \(score) puan")
+        .accessibilityLabel("\(player.rank). \(displayName)\(isSelf ? ", sen" : ""), \(score) puan")
+        .overlay(alignment: .topTrailing) {
+            if canModerate {
+                Menu {
+                    PlayerModerationActions(target: target) { reportTarget = $0 }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.caption.bold())
+                        .foregroundStyle(Color.secondary)
+                        .frame(width: 36, height: 36)
+                        .contentShape(Rectangle())
+                }
+                .disabled(moderation.reporting || demo)
+                .accessibilityLabel("\(displayName) için bildir veya engelle")
+            }
+        }
+        .contextMenu {
+            if canModerate && !demo {
+                PlayerModerationActions(target: target) { reportTarget = $0 }
+            }
+        }
     }
 }

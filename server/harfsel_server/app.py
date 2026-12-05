@@ -51,6 +51,9 @@ class Context:
         self.run_device = RateLimiter(25, 3600)
         self.read_ip = RateLimiter(120, 60)
         self.report_ip = RateLimiter(20, 3600)
+        self.report_device = RateLimiter(20, 3600)
+        self.delete_ip = RateLimiter(10, 3600)
+        self.delete_device = RateLimiter(5, 3600)
 
 
 def valid_device(value):
@@ -69,7 +72,7 @@ def handle_run(ctx, body, ip):
     if not ctx.run_ip.allow(ip) or not ctx.run_device.allow(device):
         return 429, {"accepted": False, "reason": "rate"}
     name = nick.clean(body.get("nickname"))
-    if name is None or nick.is_blocked(name, ctx.deny):
+    if name is None or nick.is_blocked(name, ctx.deny) or ctx.store.is_nickname_rejected(device, name):
         return 422, {"accepted": False, "reason": "nickname"}
     log = body.get("log")
     try:
@@ -89,13 +92,44 @@ def handle_run(ctx, body, ip):
 
 def handle_report(ctx, body, ip):
     device = valid_device(body.get("deviceId"))
-    target = body.get("nickname")
-    if device is None or not isinstance(target, str) or len(target) > 32:
+    if device is None:
         return 400, {"status": "bad"}
-    if not ctx.report_ip.allow(ip):
+    player_id = body.get("playerId")
+    nickname = body.get("nickname")
+    context = body.get("context", "leaderboard")
+    match_id = body.get("matchId")
+    reason = body.get("reason")
+    if context not in ("leaderboard", "match", "lobby"):
+        return 400, {"status": "bad"}
+    if match_id is not None and (not isinstance(match_id, str) or len(match_id) > 64):
+        return 400, {"status": "bad"}
+    if reason is not None and (not isinstance(reason, str) or len(reason) > 64):
+        return 400, {"status": "bad"}
+    if player_id is not None:
+        if not isinstance(player_id, str) or not player_id or len(player_id) > 64:
+            return 400, {"status": "bad"}
+        nickname = None
+    elif isinstance(nickname, str) and len(nickname) <= 32:
+        pass
+    else:
+        return 400, {"status": "bad"}
+    if not ctx.report_ip.allow(ip) or not ctx.report_device.allow(device):
         return 429, {"status": "rate"}
-    ctx.store.report(device, target)
+    masked = ctx.store.report(device, nickname=nickname, player_id=player_id, context=context, match_id=match_id, reason=reason)
+    for target_device, masked_name in masked:
+        ctx.matchmaker.mask_device(target_device, masked_name)
     return 204, None
+
+
+def handle_delete(ctx, body, ip):
+    device = valid_device(body.get("deviceId"))
+    if device is None:
+        return 400, {"status": "device"}
+    if not ctx.delete_ip.allow(ip) or not ctx.delete_device.allow(device):
+        return 429, {"status": "rate"}
+    player_id = ctx.store.delete_device(device)
+    ctx.matchmaker.anonymise_device(device, player_id)
+    return 200, {"deleted": True}
 
 
 def make_handler(ctx):
@@ -155,7 +189,7 @@ def make_handler(ctx):
 
         def do_POST(self):
             url = urlparse(self.path)
-            routes = {"/v1/runs": handle_run, "/v1/report": handle_report}
+            routes = {"/v1/runs": handle_run, "/v1/report": handle_report, "/v1/me/delete": handle_delete}
             post_routes = {**mp_routes.POST_ROUTES, **market_routes.POST_ROUTES}
             routes.update({path: (lambda fn: lambda c, b, ip: fn(c, b, ip, valid_device))(fn) for path, fn in post_routes.items()})
             if url.path not in routes:
