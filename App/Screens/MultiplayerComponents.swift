@@ -12,7 +12,12 @@ struct RaceButton: View {
         Button {
             if !model.demo, forceNickname || NicknamePolicy().error(for: nickname) != nil { showNickname = true }
             else { model.race(nickname: nickname) }
-        } label: { Label(title, systemImage: "flag.checkered") }
+        } label: {
+            Label(title, systemImage: "flag.checkered")
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 12).padding(.vertical, 10)
+        }
         .buttonStyle(PrimaryButtonStyle())
         .disabled(model.bankError != nil || model.multiplayer.joining || model.multiplayer.leaving)
         .sheet(isPresented: $showNickname) {
