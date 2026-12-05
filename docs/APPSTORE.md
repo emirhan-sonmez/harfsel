@@ -35,32 +35,37 @@
 
 ## Açıklama (TR)
 ```
-Harfsel, hızlı düşünenler için Türkçe kelime yarışması.
+Harfsel, hızlı düşünenler için Türkçe kelime yarışması. Tek başına rekor kovala ya da iki rakiple aynı kelimelerde yarış.
 
-Her koşu üç etap ve heyecanlı bir finalden oluşur:
+YARIŞ
+Üç oyuncu, aynı kelimeler, tek kazanan. Kupa topla, Bronz'dan Elmas'a lig atla. Bitirdiğinde beklemen gerekmez: sonuç Bildirimler'e gelir.
 
-• 1. Etap: İlk harfi verilen 4 harfli kelimeleri 5 denemede bul. Doğru yerdeki harfler nane, yanlış yerdekiler safran renginde yanar.
-• Kilit kelime: Uzun kelimenin harfleri saniyeler içinde tek tek açılır. Ne kadar erken bilirsen o kadar çok puan.
+TEK KİŞİLİK
+• 1. Etap: İlk harfi verilen 4 harfli kelimeleri 5 denemede bul. Doğru yerdeki harf yeşil, yanlış yerdeki sarı yanar.
+• Kilit kelime: Uzun kelimenin harfleri tek tek açılır. Ne kadar erken bilirsen o kadar çok puan.
 • 2. Etap: 5 harfli kelimelerle zorluk artar. Barajı geçmek için hız ve isabet gerekir.
 • Zamana karşı: 120 saniyede bulabildiğin kadar kelime bul.
-• Final: Kasandaki puanı yarıya, tamamına ya da iki katına çıkar. Cesaretin varsa 7 harfli süper kelimeyle hepsini ikiye katla. Ya da kasayı al ve çekil.
+• Final: Kasandaki puanı yarıya, tamamına ya da iki katına çıkar. Cesaretin varsa 7 harfli süper kelimeyle hepsini ikiye katla.
 
-Her oyunda kelimeler rastgele seçilir. Ne kadar hızlı ve ne kadar az denemede bulursan o kadar çok puan kazanırsın. Final skorunla liderlik tablosunda günün, haftanın ve tüm zamanların en iyileriyle yarış.
+ÇARŞI
+Oynadıkça sikke kazan; karo temaları, çerçeveler, ad renkleri, arka planlar, ses paketleri ve kutlama efektleri al. Hepsi görünüm içindir, oyunda avantaj sağlamaz. Sikke parayla satılmaz.
 
-• Tamamen ücretsiz, reklam yok, takip yok
+• Tamamen ücretsiz: reklam yok, satın alma yok, takip yok
+• Her oyunda yeni, rastgele kelimeler
+• Günlük, haftalık ve tüm zamanlar liderlik tabloları
 • Türkçe Q klavye, karanlık ve aydınlık tema
 • Renk körlüğü dostu palet, VoiceOver desteği
 • iPhone ve iPad
 ```
 
 ## Anahtar kelimeler (100)
-`kelime,oyun,türkçe,bulmaca,harf,tahmin,yarışma,kelimelik,sözcük,beş harf,zeka,kelime avı`
+`kelime,oyun,türkçe,bulmaca,harf,tahmin,yarışma,kelimelik,sözcük,zeka,kelime avı,çok oyunculu,lig`
 
 ## Promosyon metni (170)
-`Yeni kelimeler, yeni rekorlar. Finalde kasayı ikiye katlamaya cesaretin var mı?`
+`İki rakip, aynı kelimeler, tek kazanan. Kupa topla, lig atla ya da finalde kasayı ikiye katla.`
 
 ## Yenilikler (1.0)
-`Harfsel'in ilk sürümü. İyi eğlenceler!`
+`Harfsel'in ilk sürümü: tek kişilik koşu, üç kişilik yarış, ligler ve Çarşı. İyi eğlenceler!`
 
 ## Kullanıcı içeriği ve veri silme
 - **Opak oyuncu kimliği (`playerId`)**: Sunucu, liderlik satırları, lobi koltukları, canlı yarış oyuncuları ve maç sonuç sıralamalarında `deviceId` yerine gizli anahtarla (`HARFSEL_HANDLE_SECRET` veya veri dizinindeki `0600` izinli `handle.key`) üretilen kısaltılmış HMAC-SHA256 `playerId` döndürür; botlar kararlı sahte kimlik alır. Anonim `deviceId` hiçbir herkese açık yanıtta yer almaz.
@@ -75,4 +80,4 @@ Harfsel is a Turkish word guessing game. No login is required. The server uses a
 ```
 
 ## Ekran görüntüleri
-CI çıktısı `iphone-*-dark.png` (6.9") ve `ipad-*-dark.png` (13"). Kullanılacak sıra: stage1-hints, lock, final-choice, result, leaderboard, home.
+CI çıktısı `iphone-*-dark.png` (6.9") ve `ipad-*-dark.png` (13"). Kullanılacak sıra: match, home, stage1-hints, lock, final-choice, match-result, market, notifications.
