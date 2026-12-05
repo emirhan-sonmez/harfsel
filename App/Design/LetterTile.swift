@@ -1,4 +1,5 @@
 import SwiftUI
+import Pow
 import HarfselKit
 
 @MainActor
@@ -9,12 +10,17 @@ struct LetterTile: View {
     var selected = false
     var index = 0
     var animated = true
+    var solved = false
+    var revealLetter: Character? = nil
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.cosmetics) private var cosmetics
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("colourBlind") private var colourBlind = false
     @State private var revealed = false
     @State private var angle = 0.0
+
+    private var motionEnabled: Bool { animated && !reduceMotion && scenePhase == .active }
 
     private var visibleState: LetterState? { revealed || !animated ? state : nil }
     private var fill: Color {
@@ -48,18 +54,27 @@ struct LetterTile: View {
                     .strokeBorder(selected ? Palette.iris : cosmetics.theme == "tiles.neon" ? (visibleState == nil ? Palette.iris : fill) : Color.primary.opacity(0.12), lineWidth: selected ? 2 : 1)
             }
             .shadow(color: cosmetics.theme == "tiles.neon" ? (visibleState == nil ? Palette.iris : fill).opacity(0.4) : .clear, radius: 4)
-            .rotation3DEffect(.degrees(angle), axis: (x: 1, y: 0, z: 0))
+            .rotation3DEffect(.degrees(motionEnabled ? angle : 0), axis: (x: 1, y: 0, z: 0))
+            .modifier(GameChangeEffect(effect: .glow(color: Palette.mint, radius: 6), value: revealLetter,
+                                       enabled: animated && revealLetter != nil))
+            .modifier(TileMotion(enabled: motionEnabled, solved: solved && revealed,
+                                 typedLetter: state == nil && !isHint ? letter : nil))
         }
         .aspectRatio(1, contentMode: .fit)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
+        .onChange(of: motionEnabled) { _, enabled in
+            if !enabled { revealed = state != nil; angle = 0 }
+        }
         .task(id: state) {
             guard state != nil else { revealed = false; angle = 0; return }
-            guard animated && !reduceMotion else { revealed = true; return }
+            guard motionEnabled else { revealed = true; angle = 0; return }
             do {
                 try await Task.sleep(for: .milliseconds(index * 85))
+                guard motionEnabled else { revealed = true; angle = 0; return }
                 withAnimation(.easeIn(duration: 0.12)) { angle = 90 }
                 try await Task.sleep(for: .milliseconds(120))
+                guard motionEnabled else { revealed = true; angle = 0; return }
                 revealed = true
                 angle = -90
                 withAnimation(.easeOut(duration: 0.16)) { angle = 0 }

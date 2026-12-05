@@ -1,11 +1,11 @@
 import SwiftUI
+import Pow
 import HarfselKit
 
 @MainActor
 struct PuzzleGrid: View {
     let game: GameController
     let puzzle: WordPuzzleState
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 8) {
@@ -18,14 +18,11 @@ struct PuzzleGrid: View {
                             }
                     }
                 }
-                .keyframeAnimator(initialValue: CGFloat.zero, trigger: game.invalidTrigger) { content, offset in
-                    content.offset(x: row == (game.shakingRow ?? puzzle.rows.count) && !reduceMotion ? offset : 0)
-                } keyframes: { _ in
-                    LinearKeyframe(-8, duration: 0.06)
-                    LinearKeyframe(8, duration: 0.08)
-                    LinearKeyframe(-5, duration: 0.08)
-                    LinearKeyframe(0, duration: 0.08)
-                }
+                .modifier(GameChangeEffect(effect: .shake, value: game.invalidTrigger,
+                                           enabled: !game.demo && row == (game.shakingRow ?? puzzle.rows.count)))
+                .modifier(GameChangeEffect(effect: .shine(duration: 0.4).delay(0.12), value: game.successTrigger,
+                                           enabled: !game.demo && row < puzzle.rows.count
+                                               && puzzle.rows[row].states.allSatisfy { $0 == .correct }))
             }
         }
     }
@@ -37,7 +34,8 @@ struct PuzzleGrid: View {
         let state = evaluated?.states[column]
         return LetterTile(letter: letter, state: state,
                           isHint: active && !game.typedPositions.contains(column) && letter != nil,
-                          selected: active && game.cursor == column, index: column, animated: !game.demo)
+                          selected: active && game.cursor == column, index: column, animated: !game.demo,
+                          solved: evaluated?.states.allSatisfy { $0 == .correct } == true)
             .accessibilityHint(active ? "Dokunarak bu harfi değiştirebilirsin." : "")
             .accessibilityAction(named: "Bu harfi seç") { if active { game.select(column) } }
     }

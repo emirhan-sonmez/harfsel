@@ -5,6 +5,7 @@ import HarfselKit
 struct WordGameView: View {
     let game: GameController
     let puzzle: WordPuzzleState
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.cosmetics) private var cosmetics
     @Environment(\.colorScheme) private var scheme
 
@@ -59,7 +60,7 @@ struct WordGameView: View {
             .overlay {
                 if let answer = game.missedAnswer { MissedAnswerBanner(answer: answer) }
             }
-            .animation(.spring(duration: 0.3), value: game.missedAnswer)
+            .animation(reduceMotion ? nil : .spring(duration: 0.3), value: game.missedAnswer)
     }
 
     private var feedback: some View {

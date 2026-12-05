@@ -78,7 +78,7 @@ struct TurkishKeyboard: View {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(GameKeyStyle())
         .accessibilityLabel(label(for: letter))
     }
 
@@ -99,7 +99,7 @@ struct TurkishKeyboard: View {
                 .background(cosmetics.tileFill(nil, scheme: scheme, accessible: colourBlind), in: RoundedRectangle(cornerRadius: 8))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(GameKeyStyle())
         .accessibilityLabel(label)
     }
 }

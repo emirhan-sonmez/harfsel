@@ -11,8 +11,8 @@ struct StageTransitionView: View {
         ScrollView {
             VStack(spacing: 26) {
                 Spacer(minLength: 24)
-                Image(systemName: passed || game.isMatch ? "checkmark.seal" : "leaf")
-                    .font(.system(size: 76, weight: .light)).foregroundStyle(Palette.iris)
+                MilestoneSymbol(symbol: passed || game.isMatch ? "checkmark.seal" : "leaf",
+                                enabled: !game.demo && (passed || game.isMatch))
                 Eyebrow(text: passed || game.isMatch ? "ETAP \(stage) TAMAMLANDI" : "ELENDİN")
                 Text(passed || game.isMatch ? "Güzel gidiyorsun." : "Her oyun yeni bir başlangıç.")
                     .font(.largeTitle.bold()).multilineTextAlignment(.center)

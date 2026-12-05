@@ -42,7 +42,7 @@ final class AppModel {
             bank = DemoRun.bank
             switch demoScreen {
             case "home": break
-            case "market", "market-frames": path = [.market]
+            case "market", "market-frames", "market-celebrations": path = [.market]
             case "howto": path = [.howto]
             case "leaderboard": path = [.leaderboard]
             case "settings": path = [.settings]
@@ -98,7 +98,9 @@ final class AppModel {
         let next = GameController(bank: bank)
         next.sounds.cosmetics = market.cosmetics
         next.onFinish = { [weak self] finished in
-            self?.stats.record(score: finished.score)
+            guard let self else { return }
+            finished.isNewRecord = !finished.forfeited && finished.score > self.stats.value.bestScore
+            self.stats.record(score: finished.score)
         }
         next.onMilestone = { [weak self] stages, reachedFinal in
             self?.stats.recordMilestones(stages: stages, reachedFinal: reachedFinal)

@@ -52,13 +52,13 @@ class MarketTest(unittest.TestCase):
         self.ctx.profiles.add_solo(device, 0, coins)
 
     def test_catalog_matches_spec_and_defaults_need_no_rows(self):
-        self.assertEqual(len(catalog.ITEMS), 40)
+        self.assertEqual(len(catalog.ITEMS), 43)
         device = str(uuid.uuid4())
         status, body = self.get_market(device)
         self.assertEqual(status, 200)
         self.assertEqual(body["coins"], 0)
         by_id = {i["id"]: i for i in body["items"]}
-        self.assertEqual(len(by_id), 40)
+        self.assertEqual(len(by_id), 43)
         for item_id in catalog.DEFAULT_IDS:
             self.assertTrue(by_id[item_id]["owned"])
         for kind, item_id in catalog.DEFAULTS.items():
@@ -70,6 +70,43 @@ class MarketTest(unittest.TestCase):
         self.assertNotIn("league", by_id["frame.leaf"])
         count = self.store.db.execute("SELECT COUNT(*) FROM inventory").fetchone()[0]
         self.assertEqual(count, 0)
+
+    def test_celebration_catalog_prices_kinds_and_purchase(self):
+        expected = {
+            "celebration.classic": 0,
+            "celebration.confetti": 300,
+            "celebration.stars": 500,
+            "celebration.fireworks": 700,
+            "celebration.letters": 900,
+            "celebration.aurora": 1200,
+            "celebration.firework_gold": 1600,
+        }
+        actual = {item.id: item.price for item in catalog.ITEMS if item.kind == "celebration"}
+        self.assertEqual(actual, expected)
+        self.assertEqual(catalog.DEFAULTS["celebration"], "celebration.classic")
+        device = str(uuid.uuid4())
+        self.grant_coins(device, 3700)
+        status, body = self.get_market(device)
+        self.assertEqual(status, 200)
+        by_id = {item["id"]: item for item in body["items"]}
+        for item_id, price in expected.items():
+            with self.subTest(item=item_id):
+                self.assertEqual(by_id[item_id]["price"], price)
+                self.assertEqual(by_id[item_id]["kind"], "celebration")
+                self.assertEqual(by_id[item_id]["owned"], price == 0)
+                self.assertEqual(by_id[item_id]["equipped"], price == 0)
+                self.assertIsNone(catalog.BY_ID[item_id].league)
+        balance = 3700
+        for item_id in ("celebration.letters", "celebration.aurora", "celebration.firework_gold"):
+            with self.subTest(purchase=item_id):
+                balance -= expected[item_id]
+                self.assertEqual(self.equip(device, item_id)[0], 403)
+                self.assertEqual(self.buy(device, item_id), (200, {"coins": balance, "owned": True}))
+                self.assertEqual(self.equip(device, item_id)[0], 200)
+                self.assertEqual(self.ctx.profiles.get(device)["coins"], balance)
+        items = self.get_market(device)[1]["items"]
+        self.assertEqual([item["id"] for item in items if item["kind"] == "celebration" and item["equipped"]],
+                         ["celebration.firework_gold"])
 
     def test_buy_outcomes(self):
         device = str(uuid.uuid4())
