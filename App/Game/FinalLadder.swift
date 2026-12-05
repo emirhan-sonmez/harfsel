@@ -1,4 +1,5 @@
 import SwiftUI
+import Pow
 import HarfselKit
 
 @MainActor
@@ -23,6 +24,8 @@ struct FinalLadder: View {
                 .foregroundStyle(state.finalLevel >= level ? Palette.iris : Color.primary)
                 .background(state.finalLevel >= level ? Palette.iris.opacity(0.12) : Palette.surface(scheme),
                             in: RoundedRectangle(cornerRadius: 16))
+                .modifier(GameChangeEffect(effect: .shine(duration: 0.5), value: state.finalLevel,
+                                           enabled: state.finalLevel == level))
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(state.finalLevel >= level ? .isSelected : [])
             }

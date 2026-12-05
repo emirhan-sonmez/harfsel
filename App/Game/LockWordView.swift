@@ -1,4 +1,5 @@
 import SwiftUI
+import Pow
 import HarfselKit
 
 @MainActor
@@ -37,6 +38,7 @@ struct LockWordView: View {
                                 .font(.footnote.bold()).foregroundStyle(Color.secondary)
                                 .multilineTextAlignment(.center)
                             letters(lock.revealedLetters, columns: wide ? lock.length : 6, tileWidth: wide ? 48 : 40)
+                                .modifier(GameChangeEffect(effect: .shake, value: game.invalidTrigger, enabled: !game.demo))
                         }
                         .frame(maxWidth: .infinity).padding(wide ? 20 : 12)
                         .background(Palette.surface(scheme), in: RoundedRectangle(cornerRadius: 20))
@@ -75,7 +77,8 @@ struct LockWordView: View {
                         let typed = game.input.indices.contains(index) ? game.input[index] : nil
                         LetterTile(letter: typed ?? revealed[index],
                                    isHint: !game.typedPositions.contains(index) && revealed[index] != nil,
-                                   selected: game.cursor == index, index: 0, animated: !game.demo)
+                                   selected: game.cursor == index, index: 0, animated: !game.demo,
+                                   revealLetter: revealed[index])
                             .frame(maxWidth: tileWidth)
                             .onTapGesture { game.select(index) }
                             .accessibilityAction(named: "Bu harfi seç") { game.select(index) }

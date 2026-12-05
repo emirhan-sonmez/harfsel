@@ -1,20 +1,27 @@
 import SwiftUI
+import Pow
 
 @MainActor
 struct ScoreCounter: View {
     let value: Int
     var large = false
+    var animateOnAppear = false
+    @State private var appeared = false
     @ScaledMetric(relativeTo: .largeTitle) private var largeSize: CGFloat = 64
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+
+    private var displayed: Int { animateOnAppear && !appeared && !reduceMotion ? 0 : value }
 
     var body: some View {
-        Text(value.trFormatted)
+        Text(displayed.trFormatted)
             .font(large ? .system(size: largeSize, weight: .heavy, design: .rounded) : .title2.bold())
             .monospacedDigit()
-            .contentTransition(.numericText(value: Double(value)))
-            .animation(reduceMotion ? nil : .snappy(duration: 0.35), value: value)
+            .contentTransition(.numericText(value: Double(displayed)))
+            .animation(reduceMotion || scenePhase != .active ? nil : .snappy(duration: 0.35), value: displayed)
             .minimumScaleFactor(0.55)
             .lineLimit(1)
+            .task { appeared = true }
     }
 }
 
@@ -37,6 +44,8 @@ struct TimerRing: View {
                 .font(.title2.bold()).monospacedDigit().minimumScaleFactor(0.6).lineLimit(1)
         }
         .frame(width: 62, height: 62)
+        .modifier(GameChangeEffect(effect: .glow(color: Palette.saffron, radius: 5), value: seconds,
+                                   enabled: (1...5).contains(seconds)))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Kalan süre")
         .accessibilityValue("\(seconds) saniye")
@@ -45,6 +54,8 @@ struct TimerRing: View {
 
 @MainActor
 struct StageProgress: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     let score: Int
     let threshold: Int
 
@@ -54,6 +65,8 @@ struct StageProgress: View {
                 Text("Etap puanı").foregroundStyle(Color.secondary)
                 Spacer()
                 Text("\(score) / \(threshold)").bold().monospacedDigit()
+                    .contentTransition(.numericText(value: Double(score)))
+                    .animation(reduceMotion || scenePhase != .active ? nil : .easeOut(duration: 0.35), value: score)
             }.font(.subheadline)
             ProgressView(value: Double(min(score, threshold)), total: Double(max(1, threshold)))
                 .tint(Palette.iris)

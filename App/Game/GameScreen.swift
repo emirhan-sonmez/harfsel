@@ -6,6 +6,8 @@ struct GameScreen: View {
     let game: GameController
     let model: AppModel
     @State private var confirmExit = false
+    @State private var raceCuePlayed = false
+    @Environment(\.scenePhase) private var scenePhase
     @FocusState private var keyboardFocused: Bool
     @AppStorage("haptics") private var haptics = true
 
@@ -30,7 +32,12 @@ struct GameScreen: View {
                 OpponentsStrip(store: model.multiplayer, game: game)
             }
         }
-        .overlay { CelebrationEffect(trigger: game.successTrigger, large: game.largeCelebration) }
+        .overlay {
+            CelebrationEffect(trigger: game.successTrigger, large: game.largeCelebration,
+                              duration: game.completedPuzzle == nil ? 1.2 : 0.55,
+                              enabled: !choiceBinding.wrappedValue && !(game.finished && game.completedPuzzle == nil),
+                              scope: String(describing: game.visibleState.phase))
+        }
         .background { AppBackground() }
         .toolbar(.visible, for: .navigationBar)
         .navigationBarBackButtonHidden()
@@ -79,9 +86,21 @@ struct GameScreen: View {
             game.type(press.characters)
             return .handled
         }
+        .task(id: raceWon) {
+            guard raceWon, !raceCuePlayed, !game.demo else { return }
+            raceCuePlayed = true
+            game.sounds.play(.stagePass)
+        }
+        .sensoryFeedback(.success, trigger: raceCuePlayed) { _, _ in haptics && !game.demo }
         .sensoryFeedback(.error, trigger: game.invalidTrigger) { _, _ in haptics && !game.demo }
         .sensoryFeedback(.success, trigger: game.successTrigger) { _, _ in haptics && !game.demo }
+        .sensoryFeedback(.selection, trigger: game.lockRevealTrigger) { _, _ in haptics && !game.demo }
         .sensoryFeedback(.selection, trigger: game.keyTrigger) { _, _ in haptics && !game.demo }
+    }
+
+    private var raceWon: Bool {
+        scenePhase == .active && game.isMatch && game.finished && !game.forfeited && model.multiplayer.result?.state == .final
+            && model.multiplayer.result?.you?.rank == 1
     }
 
     private var choiceBinding: Binding<Bool> {

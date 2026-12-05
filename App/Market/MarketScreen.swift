@@ -5,6 +5,8 @@ struct MarketScreen: View {
     let store: MarketStore
     @State var selection: MarketKind = .tiles
     @State private var purchase: MarketItem?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -15,28 +17,34 @@ struct MarketScreen: View {
                         Eyebrow(text: "OYNA · KAZAN · KENDİNİ YANSIT")
                         Label("\(store.coins.trFormatted) sikke", systemImage: "circle.circle.fill")
                             .font(.title2.bold())
+                            .contentTransition(.numericText(value: Double(store.coins)))
+                            .animation(reduceMotion || scenePhase != .active ? nil : .easeOut(duration: 0.35), value: store.coins)
                     }
                     Spacer(minLength: 0)
                     if store.loading || store.busy { ProgressView().accessibilityLabel("Çarşı güncelleniyor") }
                 }
                 Text("Her şey tarzın için. Sikkeler yalnızca oynayarak kazanılır.")
                     .font(.subheadline).foregroundStyle(Color.secondary)
-                ScrollView(.horizontal) {
-                    HStack(spacing: 8) {
-                        ForEach(MarketKind.allCases) { kind in
-                            Button { selection = kind } label: {
-                                Text(kind.title).font(.subheadline.bold()).padding(.horizontal, 14)
-                                    .frame(minHeight: 44)
-                                    .background(selection == kind ? Palette.iris.opacity(0.18) : Color.primary.opacity(0.05), in: Capsule())
+                ScrollViewReader { reader in
+                    ScrollView(.horizontal) {
+                        HStack(spacing: 8) {
+                            ForEach(MarketKind.allCases) { kind in
+                                Button { selection = kind } label: {
+                                    Text(kind.title).font(.subheadline.bold()).padding(.horizontal, 14)
+                                        .frame(minHeight: 44)
+                                        .background(selection == kind ? Palette.iris.opacity(0.18) : Color.primary.opacity(0.05), in: Capsule())
+                                }
+                                .buttonStyle(.plain)
+                                .id(kind)
+                                .accessibilityAddTraits(selection == kind ? .isSelected : [])
                             }
-                            .buttonStyle(.plain)
-                            .id(kind)
-                            .accessibilityAddTraits(selection == kind ? .isSelected : [])
                         }
                     }
+                    .scrollIndicators(.hidden)
+                    .accessibilityLabel("Çarşı kategorileri")
+                    .onAppear { reader.scrollTo(selection, anchor: .center) }
                 }
-                .scrollIndicators(.hidden)
-                .accessibilityLabel("Çarşı kategorileri")
+
                 if store.offline {
                     Label("Çevrimdışı · Ürünlere göz atabilirsin. Satın almak ve kullanmak için bağlantı gerekli.", systemImage: "wifi.slash")
                         .font(.footnote)

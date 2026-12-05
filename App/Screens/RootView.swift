@@ -20,7 +20,7 @@ struct RootView: View {
             .navigationDestination(for: AppRoute.self) { route in
                 Group {
                     switch route {
-                    case .market: MarketScreen(store: model.market, selection: model.demoScreen == "market-frames" ? .frame : .tiles)
+                    case .market: MarketScreen(store: model.market, selection: model.demoScreen == "market-frames" ? .frame : model.demoScreen == "market-celebrations" ? .celebration : .tiles)
                     case .howto: HowToPlayScreen()
                     case .leaderboard: LeaderboardScreen(store: model.leaderboard)
                     case .settings: SettingsScreen(model: model)
@@ -37,11 +37,7 @@ struct RootView: View {
         .onChange(of: model.market.cosmetics) { _, value in model.game?.sounds.cosmetics = value }
         .overlay(alignment: .top) {
             if let toast = model.market.rewardToast {
-                Label(toast, systemImage: "gift.fill")
-                    .font(.subheadline.bold()).padding(16)
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
-                    .padding().allowsHitTesting(false)
-                    .accessibilityAddTraits(.updatesFrequently)
+                LeagueRewardBanner(text: toast).id(toast)
             } else if let banner = model.notifications.banner {
                 NotificationBanner(
                     item: banner,

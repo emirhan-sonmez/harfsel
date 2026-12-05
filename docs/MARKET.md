@@ -39,10 +39,13 @@ Coins (sikke) are earned only by playing (see MULTIPLAYER.md) and are never sold
 | sound.chiptune | sound | 8-bit | 500 | |
 | sound.piano | sound | Piyano | 600 | |
 | sound.marimba | sound | Marimba | 600 | |
-| celebration.classic | celebration | Klasik | 0 | default (current success animation) |
+| celebration.classic | celebration | Klasik | 0 | default; subtle mint sparkles (Vortex) |
 | celebration.confetti | celebration | Konfeti | 300 | |
 | celebration.stars | celebration | Yıldız Yağmuru | 500 | |
-| celebration.fireworks | celebration | Havai Fişek | 700 | |
+| celebration.fireworks | celebration | Havai Fişek | 700 | bounded rocket bursts |
+| celebration.letters | celebration | Harf yağmuru | 900 | falling Turkish letter tiles |
+| celebration.aurora | celebration | Kutup ışığı | 1200 | soft mint/violet glow |
+| celebration.firework_gold | celebration | Altın havai fişek | 1600 | gold league-style fireworks; purchasable, no league requirement |
 | reaction.basic | reaction | Temel tepkiler | 0 | default: "Helal!", "👏", "Az kaldı!", "😮" |
 | reaction.fun | reaction | Eğlenceli tepkiler | 300 | "🔥", "Rövanş!", "😅", "Bravo!" |
 | share.classic | share | Klasik kart | 0 | default |
@@ -51,7 +54,7 @@ Coins (sikke) are earned only by playing (see MULTIPLAYER.md) and are never sold
 
 All sounds are synthesized in the app (no audio files, no third-party assets). All visuals are drawn in SwiftUI (no images needed).
 
-Equip rules: one equipped item per kind, except `reaction`: owned reaction packs are all available together (no equip). Celebrations play on word solved (small), lock solved, stage passed, super word won and match 1st place (large).
+Equip rules: one equipped item per kind, except `reaction`: owned reaction packs are all available together (no equip). Celebrations play on word solved (small), lock solved, stage passed, super word won new personal solo records and match 1st place (large).
 
 Public cosmetics: `frame` and `name` are visible to other players (leaderboards, lobby seats, match players, live progress, match results). Everything else is local to the player's own device.
 
@@ -81,3 +84,13 @@ Tables: `inventory(device_id, item_id, acquired, PRIMARY KEY(device_id, item_id)
 - Frames and name colours render wherever nicknames of players appear.
 - Match: a reaction button in the opponents strip opens a small row of owned reactions; incoming reactions pop briefly above the sender's card. Max 1 per 3 s.
 - League reward toast when a league frame is granted.
+
+## Celebration playback
+
+All seven celebrations use Vortex 1.0.6. Pow 1.0.6 supplies board feedback and milestone highlights. Both packages are pinned with `exactVersion` in `project.yml`; their MIT notices are included in `App/Resources/Licenses.txt`.
+
+The market list shows stable, distinct symbols. Tapping a celebration opens an animated detail sheet, plays once and offers “Yeniden oynat”; it never purchases or equips the item. Prices and ownership remain authoritative on the server. `-demo -screen market-celebrations` selects Kutlamalar and is included in `scripts/ci-screenshots.sh`.
+
+Celebrations never intercept input or change layout. Retained guess overlays last at most 550 ms, within the existing reveal gaps; other celebrations last at most 1.2 seconds. Leaving a phase cancels its overlay. Systems render at 30 fps, with no repeating emission or on-update secondary systems: classic 8/14 particles, confetti and stars 24/48, letters 12/24, aurora 10/20, fireworks 1/2 rockets plus 18/28 particles per rocket (small/large). The maximum is 58 emitted particles per effect. All particles have finite lifetimes and smooth fade ramps; there is no flashing or strobing.
+
+Reduce Motion replaces particles with a static sparkle and suppresses flips, waves, pop, shake, glow and shine. Inactive scenes and removed overlays discard their particle systems; returning to the same trigger does not replay it. No animation delays the reducer, locks input or changes GameConfig. Classic remains the free default.

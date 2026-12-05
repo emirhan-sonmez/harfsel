@@ -59,6 +59,8 @@ enum MarketCatalog {
         "sound.chiptune": "8-bit", "sound.piano": "Piyano", "sound.marimba": "Marimba",
         "celebration.classic": "Klasik", "celebration.confetti": "Konfeti",
         "celebration.stars": "Yıldız Yağmuru", "celebration.fireworks": "Havai Fişek",
+        "celebration.letters": "Harf yağmuru", "celebration.aurora": "Kutup ışığı",
+        "celebration.firework_gold": "Altın havai fişek",
         "reaction.basic": "Temel tepkiler", "reaction.fun": "Eğlenceli tepkiler",
         "share.classic": "Klasik kart", "share.tiles": "Karo kart", "share.minimal": "Sade kart"
     ]
@@ -79,7 +81,8 @@ enum MarketCatalog {
             (.name, [("default", 0), ("mint", 150), ("saffron", 150), ("iris", 200), ("rose", 200), ("gradient", 1000)]),
             (.bg, [("night", 0), ("sand", 400), ("forest", 400), ("dawn", 400), ("aurora", 900)]),
             (.sound, [("classic", 0), ("typewriter", 500), ("chiptune", 500), ("piano", 600), ("marimba", 600)]),
-            (.celebration, [("classic", 0), ("confetti", 300), ("stars", 500), ("fireworks", 700)]),
+            (.celebration, [("classic", 0), ("confetti", 300), ("stars", 500), ("fireworks", 700),
+                            ("letters", 900), ("aurora", 1200), ("firework_gold", 1600)]),
             (.reaction, [("basic", 0), ("fun", 300)]),
             (.share, [("classic", 0), ("tiles", 300), ("minimal", 300)])
         ]

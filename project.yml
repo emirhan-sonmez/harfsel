@@ -7,6 +7,12 @@ options:
 packages:
   HarfselKit:
     path: Packages/HarfselKit
+  Pow:
+    url: https://github.com/EmergeTools/Pow
+    exactVersion: 1.0.6
+  Vortex:
+    url: https://github.com/twostraws/Vortex
+    exactVersion: 1.0.6
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -27,6 +33,8 @@ targets:
       - path: App
     dependencies:
       - package: HarfselKit
+      - package: Pow
+      - package: Vortex
     info:
       path: App/Info.plist
       properties:

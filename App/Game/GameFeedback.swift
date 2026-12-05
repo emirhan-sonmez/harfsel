@@ -19,6 +19,11 @@ extension GameController {
         if old.lock == nil, state.lock != nil {
             message = "Harfler açıldıkça değer azalır. Erken bil, çok kazan."
         }
+        if let previous = old.lock, let current = state.lock,
+           current.revealedLetters.compactMap({ $0 }).count > previous.revealedLetters.compactMap({ $0 }).count {
+            lockRevealTrigger += 1
+            sounds.play(.present)
+        }
         switch state.lastFeedback {
         case .invalidWord:
             message = "Sözlükte yok · bir hak gitti"
