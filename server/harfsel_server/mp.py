@@ -9,6 +9,8 @@ from .mp_state import Lobby, Match, Player, Seat, bot_progress, default_board_at
 LOBBY_FILL_MS = 15000
 START_DELAY_MS = 4000
 MATCH_MAX_MS = 15 * 60 * 1000
+INACTIVE_MS = 90 * 1000
+SWEEP_INTERVAL_S = 5.0
 FINISH_SLACK_MS = 5000
 REACTION_TTL_MS = 6000
 SEATS = 3
@@ -29,6 +31,28 @@ class Matchmaker:
         self.lobbies = {}
         self.tickets = {}
         self.matches = {}
+        self._stop_sweep = threading.Event()
+        self._sweep_thread = None
+
+    def sweep(self):
+        with self.lock:
+            return self._tick(self.clock())
+
+    def start_sweeper(self, interval=SWEEP_INTERVAL_S):
+        if self._sweep_thread is not None and self._sweep_thread.is_alive():
+            return
+        self._stop_sweep.clear()
+        def loop():
+            while not self._stop_sweep.wait(interval):
+                try:
+                    self.sweep()
+                except Exception as exc:
+                    sys.stderr.write("match sweep error: %r\n" % exc)
+        self._sweep_thread = threading.Thread(target=loop, daemon=True)
+        self._sweep_thread.start()
+
+    def stop_sweeper(self):
+        self._stop_sweep.set()
 
     def join(self, device, nickname, trophies, player_cosmetics=None):
         if player_cosmetics is None:
@@ -88,6 +112,7 @@ class Matchmaker:
                 "cosmetics": player.cosmetics}
 
     def _tick(self, now):
+        closed = 0
         for lobby in list(self.lobbies.values()):
             if lobby.match_id is None and lobby.seats and now >= lobby.created + LOBBY_FILL_MS:
                 self._create_match(lobby, now)
@@ -96,12 +121,17 @@ class Matchmaker:
                 for ticket in [t for t, l in self.tickets.items() if l == lobby.id]:
                     self.tickets.pop(ticket, None)
         for match in list(self.matches.values()):
+            if match.closed is None and self._ready_to_close(match, now):
+                self._close(match, now)
+                closed += 1
             if match.start_at + KEEP_MS < now:
                 self.matches.pop(match.id, None)
+        return closed
 
     def _create_match(self, lobby, now):
         seed = secrets.randbits(63)
-        players = [Player(slot=i, nickname=s.nickname, trophies=s.trophies, device=s.device, cosmetics=dict(s.cosmetics))
+        start_at = now + START_DELAY_MS
+        players = [Player(slot=i, nickname=s.nickname, trophies=s.trophies, device=s.device, cosmetics=dict(s.cosmetics), last_seen=start_at)
                    for i, s in enumerate(lobby.seats)]
         taken = {p.nickname for p in players}
         names = [n for n in BOT_NAMES if n not in taken]
@@ -116,7 +146,7 @@ class Matchmaker:
             trophies = max(0, avg_trophies + secrets.randbelow(81) - 40)
             bot_cos = cosmetics.bot_cosmetics(min(avg_trophies, trophies), seed, slot)
             players.append(Player(slot=slot, nickname=name, trophies=trophies, device=None, bot=bot, cosmetics=bot_cos))
-        match = Match(id=secrets.token_hex(10), seed=seed, start_at=now + START_DELAY_MS, players=players)
+        match = Match(id=secrets.token_hex(10), seed=seed, start_at=start_at, players=players)
         self.matches[match.id] = match
         lobby.match_id = match.id
 
@@ -146,6 +176,7 @@ class Matchmaker:
             if player is None:
                 return None
             now = self.clock()
+            player.last_seen = max(player.last_seen, now)
             if player.score is None:
                 player.progress = {k: payload.get(k) for k in ("stage", "phase", "kasa", "wordsSolved", "board")}
             self._prune_reactions(match, now)
@@ -177,12 +208,20 @@ class Matchmaker:
     def finish(self, match_id, device, log):
         with self.lock:
             match = self.matches.get(match_id)
+            if match is None:
+                stored = self.profiles.stored_match(match_id)
+                if stored is not None and device in stored.get("payouts", {}):
+                    return 200, {"accepted": False, "score": 0, "reason": "closed"}
+                return 404, {"accepted": False, "reason": "match"}
             player = self._human(match, device)
             if player is None:
                 return 404, {"accepted": False, "reason": "match"}
             if player.score is not None:
                 return 200, {"accepted": True, "score": player.score}
+            if match.closed is not None:
+                return 200, {"accepted": False, "score": 0, "reason": "closed"}
             now = self.clock()
+            player.last_seen = max(player.last_seen, now)
         try:
             score = self.verify_log(log, match.seed, now - match.start_at + FINISH_SLACK_MS)
             reason = None
@@ -190,9 +229,14 @@ class Matchmaker:
             score, reason = 0, str(exc) or "replay"
             sys.stderr.write("match finish rejected: %s\n" % reason)
         with self.lock:
+            if match.closed is not None:
+                return 200, {"accepted": False, "score": 0, "reason": "closed"}
             if player.score is None:
                 player.score = score
                 player.finished_at = now
+                player.last_seen = max(player.last_seen, now)
+            if match.closed is None and self._ready_to_close(match, now):
+                self._close(match, now)
         if reason:
             return 422, {"accepted": False, "score": 0, "reason": reason}
         return 200, {"accepted": True, "score": score}
@@ -216,33 +260,47 @@ class Matchmaker:
         elapsed = now - match.start_at
         if elapsed >= MATCH_MAX_MS:
             return True
-        humans_done = all(p.score is not None for p in match.players if p.bot is None)
-        bots_done = all(elapsed >= p.bot["finishT"] for p in match.players if p.bot is not None)
-        return humans_done and bots_done
+        return all(
+            p.score is not None or now - p.last_seen >= INACTIVE_MS
+            for p in match.players
+            if p.bot is None
+        )
 
     def _close(self, match, now):
         entries = []
         for p in match.players:
             if p.bot is not None:
-                score, finished = p.bot["score"], match.start_at + p.bot["finishT"]
+                score, finished, unfinished = p.bot["score"], match.start_at + p.bot["finishT"], False
             else:
-                score, finished = (p.score or 0), (p.finished_at or now)
+                score, finished, unfinished = (p.score or 0), (p.finished_at or now), (p.score is None)
             entries.append({"slot": p.slot, "nickname": p.nickname, "score": score, "finishedAt": finished,
-                            "bot": p.bot is not None, "device": p.device, "trophies": p.trophies, "cosmetics": p.cosmetics})
+                            "bot": p.bot is not None, "device": p.device, "trophies": p.trophies,
+                            "cosmetics": p.cosmetics, "unfinished": unfinished})
         ranked = rewards.rank_entries(entries)
+        standings = [{k: e[k] for k in ("slot", "nickname", "score", "rank", "bot", "cosmetics")} for e in ranked]
         payouts = {}
         results = []
+        notif_items = []
         for entry in ranked:
             if entry["bot"]:
                 continue
             current = self.profiles.get(entry["device"])["trophies"]
-            delta = rewards.trophy_change(current, entry["rank"])
+            trophy_rank = 3 if entry["unfinished"] else entry["rank"]
+            delta = rewards.trophy_change(current, trophy_rank)
             coins = rewards.match_coins(entry["score"], entry["rank"])
             payouts[entry["device"]] = {"rank": entry["rank"], "trophiesDelta": delta, "coinsDelta": coins}
-            results.append((entry["device"], delta, coins, entry["rank"] == 1))
-        closed = {"matchId": match.id, "standings": [{k: e[k] for k in ("slot", "nickname", "score", "rank", "bot", "cosmetics")} for e in ranked],
-                  "payouts": payouts}
-        self.profiles.apply_match(match.id, results, closed)
+            results.append((entry["device"], delta, coins, entry["rank"] == 1 and not entry["unfinished"]))
+            notif_items.append((entry["device"], {
+                "matchId": match.id,
+                "rank": entry["rank"],
+                "score": entry["score"],
+                "you": entry["slot"],
+                "standings": standings,
+                "trophiesDelta": delta,
+                "coinsDelta": coins,
+            }))
+        closed = {"matchId": match.id, "standings": standings, "payouts": payouts}
+        self.profiles.apply_match(match.id, results, closed, notif_items, now)
         match.closed = closed
 
     def _result_body(self, closed, device, now):

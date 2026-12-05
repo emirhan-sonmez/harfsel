@@ -5,6 +5,7 @@ struct DemoRun: Sendable {
     let state: RunState
     let recorder: RunRecorder
     let timeMs: Int
+    let wordsSolved: Int
 
     static let bank: WordBank = {
         let words: [Int: [String]] = [
@@ -22,7 +23,7 @@ struct DemoRun: Sendable {
     }()
 
     static func make(screen: String) -> DemoRun {
-        let mode: GameMode = ["match", "match-result", "countdown"].contains(screen) ? .match : .solo
+        let mode: GameMode = ["match", "match-finished", "match-result", "countdown"].contains(screen) ? .match : .solo
         let seed = (UInt64(1)...UInt64(200)).first {
             RunEngine.start(seed: $0, bank: bank).puzzle?.answer == "kale"
         } ?? 17
@@ -30,11 +31,14 @@ struct DemoRun: Sendable {
         var recorder = RunRecorder(seed: seed, listsHash: bank.listsHash, mode: mode)
         state = RunEngine.reduce(state, .start(t: 0), bank: bank)
         var time = 0
+        var wordsSolved = 0
         func send(_ kind: RunEvent.Kind, after delta: Int = 4200) {
             time += delta
             let event = RunEvent(t: time, kind: kind)
             recorder = recorder.appending(event)
             state = RunEngine.reduce(state, event, bank: bank)
+            if case .wordSolved = state.lastFeedback { wordsSolved += 1 }
+            if case .lockSolved = state.lastFeedback { wordsSolved += 1 }
         }
         func solve() {
             if let puzzle = state.puzzle { send(.guess(puzzle.answer)) }
@@ -51,7 +55,7 @@ struct DemoRun: Sendable {
         case "lock":
             clearStage(1)
             send(.lockTick, after: 500)
-        case "stage2", "transition", "stage3", "final", "final-choice", "result", "super", "match", "match-result":
+        case "stage2", "transition", "stage3", "final", "final-choice", "result", "super", "match", "match-finished", "match-result":
             clearStage(1)
             solve()
             send(.continue, after: 2000)
@@ -75,7 +79,7 @@ struct DemoRun: Sendable {
             send(.timeout, after: max(0, (state.deadlineMs ?? time) - time))
             if state.isFinished { break }
             send(.continue, after: 2000)
-            if screen == "match-result" { break }
+            if screen == "match-result" || screen == "match-finished" { break }
             if screen == "final" { break }
             solve()
             if screen == "final-choice" { break }
@@ -89,6 +93,6 @@ struct DemoRun: Sendable {
         default: break
         }
         let replayed = (try? RunReplayer.replay(log: recorder.buildLog(score: state.finalScore), bank: bank)) ?? state
-        return DemoRun(state: replayed, recorder: recorder, timeMs: time)
+        return DemoRun(state: replayed, recorder: recorder, timeMs: time, wordsSolved: wordsSolved)
     }
 }

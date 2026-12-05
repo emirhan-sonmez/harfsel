@@ -57,6 +57,7 @@ final class GameController {
         recorder = demo?.recorder ?? RunRecorder(seed: seed, listsHash: bank.listsHash, mode: mode)
         state = demo?.state ?? RunEngine.reduce(RunEngine.start(seed: seed, bank: bank, mode: mode), .start(t: 0), bank: bank)
         nowMs = demo?.timeMs ?? 0
+        wordsSolved = demo?.wordsSolved ?? 0
         hasStarted = demo != nil
         resetInput()
         if state.lastFeedback == .invalidWord { message = "Sözlükte yok · bir hak gitti" }

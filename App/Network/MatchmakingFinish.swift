@@ -33,13 +33,14 @@ extension MatchmakingStore {
             var attempted: Set<String> = []
             while !Task.isCancelled, let entry = self.pending.first(where: { !attempted.contains($0.id) }) {
                 attempted.insert(entry.id)
-                await self.uploadFinish(entry)
+                let submitted = await self.uploadFinish(entry)
+                if submitted { await self.onFinishSubmitted?(entry.id) }
                 if self.match?.matchId == entry.id, self.presented { self.pollResult() }
             }
         }
     }
 
-    private func uploadFinish(_ entry: PendingMatchFinish) async {
+    private func uploadFinish(_ entry: PendingMatchFinish) async -> Bool {
         let end = ContinuousClock.now.advanced(by: .seconds(120))
         var delay = 2
         while !Task.isCancelled, ContinuousClock.now < end {
@@ -50,13 +51,16 @@ extension MatchmakingStore {
                     finishMessage = response.accepted ? "Oyun kaydın onaylandı." : rejectionMessage(response.reason)
                 }
                 removeFinish(entry.id)
-                return
+                return true
             } catch {
-                guard !Task.isCancelled else { return }
+                guard !Task.isCancelled else { return false }
                 if let error = error as? MultiplayerError, !error.retryable {
                     if match?.matchId == entry.id { finishMessage = error.message }
-                    if case .response = error { removeFinish(entry.id) }
-                    return
+                    if case .response = error {
+                        removeFinish(entry.id)
+                        return true
+                    }
+                    return false
                 }
                 if match?.matchId == entry.id {
                     finishMessage = pendingSaved
@@ -64,7 +68,7 @@ extension MatchmakingStore {
                         : "Bağlantı bekleniyor. Oyun kaydı diske yazılamadı; uygulamayı açık tut."
                 }
                 let next = min(ContinuousClock.now.advanced(by: .seconds(delay)), end)
-                do { try await ContinuousClock().sleep(until: next) } catch { return }
+                do { try await ContinuousClock().sleep(until: next) } catch { return false }
                 delay = min(delay * 2, 30)
             }
         }
@@ -73,6 +77,7 @@ extension MatchmakingStore {
                 ? "Oyun kaydın saklandı. Bağlantı gelince yeniden gönderebilirsin."
                 : "Oyun kaydı diske yazılamadı. Uygulamayı kapatmadan yeniden göndermeyi dene."
         }
+        return false
     }
 
     private func removeFinish(_ id: String) {
@@ -88,6 +93,7 @@ extension MatchmakingStore {
 
     private func rejectionMessage(_ reason: String?) -> String {
         if reason == "lists" { return "Kelime listesi değişti. Uygulamayı güncelle. Bu yarıştaki puanın 0." }
+        if reason == "closed" { return "Yarış daha önce sonuçlandı." }
         return "Oyun kaydı doğrulanamadı. Bu yarıştaki puanın 0."
     }
 }

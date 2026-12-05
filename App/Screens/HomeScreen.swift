@@ -9,7 +9,11 @@ struct HomeScreen: View {
             ScrollView {
                 VStack(spacing: 28) {
                     Spacer(minLength: 20)
-                    ProfileChip(store: model.multiplayer)
+                    HStack(alignment: .center, spacing: 12) {
+                        ProfileChip(store: model.multiplayer)
+                        Spacer(minLength: 8)
+                        NotificationsBell(unread: model.notifications.unread)
+                    }
                     VStack(spacing: 18) {
                         Eyebrow(text: "HER HARF BİR İHTİMAL")
                         HStack(spacing: 7) {
@@ -80,6 +84,7 @@ struct HomeScreen: View {
         }
         .background { AppBackground() }
         .toolbar(.hidden, for: .navigationBar)
+        .onAppear { Task { await model.notifications.refresh() } }
         .task { await model.multiplayer.refreshProfile() }
     }
 }

@@ -40,6 +40,8 @@ final class MatchmakingStore {
     @ObservationIgnored var resultTask: Task<Void, Never>?
     @ObservationIgnored var finishTask: Task<Void, Never>?
     @ObservationIgnored var onMatch: (@MainActor (MatchInfo, ContinuousClock.Instant) -> Void)?
+    @ObservationIgnored var onFinishSubmitted: (@MainActor (String) async -> Void)?
+    @ObservationIgnored var onFinalResult: (@MainActor (String) -> Void)?
 
     init(demo: Bool, api: MultiplayerAPI? = nil) {
         self.demo = demo

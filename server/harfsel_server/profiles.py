@@ -2,6 +2,7 @@ import json
 import time
 
 from . import cosmetics
+from . import notifications
 from .rewards import league
 
 SCHEMA = """
@@ -16,6 +17,7 @@ class Profiles:
         with self.store.lock:
             self.store.db.executescript(SCHEMA)
             cosmetics.ensure_schema(self.store.db)
+            notifications.ensure_schema(self.store.db)
             cols = {row[1] for row in self.store.db.execute("PRAGMA table_info(profiles)").fetchall()}
             if "max_trophies" not in cols:
                 self.store.db.execute("ALTER TABLE profiles ADD COLUMN max_trophies INTEGER NOT NULL DEFAULT 0")
@@ -56,7 +58,7 @@ class Profiles:
             )
             return self._get(device_id)
 
-    def apply_match(self, match_id, results, data):
+    def apply_match(self, match_id, results, data, notif_items=None, now_ms=None):
         now = time.time()
         with self.store.lock:
             self.store.db.execute("BEGIN IMMEDIATE")
@@ -64,6 +66,7 @@ class Profiles:
                 if self.store.db.execute("SELECT 1 FROM mp_matches WHERE id = ?", (match_id,)).fetchone():
                     self.store.db.execute("ROLLBACK")
                     return
+                updated_profiles = {}
                 for device_id, trophies_delta, coins_delta, won in results:
                     self._ensure(device_id)
                     self.store.db.execute(
@@ -71,12 +74,22 @@ class Profiles:
                         "coins = coins + ?, matches = matches + 1, wins = wins + ?, updated = ? WHERE device_id = ?",
                         (trophies_delta, trophies_delta, coins_delta, 1 if won else 0, now, device_id),
                     )
-                    max_t = self.store.db.execute("SELECT max_trophies FROM profiles WHERE device_id = ?", (device_id,)).fetchone()[0]
+                    trophies, max_t, coins = self.store.db.execute(
+                        "SELECT trophies, max_trophies, coins FROM profiles WHERE device_id = ?",
+                        (device_id,),
+                    ).fetchone()
+                    updated_profiles[device_id] = (trophies, coins)
                     cosmetics.grant_league_unlocked(self.store.db, device_id, max_t, now)
                 self.store.db.execute(
                     "INSERT INTO mp_matches (id, created, data) VALUES (?, ?, ?)",
                     (match_id, now, json.dumps(data, ensure_ascii=False)),
                 )
+                if notif_items:
+                    created_at = int(now * 1000) if now_ms is None else int(now_ms)
+                    for device_id, payload in notif_items:
+                        trophies, coins = updated_profiles[device_id]
+                        full_payload = dict(payload, trophies=trophies, coins=coins, league=league(trophies))
+                        notifications.insert_unlocked(self.store.db, device_id, "matchResult", full_payload, created_at)
                 self.store.db.execute("COMMIT")
             except Exception:
                 if self.store.db.in_transaction:

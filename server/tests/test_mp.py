@@ -100,8 +100,6 @@ class MultiplayerTest(unittest.TestCase):
         self.clock.now = match["startAt"] + 8500
         status, fin = self.post("/v1/mp/finish", {"matchId": match["matchId"], "deviceId": device, "log": match_log(match["seed"], 2500)})
         self.assertEqual((status, fin["score"]), (200, 2500))
-        self.assertEqual(self.get("/v1/mp/result", {"matchId": match["matchId"], "deviceId": device})[1]["state"], "pending")
-        self.clock.now = match["startAt"] + 9000
         result = self.get("/v1/mp/result", {"matchId": match["matchId"], "deviceId": device})[1]
         self.assertEqual(result["state"], "final")
         self.assertEqual(result["you"]["rank"], 1)

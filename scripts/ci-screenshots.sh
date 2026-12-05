@@ -65,7 +65,7 @@ print(iphone, ipad)
 '
 )
 
-SCREENS="${HARFSEL_SCREENS:-home market market-frames lobby countdown match match-result howto stage1 stage1-hints lock stage2 transition stage3 final final-choice result leaderboard settings about}"
+SCREENS="${HARFSEL_SCREENS:-home market market-frames lobby countdown match match-finished match-result notifications howto stage1 stage1-hints lock stage2 transition stage3 final final-choice result leaderboard settings about}"
 
 capture_device() {
   local label="$1"

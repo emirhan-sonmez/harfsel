@@ -150,6 +150,7 @@ struct MatchResult: Decodable, Sendable {
     let serverNow: Int64
     let standings: [MatchStanding]
     let you: MatchReward?
+    var players: [PlayerProgress]? = nil
 }
 
 struct MatchFinishResponse: Decodable, Sendable {

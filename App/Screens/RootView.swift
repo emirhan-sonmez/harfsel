@@ -25,6 +25,8 @@ struct RootView: View {
                     case .leaderboard: LeaderboardScreen(store: model.leaderboard)
                     case .settings: SettingsScreen(model: model)
                     case .about: AboutScreen(store: model.leaderboard)
+                    case .notifications: NotificationsScreen(model: model)
+                    case .notification(let id): NotificationDetailScreen(id: id, model: model)
                     }
                 }.toolbar(.visible, for: .navigationBar)
             }
@@ -39,11 +41,18 @@ struct RootView: View {
                     .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
                     .padding().allowsHitTesting(false)
                     .accessibilityAddTraits(.updatesFrequently)
+            } else if let banner = model.notifications.banner {
+                NotificationBanner(
+                    item: banner,
+                    onTap: { model.openNotification(banner) },
+                    onDismiss: { model.notifications.dismissBanner() }
+                )
             }
         }
         .task {
             model.multiplayer.activate()
             await model.leaderboard.retryPending()
+            await model.notifications.refresh()
         }
     }
 }

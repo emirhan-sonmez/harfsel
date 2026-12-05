@@ -93,9 +93,13 @@ extension MatchmakingStore {
                     guard !Task.isCancelled, self.generation == token else { return }
                     self.synchronize(response, serverNow: response.value.serverNow)
                     self.result = response.value
+                    if let livePlayers = response.value.players, !livePlayers.isEmpty {
+                        self.players = livePlayers
+                    }
                     self.message = nil
                     if response.value.state == .final {
                         self.resultPolling = false
+                        self.onFinalResult?(match.matchId)
                         await self.refreshProfile()
                         return
                     }

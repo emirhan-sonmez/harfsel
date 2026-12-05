@@ -75,4 +75,16 @@ extension GameController {
         if let lock = state.lock { return LiveBoard(len: lock.length, rows: [], typing: typing, lock: true) }
         return nil
     }
+
+    var stageReached: Int {
+        if let stage = state.stageNumber { return stage }
+        switch state.phase {
+        case .finished(.matchComplete): return 3
+        case .finished(.eliminated(let stage)): return stage
+        default:
+            if state.stageScores.count >= 3, state.stageScores[2] > 0 { return 3 }
+            if state.stageScores.count >= 2, state.stageScores[1] > 0 { return 2 }
+            return max(1, passedStages.max() ?? 1)
+        }
+    }
 }

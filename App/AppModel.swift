@@ -3,7 +3,7 @@ import Observation
 import HarfselKit
 
 enum AppRoute: Hashable {
-    case howto, leaderboard, settings, about, market
+    case howto, leaderboard, settings, about, market, notifications, notification(String)
 }
 
 @MainActor
@@ -14,6 +14,7 @@ final class AppModel {
     let stats: StatsStore
     let leaderboard: LeaderboardStore
     let multiplayer: MatchmakingStore
+    let notifications: NotificationsStore
     let market: MarketStore
     var game: GameController?
     var path: [AppRoute] = []
@@ -30,6 +31,7 @@ final class AppModel {
         stats = StatsStore(demo: demo)
         leaderboard = LeaderboardStore(demo: demo)
         multiplayer = MatchmakingStore(demo: demo)
+        notifications = NotificationsStore(demo: demo, api: multiplayer.api)
         market = MarketStore(demo: demo)
         if demo, let index = arguments.firstIndex(of: "-theme"), arguments.indices.contains(index + 1) {
             market.demoTheme(arguments[index + 1])
@@ -43,7 +45,8 @@ final class AppModel {
             case "leaderboard": path = [.leaderboard]
             case "settings": path = [.settings]
             case "about": path = [.about]
-            case "lobby", "countdown", "match", "match-result":
+            case "notifications": path = [.notifications]
+            case "lobby", "countdown", "match", "match-finished", "match-result":
                 multiplayer.configureDemo(screen: demoScreen)
                 if demoScreen != "lobby" {
                     game = GameController(bank: DemoRun.bank, demo: DemoRun.make(screen: demoScreen))
@@ -55,6 +58,13 @@ final class AppModel {
         game?.sounds.cosmetics = market.cosmetics
         multiplayer.onProfile = { [weak self] profile in await self?.market.profileUpdated(profile) }
         multiplayer.onMatch = { [weak self] match, origin in self?.startMatch(match, origin: origin) }
+        multiplayer.onFinishSubmitted = { [weak self] matchID in await self?.notifications.trackSubmittedMatch(matchID) }
+        multiplayer.onFinalResult = { [weak self] matchID in self?.notifications.resolveMatch(matchID) }
+        notifications.activeMatchID = { [weak self] in
+            guard let self, self.game?.isMatch == true else { return nil }
+            return self.multiplayer.match?.matchId
+        }
+        notifications.onNewResult = { [weak self] in await self?.multiplayer.refreshProfile() }
     }
 
     func loadBank() {
@@ -127,20 +137,30 @@ final class AppModel {
         multiplayer.track(next)
     }
 
+    func openNotification(_ item: InboxNotification) {
+        notifications.dismissBanner()
+        if let activeGame = game, !activeGame.finished { return }
+        if game != nil || multiplayer.presented { home() }
+        path = [.notifications, .notification(item.id)]
+    }
+
     func sceneChanged(_ phase: ScenePhase) {
         guard !demo else { return }
         if phase == .background {
             backgroundAt = .now
             game?.enterBackground()
+            notifications.setForeground(false)
         }
         if phase == .active {
             backgroundAt = nil
             stats.reloadIfNeeded()
             leaderboard.reloadIfNeeded()
             multiplayer.activate()
+            notifications.setForeground(true)
             game?.enterForeground()
             Task { await leaderboard.retryPending() }
             Task { await multiplayer.refreshProfile() }
+            Task { await notifications.refresh() }
         }
     }
 }

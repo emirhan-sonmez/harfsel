@@ -40,6 +40,7 @@ class Player:
     progress: dict = field(default_factory=dict)
     score: int | None = None
     finished_at: int | None = None
+    last_seen: int = 0
 
 
 @dataclass

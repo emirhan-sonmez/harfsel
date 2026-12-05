@@ -90,6 +90,21 @@ actor MultiplayerAPI {
         return response.value
     }
 
+    func notifications(deviceID: String) async throws -> NotificationsResponse {
+        let response: TimedResponse<NotificationsResponse> = try await perform(request("v1/notifications", query: [
+            URLQueryItem(name: "deviceId", value: deviceID)
+        ]))
+        return response.value
+    }
+
+    func markNotificationsRead(deviceID: String, ids: [String]? = nil, all: Bool = false) async throws {
+        struct Body: Encodable { let deviceId: String; let ids: [String]?; let all: Bool? }
+        let body = all
+            ? Body(deviceId: deviceID, ids: nil, all: true)
+            : Body(deviceId: deviceID, ids: ids ?? [], all: nil)
+        _ = try await data(for: post("v1/notifications/read", body))
+    }
+
     private func post<Body: Encodable>(_ path: String, _ body: Body) throws -> URLRequest {
         var request = try request(path)
         request.httpMethod = "POST"
